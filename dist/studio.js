@@ -30,7 +30,7 @@ function workshop(i){clearInterval(tfTimer);activity=i;learn.last=i;save();page(
 function work(t){$('#bodywork').innerHTML=t}
 function panel(t,b){return '<div class=card><h2>'+t+'</h2>'+b+'</div>'}
 function signal(ok,msg){$('#runoutput').innerHTML=notice(ok,msg);$('#runoutput').scrollIntoView({block:'nearest'})}
-function won(msg){if(!learn.done.includes(activity))learn.done.push(activity);save();$('#finishwork').innerHTML=notice(true,'<b>✓ Activity passed</b><br>'+msg)+(activity<16?btn('Continue · '+courses[activity+1][0],'workshop('+(activity+1)+')'):btn('Back to the lab','studio()'));$('#finishwork').scrollIntoView({block:'nearest'})}
+function won(msg){if(!learn.done.includes(activity))learn.done.push(activity);save();refreshXP();$('#finishwork').innerHTML=notice(true,'<b>✓ Activity passed</b><br>'+msg)+(activity<16?btn('Continue · '+courses[activity+1][0],'workshop('+(activity+1)+')'):btn('Back to the lab','studio()'));$('#finishwork').scrollIntoView({block:'nearest'})}
 function clearWork(){$('#runoutput').innerHTML=$('#finishwork').innerHTML=''}
 function flow(a,i){return '<div class=flow>'+a.map((v,j)=>'<span class="'+(j<i?'ok':j===i?'now':'')+'">'+(j<i?'✓ ':'')+v+'</span>').join('')+'</div>'}
 function editPad(id,v,h=210){return '<textarea spellcheck=false class=codepad aria-label="Edit sample code" id="'+id+'" style="height:'+h+'px">'+htmlSafe(v)+'</textarea>'}

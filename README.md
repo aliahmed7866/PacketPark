@@ -8,6 +8,14 @@ Open [Packet Park](https://packetpark.pages.dev/) in Chrome, tap **Install app**
 
 For releases, include new assets in the service worker list and change the cache version when files change. Run `node tests/install.cjs` for manifest and simulated offline checks.
 
+## Trace Rescue
+
+[Play the daily mystery](https://packetpark.pages.dev/#rescue) or choose one of eight simulated customer incidents. Compare evidence across DNS, browser TLS, edge and origin, select a diagnosis and a response, then verify the outcome. Open the field guide for a free lead. Best scores count once per mystery, up to 24 stars or 240 XP. The progress page shows the last seven days and XP by activity.
+
+The learning path recommends a next step based on unfinished tests, due cards and corrections. Progress stays in the browser. Previously saved Delivery Manager tickets count when their stored step shows verification. A later ticket no longer grants earlier ones.
+
+Run `node tests/refine.cjs` from the repository root to check saved progress, screen rendering, all eight mysteries, simulated releases, timers and duplicate rewards. Run all five suites with `for test in tests/*.cjs; do node "$test" || exit 1; done`.
+
 ## Packet Islands
 
 [Set sail with Pip](https://packetpark.pages.dev/#islands). Connect matching pairs, put network events in order and sort four parcels per island. Six islands cover transport, DNS, TLS, caching, delivery changes and incident review. Collect 18 stars to open a mixed lighthouse challenge. Clear a voyage without hints or mistakes for a crown. Replays preserve the best result and each star pays 10 XP once.

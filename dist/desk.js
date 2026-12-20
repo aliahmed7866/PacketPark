@@ -120,7 +120,7 @@ function filterLog(){
 }
 function checkLog(){
  let q=queries[qIndex],input=$('#logAnswer').value,ok=input!==''&&Number(input)===q[3]
- if(ok&&!deskBook.drills.includes(qIndex)){deskBook.drills.push(qIndex);save()}
+ if(ok&&!deskBook.drills.includes(qIndex)){deskBook.drills.push(qIndex);save();refreshXP()}
  $('#logResult').innerHTML='<p class="advice '+(ok?'right':'')+'">'+(ok?'Correct. '+q[4]:'Try again. '+q[2])+'</p>'+(ok?(qIndex<3?btn('Next task →','logBench('+(qIndex+1)+')'):btn('Back to desk','deskGo()')):'')
  $('#logResult').scrollIntoView({block:'center'})
 }

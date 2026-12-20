@@ -42,11 +42,20 @@ shopPath[7][6]='# Proposed workspace.tf edit after the refresh\n'+shopPath[1][6]
 const filesDM=['providers','workspace','containers','assets','environment','hostnames','staging','workspace','production']
 const dmState=learn.release??={passed:0,cards:[]}
 const dmRecords=['Provider ready · no remote resources','Workspace shop · group 12345','Environment live · web and assets containers','assets v1 · TTL 300 s','live v1 · assets v1 · media-origin.example.net','web v1 · assets.example.com → live','Staging · live v1 + web v1 · verified','Workspace description · Shop delivery EU','Production · live v1 + web v1 · traffic switched']
+// A deep link may open a later ticket as standalone practice.
+// Reconstruct verified tickets from saved work, never from the highest index.
+dmState.verified??=shopPath.flatMap((_,i)=>dmState.cards[i]?.step===6?[i]:[])
+dmState.passed=dmState.verified.length
+function dmNext(){let n=shopPath.findIndex((_,i)=>!dmState.verified.includes(i));return n<0?8:n}
+function dmCredit(i){
+ if(!dmState.verified.includes(i))dmState.verified.push(i)
+ dmState.passed=dmState.verified.length
+}
 const dmNames=['Provider','Workspace','Containers','Rules','Origin','Hostname','Stage','Drift','Promote']
 const dmStages=['init','validate','plan','apply','verify','quiz','done']
 let stageDM=0,cardDM,taskDM
-function dmLanding(){return row(3,'Terraform × Delivery Manager',dmState.passed+' / 9 tickets · '+(dmState.passed===9?'Replay your release':shopPath[dmState.passed][1]),'releaseDM()').replace('class="row"','class="row buildrow"')}
-function releaseDM(i=Math.min(dmState.passed,8)){
+function dmLanding(){return row(3,'Terraform × Delivery Manager',dmState.passed+' / 9 tickets · '+(dmState.passed===9?'Replay your release':shopPath[dmNext()][1]),'releaseDM()').replace('class="row"','class="row buildrow"')}
+function releaseDM(i=dmNext()){
 clearInterval(tfTimer);stageDM=i;taskDM=shopPath[i];cardDM=dmState.cards[i]??={values:taskDM[5].map(()=>0),step:i===0?0:1,trace:[],seen:0,clock:0}
 save();page(5,'Terraform × Delivery Manager',back('Automation lab','studio()')+'<div id=dmView></div><div id=sources></div>');renderDM();sources(9);$('#sources').insertAdjacentHTML('beforebegin','<p class=minor>Training simulation using the beta provider’s resource model. The lab supports the listed HCL values, assumes product defaults and simplifies asynchronous operations. No account connection or real traffic. <a target=_blank rel=noopener href="'+dmBase+'docs/'+taskDM[10]+'">Read the resource guide ↗</a></p>')}
 function sourceDM(i,v){let t=shopPath[i];return t[6].replace(/@(\d+)/g,(_,j)=>t[5][j][1][v[j]])}
@@ -58,7 +67,7 @@ let summary=[['Rules',ap>=4?'v1 · 5m':'None'],['Staging',ready>=7?'Verified':ap
 if(i===7)summary=[['Code',c.step>=5?'EU':'Original'],['State',c.step>=4?'EU':'Original'],['Remote','EU']]
 return '<div class="slot dmstats">'+summary.map(([t,v])=>'<div><small>'+t+'</small><b>'+v+'</b></div>').join('')+'</div>'}
 function renderDM(){let i=stageDM,c=cardDM,t=taskDM
-$('#dmView').innerHTML='<div class=buildhead><div class=tag>assets.example.com · '+dmState.passed+' / 9 complete</div><h2>'+t[0]+' · '+dText(ticketWords[i][0],t[1],t[1])+'</h2><p>'+dText(ticketWords[i][1],ticketWords[i][2],t[2])+'</p>'+track(dmState.passed,9)+'</div><div class=dmsteps>'+dmNames.map((n,j)=>'<button class="'+(i===j?'pick':'')+'" '+(j>dmState.passed?'disabled':'onclick="releaseDM('+j+')"')+'>'+(j<dmState.passed?'✓ ':j+1+' ')+n+'</button>').join('')+'</div><div id=dmStats>'+dmEnvironment()+'</div>'+dmHistory(i+(c.step>=4?1:0))+'<div class="card dmcode"><span class=tag>Associate '+t[3]+'</span><p class=denseOnly>'+t[4]+'</p>'+termLinks(ticketWords[i][4])+'<div class=flex><h3>'+filesDM[i]+'.tf</h3>'+ (c.step<4?soft('Edit HCL','dmType()'):'')+'</div><div id=dmInputs></div><div id=dmHint></div></div><div class=card id=dmConsole aria-live=polite></div>'
+$('#dmView').innerHTML='<div class=buildhead><div class=tag>assets.example.com · '+dmState.passed+' / 9 complete</div><h2>'+t[0]+' · '+dText(ticketWords[i][0],t[1],t[1])+'</h2><p>'+dText(ticketWords[i][1],ticketWords[i][2],t[2])+'</p>'+track(dmState.passed,9)+'</div><div class=dmsteps>'+dmNames.map((n,j)=>'<button class="'+(i===j?'pick':'')+'" '+(j>dmNext()&&!dmState.verified.includes(j)&&i!==j?'disabled':'onclick="releaseDM('+j+')"')+'>'+(dmState.verified.includes(j)?'✓ ':j+1+' ')+n+'</button>').join('')+'</div>'+(i>dmNext()?'<p class=minor>Standalone practice · Earlier steps are simulated here. Only the tickets you solve count. '+soft('Continue the main path','releaseDM()')+'</p>':'')+'<div id=dmStats>'+dmEnvironment()+'</div>'+dmHistory(i+(c.step>=4?1:0))+'<div class="card dmcode"><span class=tag>Associate '+t[3]+'</span><p class=denseOnly>'+t[4]+'</p>'+termLinks(ticketWords[i][4])+'<div class=flex><h3>'+filesDM[i]+'.tf</h3>'+ (c.step<4?soft('Edit HCL','dmType()'):'')+'</div><div id=dmInputs></div><div id=dmHint></div></div><div class=card id=dmConsole aria-live=polite></div>'
 dmFields();dmConsole()}
 function dmFields(){let c=cardDM,t=taskDM;$('#dmInputs').innerHTML=(c.step<4?'<div class=dmfields>'+t[5].map(([label,a],j)=>sel('dmval'+j,dText(ticketCaptions[stageDM][j],label,label),a.map(htmlSafe),c.values[j],'dmSet('+j+',this.value)').replace('<select ','<select data-dmindex='+j+' ')).join('')+'</div>':'')+ticketMap()+'<div class=liteOnly>'+info('Show the Terraform code',code(sourceDM(stageDM,c.values)))+'</div><div class=technicalCode>'+code(sourceDM(stageDM,c.values))+'</div>';updateOptions()}
 function dmSet(j,v){cardDM.values[j]=Number(v);dmInvalidate()}
@@ -75,14 +84,14 @@ let labels=['Prepare','Validate','Plan','Apply','Verify','Explain'],prompt=['Cho
 let content='<div class=flex><h3>Run the change</h3>'+soft('Restart ticket','restartDM()')+'</div>'+flow(labels,step)+(c.trace.length?'<pre class=term>'+htmlSafe(c.trace.slice(-3).join('\n\n'))+'</pre>':'')
 if(step<5)content+=dmExplain()+buttons(btn(dmCommandLabel(commands[step],step)+' →','dmExecute()'),step<4?soft('Hint','dmHelp()'):'')
 else if(step===5)content+='<h3>'+ticketCheck(0)+'</h3>'+shuffle([0,1,2]).map(n=>btn(ticketCheck(n+1),'dmChoose('+n+')','option')).join('')
-else content+=notice(true,'<b>✓ Ticket verified</b><br>'+ticketCheck(4))+buttons(i<8?btn('Next · '+shopPath[i+1][1]+' →','releaseDM('+(i+1)+')'):btn('Experiment with versions →','playCDN()'),soft('Review related lesson','dmStudy()'))
+else content+=notice(true,'<b>✓ Ticket verified</b><br>'+ticketCheck(4))+buttons(dmState.passed<9?btn('Next · '+shopPath[dmNext()][1]+' →','releaseDM()'):btn('Experiment with versions →','playCDN()'),soft('Review related lesson','dmStudy()'))
 $('#dmConsole').innerHTML=content+'<div id=dmMsg></div>'}
 function dmStudy(){let d=[1,1,3,3,3,2,2,5,7][stageDM];workshop(0);tfLearn(d)}
 function restartDM(){let i=stageDM;delete dmState.cards[i];releaseDM(i)}
 function dmHelp(){let j=taskDM[5].findIndex((x,k)=>x[2]!==cardDM.values[k]);dmNotify(j===-1?'The selected values match the ticket. Run the next command.':taskDM[5][j][3],j===-1)}
 function dmNotify(t,y=false){$('#dmMsg').innerHTML=notice(y,t);$('#dmMsg').scrollIntoView({block:'nearest'})}
-function dmChoose(n){if(n)return dmNotify(ticketCheck(4)+' Try again.');cardDM.step=6;dmState.passed=Math.max(dmState.passed,stageDM+1);save();renderDM();$('#dmConsole').scrollIntoView({block:'nearest'})}
-function dmExecute(){let c=cardDM,i=stageDM,t=taskDM,bad=t[5].findIndex((x,j)=>x[2]!==c.values[j]),step=c.step,reply='',hold=false
+function dmChoose(n){if(cardDM.step!==5)return;if(n)return dmNotify(ticketCheck(4)+' Try again.');cardDM.step=6;dmCredit(stageDM);save();refreshXP();renderDM();$('#dmConsole').scrollIntoView({block:'nearest'})}
+function dmExecute(){if(cardDM.step>=5)return;let c=cardDM,i=stageDM,t=taskDM,bad=t[5].findIndex((x,j)=>x[2]!==c.values[j]),step=c.step,reply='',hold=false
 if(step===0){if(bad!==-1)return dmHelp();reply='Initialised · dm → akamai/delivery-manager\nDependency selection recorded in .terraform.lock.hcl (simulation).'}
 if(step===1){if(i===1&&c.values[0]===0)return dmNotify('Missing provider configuration. The installed local name is dm.');reply='Configuration shape accepted. The ticket and account checks run at plan time.'}
 if(step===2){let p=dmAddresses(i).map(a=>'+ '+a).join('\n');reply=i===0?'No managed resources yet. 0 to add.':i===7?(c.values[0]?'Refresh-only · state description: Shop delivery → Shop delivery EU\nNo remote write.':'Normal plan · remote description: Shop delivery EU → Shop delivery\nThis would undo the manual change.'):p+'\nPlan: '+dmAddresses(i).length+' to add, 0 to change, 0 to destroy.\n'+dmValues().join(' · ')
@@ -102,12 +111,12 @@ const chapterDM=[
 ['Keep an approved manual edit','A support engineer edits the workspace description in Control Center. Compare the HCL, state and real service. Refresh-only updates the recorded values, then your code needs to catch up.',7],
 ['Identify the exact object','Before changing a live binding, inspect the address and version you own. Confirm import support and the identifier format in the provider version you use before adopting an existing object. Never assume an import format.',1],
 ['Separate the two workspaces','The HCP Terraform workspace runs the plan and owns state. The Akamai workspace contains the shop’s delivery configurations. Gate production on a verified staging run and explicit approval.',8]]
-function dmChapter(d){let [title,txt,i]=chapterDM[d],t=shopPath[i],jump=i<=dmState.passed
+function dmChapter(d){let [title,txt,i]=chapterDM[d],t=shopPath[i],jump=i<=dmNext()||dmState.verified.includes(i)
 let src=sourceDM(i,t[5].map(x=>x[2]))
 if(d===4)src='module "assets" {\n  source         = "./modules/delivery"\n  providers      = { dm = dm }\n  workspace_name = "shop"\n  origin         = "media-origin.example.net"\n}\n# The child must declare source akamai/delivery-manager for dm.'
 if(d===6)src='terraform state list\nterraform state show akamai_deliverymanager_workspace.shop\nterraform show release.plan'
 return panel(title,'<span class=tag>Akamai · Ticket '+t[0]+'</span>'+ptext(txt)+info('Show the worked example',code(src))+btn(jump?'Practise this ticket →':'Continue the prerequisite tickets →',jump?'releaseDM('+i+')':'releaseDM()'))}
-function dmBanner(){let i=Math.min(dmState.passed,8);return '<div class=buildhead><div class=flex><div class=grow><div class=tag>Akamai · Terraform Associate 004</div><h2>'+dText('Put a shop online','Deploy a shop with Terraform','Delivery Manager deployment with Terraform')+'</h2></div>'+pixel(3)+'</div><p>'+dText('Help a shop put its pictures online. Try each change in a test area before visitors see it.','Use Terraform to connect the shop to Akamai. Edit settings and compare staging with production.','Reconcile Delivery Manager resources, pin rule versions and verify delivery after activation.')+'</p>'+btn(dmState.passed===9?'Review the release →':(i?'Resume':'Start')+' · '+shopPath[i][1]+' →','releaseDM()')+'<br><small>'+dmState.passed+' / 9 delivery tickets · Browser simulation</small>'+track(dmState.passed,9)+'</div>'}
+function dmBanner(){let i=dmNext();return '<div class=buildhead><div class=flex><div class=grow><div class=tag>Akamai · Terraform Associate 004</div><h2>'+dText('Put a shop online','Deploy a shop with Terraform','Delivery Manager deployment with Terraform')+'</h2></div>'+pixel(3)+'</div><p>'+dText('Help a shop put its pictures online. Try each change in a test area before visitors see it.','Use Terraform to connect the shop to Akamai. Edit settings and compare staging with production.','Reconcile Delivery Manager resources, pin rule versions and verify delivery after activation.')+'</p>'+btn(dmState.passed===9?'Review the release →':(i?'Resume':'Start')+' · '+shopPath[i][1]+' →','releaseDM()')+'<br><small>'+dmState.passed+' / 9 delivery tickets · Browser simulation</small>'+track(dmState.passed,9)+'</div>'}
 let cdn
 function playCDN(){
 cdn={rules:[300],env:[1],stage:1,prod:1,chosen:0,time:0,plan:null,tested:[1],traces:['Starting point · Both networks serve live v1 with assets v1.'],draft:60}
