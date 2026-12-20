@@ -1,8 +1,10 @@
-const cacheName = 'packetpark-0a958b582c3b'
+const cacheName = 'packetpark-6a16c451f2b3'
 const files = [
   "/",
   "/app.js",
   "/art.js",
+  "/cards.css",
+  "/cards.js",
   "/cases.js",
   "/clarity.css",
   "/clarity.js",
@@ -19,7 +21,8 @@ const files = [
   "/park-512.png",
   "/shop.js",
   "/studio.js",
-  "/terraform.js"
+  "/terraform.js",
+  "/training.js"
 ]
 self.addEventListener('install', event => {
   event.waitUntil((async () => {

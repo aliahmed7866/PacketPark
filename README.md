@@ -8,6 +8,14 @@ Open [Packet Park](https://packetpark.pages.dev/) in Chrome, tap **Install app**
 
 For releases, include new assets in the service worker list and change the cache version when files change. Run `node tests/install.cjs` for manifest and simulated offline checks.
 
+## Recall practice
+
+[Play the daily mix](https://packetpark.pages.dev/#cards) or try [Which switch?](https://packetpark.pages.dev/#switch). The five decks combine 75 Network+ checks, 37 Terraform prompts, 24 edge and 12 security scenarios, and 54 glossary terms. Save any term from the glossary. Practice answers are self-graded. The app saves ratings and deck progress locally, without storing the typed guess.
+
+Misses return once per round and again the next day. Correct recalls on scheduled days progress through 1, 3, 7, 14 and 30 days. These are product defaults, not a proven optimal schedule. The day changes at local midnight. Early practice cannot extend the interval. The game contrasts similar concepts in six untimed turns. Review the difference after each decision.
+
+Design references include the [IES learning practice guide](https://ies.ed.gov/ncee/wwc/PracticeGuide/1) and a [meta-analysis of interleaving](https://pubmed.ncbi.nlm.nih.gov/31556629/). Run `node tests/cards.cjs` to check scheduling, scoring and contrast prompts.
+
 ## Security desk
 
 [Open the live desk](https://packetpark.pages.dev/#security) or [filter the practice logs](https://packetpark.pages.dev/#security/logs). All events and identities are fictional. Keep work data and secrets out of your notes.
