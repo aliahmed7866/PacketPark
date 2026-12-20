@@ -2,8 +2,16 @@ const $=s=>document.querySelector(s),main=$('article'),paths=['M3 5q5-3 9 0 4-3 
 const icon=i=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="'+paths[i]+'"/></svg>'
 const labs=['Follow a packet','Subnet workshop','Route selector','VLAN bridge','Wi-Fi planner','Recovery drill','Firewall gate','Help desk','Power budget','Port arcade'],descs=['Take a web request from your laptop to a remote server.','Carve a LAN into usable blocks.','Pick the next hop from a routing table.','Connect two labs across a trunk.','Untangle neighbouring channels.','Keep lost work and downtime within limits.','Order rules and test traffic.','Investigate a broken connection.','Fit devices within a switch’s PoE limit.','Match services to their destination ports.']
 let state={done:[],miss:[],labs:[]},local=true
-try{Object.assign(state,JSON.parse(localStorage.packetpark||'{}'))}catch{local=false}
-function save(){try{localStorage.packetpark=JSON.stringify(state)}catch{local=false}}
+const progressKey=window.parkMember?'pp-progress-'+window.parkMember.id:'packetpark'
+try{
+ const prior=localStorage[progressKey]??(window.parkMember?.role==='owner'?localStorage.packetpark:null)
+ Object.assign(state,JSON.parse(prior||'{}'))
+ if(window.parkMember?.role==='owner'&&prior&&!localStorage[progressKey]){
+  localStorage[progressKey]=prior
+  if(localStorage[progressKey]===prior)localStorage.removeItem('packetpark')
+ }
+}catch{local=false}
+function save(){try{localStorage[progressKey]=JSON.stringify(state)}catch{local=false}}
 const done=i=>lessons[i].qs.every(q=>state.done.includes(q.key)),count=()=>lessons.filter(l=>done(l.i)).length,group=d=>lessons.filter(l=>l.d===d),shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},pick=a=>a[Math.floor(Math.random()*a.length)],btn=(t,f,c='primary')=>'<button class="'+c+'" onclick="'+f.replaceAll('"','&quot;')+'">'+t+'</button>',track=(n,t)=>'<div class=track><i style="width:'+100*n/t+'%"></i></div>',tile=i=>'<span class=tile style="background:'+colors[i]+'33">'+pixel(i)+'</span>',row=(i,t,s,f,e='')=>btn(tile(i)+'<span class=grow><strong>'+t+'</strong><small>'+s+'</small></span>'+e+icon(4),f,'row'),back=(t,f)=>btn('‹ &nbsp; '+t,f,'back')
 $('#brand').innerHTML=pixel(0)+'Packet Park'
 function xpTotals(){

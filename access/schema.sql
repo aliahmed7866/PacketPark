@@ -1,0 +1,18 @@
+CREATE TABLE IF NOT EXISTS pairing (
+  code TEXT PRIMARY KEY, expires INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS invites (
+  id TEXT PRIMARY KEY, digest TEXT UNIQUE NOT NULL, expires INTEGER NOT NULL,
+  cancelled INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS members (
+  id TEXT PRIMARY KEY, device TEXT UNIQUE NOT NULL,
+  name TEXT NOT NULL, badge INTEGER NOT NULL CHECK(badge BETWEEN 0 AND 5),
+  role TEXT NOT NULL CHECK(role IN ('owner','guest')),
+  state TEXT NOT NULL CHECK(state IN ('pending','active','revoked')),
+  until_ms INTEGER NOT NULL DEFAULT 0, verifier TEXT NOT NULL, salt TEXT NOT NULL,
+  tries INTEGER NOT NULL DEFAULT 0, retry INTEGER NOT NULL DEFAULT 0,
+  session TEXT, deadline INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS one_owner ON members(role) WHERE role='owner';
+CREATE UNIQUE INDEX IF NOT EXISTS one_session ON members(session) WHERE session IS NOT NULL;

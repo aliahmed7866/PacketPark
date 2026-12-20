@@ -2,11 +2,15 @@
 
 An interactive study lab for Network+ N10-009, Terraform Associate 004 and Akamai Delivery Manager. Switch between Plain English, Guided and Technical explanations as you study.
 
+## Private access
+
+[Packet Park](https://packetpark.pages.dev/) is invite-only. On a registered browser, unlock with your 8–12 digit PIN. Tap your avatar to edit your profile, change your PIN or lock immediately. The owner creates a single three-minute link, checks the guest’s eight-character request number with them privately, then approves the device within five minutes. Creating a link cancels any previous unused link. Revoke a member to end access. Anyone with a forwarded link can claim it first, so check the recipient before approving.
+
+Use a personal browser profile. Clearing cookies loses the device pass. Guests need a new invitation after revocation. Profiles are browser-bound. The owner can import the old local progress on their original browser. Progress and study notes are stored locally without encryption. Do not use sensitive data. The access controls cover this hosted app, not previously published source or copies.
+
 ## Install on Android
 
-Open [Packet Park](https://packetpark.pages.dev/) in Chrome, tap **Install app** and follow Chrome’s confirmation. Open once online to cache lessons. External references still require a connection. Use the same Chrome profile for local progress.
-
-For releases, include new assets in the service worker list and change the cache version when files change. Run `node tests/install.cjs` for manifest and simulated offline checks.
+After unlocking in Chrome, tap **Install app** and follow Chrome’s prompts. A connection is required. Sessions last 30 minutes. The service worker removes older public lesson caches on update.
 
 ## Trace Rescue
 
@@ -14,7 +18,7 @@ For releases, include new assets in the service worker list and change the cache
 
 The learning path recommends a next step based on unfinished tests, due cards and corrections. Progress stays in the browser. Previously saved Delivery Manager tickets count when their stored step shows verification. A later ticket no longer grants earlier ones.
 
-Run `node tests/refine.cjs` from the repository root to check saved progress, screen rendering, all eight mysteries, simulated releases, timers and duplicate rewards. Run all five suites with `for test in tests/*.cjs; do node "$test" || exit 1; done`.
+Run `node tests/refine.cjs` from the repository root to check saved progress, screen rendering, all eight mysteries, simulated releases, timers and duplicate rewards. Run all six suites with Node 24 using `for test in tests/*.cjs tests/*.mjs; do node "$test" || exit 1; done`.
 
 ## Packet Islands
 
@@ -39,30 +43,11 @@ Design references include the [IES learning practice guide](https://ies.ed.gov/n
 - Review assisted cases the next UTC day. A clean first run schedules review in three days and a clean repeat in seven.
 - Run `node tests/security.cjs` from the repository root to check the case logic and log answers.
 
-## Run locally
-
-From the repository root, with Python 3 installed, run
-
-```sh
-python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
-```
-
-Open [Packet Park](http://127.0.0.1:8080/) in your browser. No build step, package installation or credentials are required.
-
-## Try a learning path
-
-1. Start in Learn and explore subnetting with the interactive address blocks.
-2. Open [the shopper journey](http://127.0.0.1:8080/#edge) and trace a request through DNS, TLS, edge policy and caching.
-3. Work through [the Delivery Manager tickets](http://127.0.0.1:8080/#akamai-terraform) and compare a plan with its simulated result.
-4. Try a different cache lifetime in [the version sandbox](http://127.0.0.1:8080/#versions) and practise rolling back.
-
 ## Hosting
 
-The public site uses Cloudflare Pages Direct Upload. A GitHub push alone does not update production. Deploy the contents of `dist/` after testing.
+This is a Cloudflare Pages Direct Upload project. Never publish the static directory on its own. The access check runs in `access/worker.mjs` as the Pages advanced-mode module (`_worker.js`) for every route. The production binding `ACCESS` points to D1 with `access/schema.sql`. Both environments must fail closed. Only production on the configured hostname is supported. Deploy all dist assets and the Worker together, then verify the unauthenticated gate. A GitHub push alone does not deploy anything.
 
-Serve the contents of `dist/` at the site root. For Cloudflare Pages, select the `main` branch, no framework, no build command and `dist` as the build output directory. All scripts and styles are included.
-
-Progress and explanation preferences use browser local storage. Each browser and site origin has its own saved progress. Changing hosts starts a separate record.
+The first owner opens /setup on their phone. An authenticated Cloudflare administrator must approve the exact pairing code for that browser in D1 with a short expiry in Unix milliseconds. There is no public approval route. Protect the Cloudflare account. If owner cookies are lost, access must be restored by a verified administrator. Do not commit codes, sessions, links or secrets.
 
 ## Scope
 

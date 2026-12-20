@@ -1,6 +1,6 @@
 // Run the app's own handlers with a minimal UI surface and saved progress.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
-const html=fs.readFileSync('dist/index.html','utf8')
+const html=fs.readFileSync('dist/park.html','utf8')
 const src=Array.from(html.matchAll(/<script src=([\w-]+\.js)>/g),m=>fs.readFileSync('dist/'+m[1],'utf8')).filter(s=>!s.includes('beforeinstallprompt')).join('\n')
 const saved={packetpark:JSON.stringify({
  done:[0],miss:[],labs:[1],exam:{seen:[2,3],miss:[3],runs:[]},

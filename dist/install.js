@@ -31,13 +31,5 @@
       guide.showModal()
     }
   })
-  const unavailable = () => {status.textContent = 'Offline access unavailable. Stay online and reload to try again.'}
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js', {updateViaCache:'none'}).then(reg => {
-      reg.installing?.addEventListener('statechange', e => {
-        if (e.target.state === 'redundant' && !reg.active) unavailable()
-      })
-      return navigator.serviceWorker.ready
-    }).then(() => {status.textContent = 'Lessons and simulations are ready offline.'}).catch(unavailable)
-  } else unavailable()
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).catch(()=>{})
 })()

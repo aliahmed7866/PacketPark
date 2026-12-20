@@ -6,26 +6,20 @@ for (const icon of manifest.icons) {
   const png=fs.readFileSync('dist'+icon.src)
   assert.equal(icon.sizes,png.readUInt32BE(16)+'x'+png.readUInt32BE(20))
 }
-const handlers={}, origin='https://packetpark.pages.dev'
-const cache=new Map()
-const context={
-  URL,Response,Request:class {constructor(path){this.path=path}},
-  self:{location:{origin},addEventListener:(k,f)=>handlers[k]=f,skipWaiting(){},clients:{claim(){}}},
-  caches:{keys:async()=>[],open:async()=>({
-    addAll:async requests=>requests.forEach(({path})=>cache.set(path,fs.readFileSync('dist'+(path==='/'?'/index.html':path)))),
-    match:async path=>cache.get(path)
-  })},
-  fetch:async()=>{throw Error('offline')}
-}
-vm.runInNewContext(fs.readFileSync('dist/sw.js','utf8'),context)
+const handlers={},origin='https://packetpark.pages.dev'
+const cache=new Set(['packetpark-legacy','different-site'])
+const l={URL,Response,self:{location:{origin},addEventListener:(k,f)=>handlers[k]=f,skipWaiting(){},clients:{claim(){},matchAll:async()=>[]}},
+ caches:{keys:async()=>[...cache],delete:key=>cache.delete(key)},fetch:async()=>{throw Error('offline')}}
+vm.runInNewContext(fs.readFileSync('dist/sw.js','utf8'),l)
 async function run(){
-  for(const stage of ['install','activate'])await new Promise(resolve=>handlers[stage]({waitUntil:resolve}))
-  for(const name of fs.readdirSync('dist').filter(n=>n!=='sw.js').concat('')){
-    let result
-    handlers.fetch({request:{url:origin+'/'+name,method:'GET'},respondWith:p=>result=p})
-    assert.deepEqual(await result,fs.readFileSync('dist/'+(name||'index.html')))
-  }
-  handlers.fetch({request:{url:'https://example.org/',method:'GET'},respondWith:()=>assert.fail()})
-  console.log(cache.size+' offline files checked, external requests untouched')
+ for(const phase of ['install','activate'])await new Promise(resolve=>handlers[phase]({waitUntil:resolve}))
+ assert.deepEqual([...cache],['different-site'])
+ for(const name of fs.readdirSync('dist').concat('','api/status')){
+  let result
+  handlers.fetch({request:{url:origin+'/'+name,method:'GET'},respondWith:p=>result=p})
+  assert.equal((await result).status,503)
+ }
+ handlers.fetch({request:{url:'https://example.org/',method:'GET'},respondWith:()=>assert.fail()})
+ console.log('Install metadata, legacy cache purge and network-only offline denial passed')
 }
 run().catch(err=>{console.error(err);process.exitCode=1})
