@@ -155,6 +155,7 @@ const Cards=(()=>{
   const unlocked=rewards.map(([name,id])=>'<div class="fcUnlock">'+pixel(id,30)+' New sticker · '+name+'</div>').join('')
   return '<div class="fcSky fcWin"><div class=fcBurst aria-hidden=true>'+Array.from({length:14},(_,i)=>'<i style="left:'+(4+i*7)+'%;background:'+colors[i%7]+';animation-delay:'+(i%4)*.08+'s"></i>').join('')+'</div>'+spriteArt(6,76)+'<div class=fcKicker>+'+points+' XP</div><h2>'+title+'</h2><p>'+sub+'</p>'+unlocked+'</div>'}
  function play(){
+  if(location.hash!=='#switch')history.pushState(null,'','#switch')
   const played=i=>[0,1,2,3].filter(j=>book.pairs[i+'-'+j]).length
   const ids=shuffle(contrastPairs.map((_,i)=>i)).sort((a,b)=>played(a)-played(b)).slice(0,3)
   const turns=ids.map(i=>shuffle([0,2].map(n=>{

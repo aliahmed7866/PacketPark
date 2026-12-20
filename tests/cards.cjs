@@ -8,7 +8,7 @@ const env={
   assert,console,mock,state:{miss:[],done:[],labs:[]},learn:{review:[]},
   Date:class extends Date{constructor(...args){super(...(args.length?args:[2026,0,1+day,12]))}},
   advance:n=>{day+=n},last:()=>lastPage,
-  location:{hash:'#cards'},document:{documentElement:{dataset:{}},querySelectorAll:()=>[]},
+  history:{pushState(){}},location:{hash:'#cards'},document:{documentElement:{dataset:{}},querySelectorAll:()=>[]},
   htmlSafe:s=>String(s),icon:()=>'',save:()=>{},btn:t=>t,back:()=>'',row:()=>'',track:()=>'',
   colors:Array(7).fill('blue'),pixel:()=>'',page:(_,title,body)=>{lastPage=body},$:()=>mock,
   shuffle:arr=>arr.slice().sort(()=>Math.random()-.5)
