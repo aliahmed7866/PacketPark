@@ -2,6 +2,15 @@
 
 An interactive study lab for Network+ N10-009, Terraform Associate 004 and Akamai Delivery Manager. Switch between Plain English, Guided and Technical explanations as you study.
 
+## Security desk
+
+[Open the live desk](https://packetpark.pages.dev/#security) or [filter the practice logs](https://packetpark.pages.dev/#security/logs). All events and identities are fictional. Keep work data and secrets out of your notes.
+
+- Choose two supporting records, decide how to respond and verify the result across 12 simulated incidents.
+- Compare your handover with the worked example. Drafts stay in this browser and can be exported as text.
+- Review assisted cases the next UTC day. A clean first run schedules review in three days and a clean repeat in seven.
+- Run `node tests/security.cjs` from the repository root to check the case logic and log answers.
+
 ## Run locally
 
 From the repository root, with Python 3 installed, run
@@ -20,6 +29,8 @@ Open [Packet Park](http://127.0.0.1:8080/) in your browser. No build step, packa
 4. Try a different cache lifetime in [the version sandbox](http://127.0.0.1:8080/#versions) and practise rolling back.
 
 ## Hosting
+
+The public site uses Cloudflare Pages Direct Upload. A GitHub push alone does not update production. Deploy the contents of `dist/` after testing.
 
 Serve the contents of `dist/` at the site root. For Cloudflare Pages, select the `main` branch, no framework, no build command and `dist` as the build output directory. All scripts and styles are included.
 
