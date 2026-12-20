@@ -2,6 +2,12 @@
 
 An interactive study lab for Network+ N10-009, Terraform Associate 004 and Akamai Delivery Manager. Switch between Plain English, Guided and Technical explanations as you study.
 
+## Install on Android
+
+Open [Packet Park](https://packetpark.pages.dev/) in Chrome, tap **Install app** and follow Chrome’s confirmation. Open once online to cache lessons. External references still require a connection. Use the same Chrome profile for local progress.
+
+For releases, include new assets in the service worker list and change the cache version when files change. Run `node tests/install.cjs` for manifest and simulated offline checks.
+
 ## Security desk
 
 [Open the live desk](https://packetpark.pages.dev/#security) or [filter the practice logs](https://packetpark.pages.dev/#security/logs). All events and identities are fictional. Keep work data and secrets out of your notes.

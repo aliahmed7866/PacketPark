@@ -1,0 +1,24 @@
+{
+  "name": "Packet Park",
+  "short_name": "Packet Park",
+  "description": "Practise networking, security investigations, Akamai and Terraform with interactive simulations.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#17294b",
+  "background_color": "#f7f8fc",
+  "lang": "en-GB",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {"src": "/park-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/park-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/park-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Security desk", "url": "/#security"},
+    {"name": "Log detective", "url": "/#security/logs"},
+    {"name": "Akamai Edge", "url": "/#edge"},
+    {"name": "Terraform lab", "url": "/#akamai-terraform"}
+  ]
+}
