@@ -6,7 +6,10 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
  await self.clients.claim()
  if(keys.some(k=>k.startsWith('packetpark-'))){
   const windows=await self.clients.matchAll({type:'window'})
-  for(const client of windows)if(new URL(client.url).pathname==='/')await client.navigate(client.url).catch(()=>{})
+  for(const client of windows)if(new URL(client.url).pathname==='/'&&new URL(client.url).hash&&!new URL(client.url).hash.startsWith('#join=')){
+   // Navigation can depend on activation. Never wait on it in this handler.
+   void client.navigate(client.url).catch(()=>{})
+  }
  }
 })()))
 self.addEventListener('fetch',event=>{

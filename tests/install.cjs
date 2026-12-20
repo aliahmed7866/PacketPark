@@ -8,11 +8,16 @@ for (const icon of manifest.icons) {
 }
 const handlers={},origin='https://packetpark.pages.dev'
 const cache=new Set(['packetpark-legacy','different-site'])
-const l={URL,Response,self:{location:{origin},addEventListener:(k,f)=>handlers[k]=f,skipWaiting(){},clients:{claim(){},matchAll:async()=>[]}},
+let navigated=false
+const l={URL,Response,self:{location:{origin},addEventListener:(k,f)=>handlers[k]=f,skipWaiting(){},clients:{claim(){},matchAll:async()=>[{url:origin+'/#cards',navigate:()=>{navigated=true;return new Promise(()=>{})}},{url:origin+'/#join=example',navigate:()=>assert.fail()}]}},
  caches:{keys:async()=>[...cache],delete:key=>cache.delete(key)},fetch:async()=>{throw Error('offline')}}
 vm.runInNewContext(fs.readFileSync('dist/sw.js','utf8'),l)
 async function run(){
- for(const phase of ['install','activate'])await new Promise(resolve=>handlers[phase]({waitUntil:resolve}))
+ for(const phase of ['install','activate']){
+  const timeout=setTimeout(()=>{throw Error('Service worker stalled')},1500)
+  await new Promise(resolve=>handlers[phase]({waitUntil:resolve}));clearTimeout(timeout)
+ }
+ assert.equal(navigated,true)
  assert.deepEqual([...cache],['different-site'])
  for(const name of fs.readdirSync('dist').concat('','api/status')){
   let result
