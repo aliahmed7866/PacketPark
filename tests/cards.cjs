@@ -5,7 +5,7 @@ const assert = require('node:assert/strict')
 let day=0, lastPage=''
 const mock={value:'',setAttribute(){},focus(){},scrollIntoView(){},classList:{add(){}}}
 const env={
-  assert,console,mock,state:{miss:[],done:[],labs:[]},learn:{review:[]},
+  assert,console,mock,parkXP:()=>0,state:{miss:[],done:[],labs:[]},learn:{review:[]},
   Date:class extends Date{constructor(...args){super(...(args.length?args:[2026,0,1+day,12]))}},
   advance:n=>{day+=n},last:()=>lastPage,
   history:{pushState(){}},location:{hash:'#cards'},document:{documentElement:{dataset:{}},querySelectorAll:()=>[]},

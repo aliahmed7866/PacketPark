@@ -8,6 +8,12 @@ Open [Packet Park](https://packetpark.pages.dev/) in Chrome, tap **Install app**
 
 For releases, include new assets in the service worker list and change the cache version when files change. Run `node tests/install.cjs` for manifest and simulated offline checks.
 
+## Packet Islands
+
+[Set sail with Pip](https://packetpark.pages.dev/#islands). Connect matching pairs, put network events in order and sort four parcels per island. Six islands cover transport, DNS, TLS, caching, delivery changes and incident review. Collect 18 stars to open a mixed lighthouse challenge. Clear a voyage without hints or mistakes for a crown. Replays preserve the best result and each star pays 10 XP once.
+
+Sound is opt-in. Progress and outfits are saved locally. Run `node tests/islands.cjs` to exercise all three puzzle types and replay scoring.
+
 ## Recall practice
 
 [Play the daily mix](https://packetpark.pages.dev/#cards) or try [Which switch?](https://packetpark.pages.dev/#switch). The five decks combine 75 Network+ checks, 37 Terraform prompts, 24 edge and 12 security scenarios, and 54 glossary terms. Save any term from the glossary. Practice answers are self-graded. The app saves ratings and deck progress locally, without storing the typed guess.

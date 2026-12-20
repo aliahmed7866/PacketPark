@@ -1,4 +1,4 @@
-const cacheName = 'packetpark-0927f34db882'
+const cacheName = 'packetpark-854bf669b7ea'
 const files = [
   "/",
   "/app.js",
@@ -16,6 +16,10 @@ const files = [
   "/edge.js",
   "/exam.js",
   "/install.js",
+  "/island-art.js",
+  "/islands-data.js",
+  "/islands.css",
+  "/islands.js",
   "/manifest.webmanifest",
   "/park-192.png",
   "/park-512.png",

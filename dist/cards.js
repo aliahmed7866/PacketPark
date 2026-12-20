@@ -28,7 +28,7 @@ const Cards=(()=>{
   if(i==null)delete book.wear
   else if(stamps().some(([,id,n,m])=>id===i&&n>=m))book.wear=i
   save()
-  $('.chip').innerHTML=badgeIcon()+' '+(state.done.length*10+state.labs.length*30+cleared()*30+xp())+' XP'
+  $('.chip').innerHTML=badgeIcon()+' '+parkXP()+' XP'
   document.querySelectorAll('.fcAlbum button').forEach(el=>el.setAttribute('aria-pressed',Number(el.dataset.id)===book.wear))
  }
  const spriteArt=(i=0,n=44)=>'<span class="fcBuddy" aria-hidden="true">'+pixel(i,n)+'</span>'
@@ -184,7 +184,7 @@ const Cards=(()=>{
   else game.wrong.push([i,j])
   document.querySelectorAll('.fcSwitch button').forEach(el=>{el.disabled=true;if(el.textContent===p[a])el.classList.add('right');else if(el===b)el.classList.add('oops')})
   $('.fcFork').classList.add($('.fcSwitch button:first-child').textContent===p[a]?'goLeft':'goRight')
-  $('.chip').innerHTML=badgeIcon()+' '+(state.done.length*10+state.labs.length*30+cleared()*30+xp())+' XP'
+  $('.chip').innerHTML=badgeIcon()+' '+parkXP()+' XP'
   $('#fcExplain').innerHTML='<div class=fcAnswer><b>'+(hit?'Correct! ':'Answer · ')+p[a]+(fresh?' · +2 XP':'')+(game.chain>1?' · '+game.chain+' in a row':'')+'</b><p>'+p[2]+'</p></div>'+btn(game.at===5?'See score':'Next turn →','Cards.next()')
   $('.fcBadge').textContent=game.hit+' correct';$('#fcExplain').scrollIntoView({block:'nearest'})
  }
