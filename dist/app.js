@@ -41,7 +41,7 @@ function domainRow(d){let a=group(d),n=a.filter(l=>done(l.i)).length;return row(
 function home(){Trail.show()}
 function playground(){
  return back('Labs','Layout.go(2)')+Express.start()+Islands.banner()+Rescue.entry()+Cards.entry()+
-  Layout.fold('Browse Network+ lessons',domains.map((_,d)=>domainRow(d)).join('')+'<p class=muted>Based on the <a href="https://www.comptia.jp/pdf/CompTIANetwork%2BN10-009_ExamObjectives%284.0%29.pdf">N10-009 objectives</a>. Independent practice material.</p>')+
+  Layout.fold('Browse Network+ lessons',domains.map((_,d)=>domainRow(d)).join('')+'<p class=muted>Based on the <a href="https://assets.ctfassets.net/82ripq7fjls2/113XqW3JHT7AlIU33M63I0/af42da2af7383a38f318bad10aa9afbd/Network_Plus_N10-009_Exam_Objectives.pdf">N10-009 objectives</a>. Independent practice material.</p>')+
   Layout.fold('More labs',deskRow()+studioRow()+edgeRow()+row(0,'Network+ simulations','All ten labs','Layout.go(2)'))
 }
 function showDomain(d){page(0,domains[d],back('Today','home()')+group(d).map(l=>row(d+1,l.id+' · '+l.title,done(l.i)?'✓ Complete':l.qs.filter(q=>state.done.includes(q.key)).length+' / 3 checks passed','lesson('+l.i+')')).join(''))}

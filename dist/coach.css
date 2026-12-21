@@ -7,3 +7,33 @@
 html[data-depth="2"] .coach,html[data-depth="0"] .ccFurther{display:none}
 .ccRepair{padding:14px;margin:14px 0;background:#f2f6ff;border-radius:16px}.ccRepair p{margin:4px 0 12px}.ccRepair button{display:block;width:100%;margin:6px 0;background:white}.mockCard{padding:20px}.mockNav{margin-top:16px}.mockCard small{display:block;margin-top:6px}.mockCard h2{margin:6px 0 12px;line-height:1.24}.mockCard .ccOption[aria-pressed=true],.mockCard .ccTabs button[aria-pressed=true]{color:#382a96;border-color:#5b50d3;background:#f0eeff}.mockCard .ccTabs{padding:5px;border-radius:14px;margin:8px 0 12px}.mockCard .ccTabs button[aria-pressed=true]{background:#4739b8;color:white}.mockCard details{overflow-wrap:anywhere;margin:10px 0}.mockCard details p{margin:9px 0}.checkRow{margin:6px 0;justify-content:space-between;font-size:15px}.checkRow b{white-space:nowrap}.mockBadge{font-size:13px;font-weight:750;color:#3b4770;letter-spacing:.035em}.mockCard .ccNext{margin:8px 0}.mockCard .track{margin:10px 0 18px}
 @media(max-width:520px){.ccPage,.mockCard{padding:15px}.ccTabs{padding:0 9px 9px}.ccTabs button{font-size:14px}.ccPage p,.mockCard p{font-size:16px}.mockCard .mockNav .primary{flex-grow:1}.ccDial label{gap:5px}.ccDial input{flex-basis:100%}.ccDial p{font-size:14px}.ccHead{padding:9px 14px}}
+
+/* Paired evidence exercises stay available at all reading depths. */
+details.clueFold,.clueRound{margin:12px 0 16px;padding:0;border:1px solid #c6e2e4;border-radius:17px;background:#fff;overflow-wrap:anywhere;color:#173856}
+details.clueFold>summary{display:flex;gap:12px;align-items:center;list-style:none;min-height:52px;padding:12px 16px;color:#175a67;font-weight:750;line-height:1.35;cursor:pointer}
+.clueFold summary::-webkit-details-marker{display:none}
+.clueFold summary svg{width:19px;height:19px;margin-left:auto;flex-shrink:0}
+.clueFold[open]>summary svg{transform:rotate(90deg)}
+.clueFold summary small{display:block;font-size:13px;font-weight:500;color:#49657d}
+.cluePanel,.clueRound{padding:18px;scroll-margin:76px 0 100px;outline-offset:-3px;max-width:100%}
+.clueFold .cluePanel{border-top:1px solid #dde9ee}
+.cluePanel h3,.clueRound h2{font-size:18px;line-height:1.4;margin:0 0 14px;letter-spacing:-.015em}
+.cluePanel .ccOption,.cluePanel button,.clueRecap button{min-height:46px;line-height:1.4;white-space:normal}
+.cluePanel .ccOption{display:block;text-align:left}
+.clueMark{margin:12px 0 8px;font-size:14px;font-weight:700;color:#4d5a75}
+.clueEvidence{border-left:4px solid #12827b;padding:12px 14px;background:#eaf9f6;border-radius:4px 12px 12px 4px;margin:0 0 12px;font-weight:600;color:#17494d}
+.clueEvidence small{display:block;color:#126765;letter-spacing:.08em;text-transform:uppercase;font-size:12px;margin-bottom:4px}
+.cluePanel .clueResult,.clueCompare,.clueRecap{border:1px solid #dce5f0;border-radius:12px;padding:14px;margin:12px 0}
+.cluePanel p,.clueRecap p{margin:6px 0 0;line-height:1.55;color:#304567}
+.clueResult h4{margin:8px 0 0;font-size:17px}
+.clueResult strong{font-size:14px;color:#166e4c}
+.clueResult.missed strong{color:#924314}
+.cluePanel details.clueMore{margin:10px 0 14px;padding:0;border:0;background:none}
+.clueMore summary{display:list-item;cursor:pointer;min-height:44px;padding:10px 0;color:#3d3b95;font-weight:700}
+.cluePanel .clueMore a{display:inline-block;color:#3733a3;font-weight:650;font-size:14px;padding:12px 0}
+.clueCompare{background:#f6f7fe}
+.clueCompare div{padding:9px 0;border-bottom:1px solid #dce2f3}
+.clueCompare strong,.clueRecap b{display:block;color:#343788;margin:4px 0}
+.clueRecap button{margin-top:10px}
+@media(max-width:480px){.cluePanel,.clueRound{padding:14px}.cluePanel .clueResult,.clueCompare{padding:12px}.cluePanel h3{font-size:17px}}
+

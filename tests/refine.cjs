@@ -388,3 +388,74 @@ session(`
  assert.match(main.innerHTML,/Last 7 days/)
 `)
 console.log('Passed five destinations, level search, guided navigation, lab menus and chapter return links')
+
+run(`
+ const keys=Trail.levels.map(l=>l.key)
+ assert.equal(Object.keys(cluePairs).length,94)
+ const original=parkXP(),doneCount=Trail.levels.filter(l=>l.done()).length
+ for(const k of keys.concat('e4','e5')){
+  const data=cluePairs[k]
+  assert.equal(data.length,8,k)
+  assert.ok(data.every(t=>t.trim()),k)
+  assert.notEqual(data[1],data[4])
+  assert.notEqual(data[2],data[5])
+  assert.ok(Coach.block(k).includes('Read the clues'),k)
+  for(let v=0;v<2;v++){
+   const q=Clues.exercise(k,v)
+   for(const n of [2,5])assert.ok(q.includes(htmlSafe(data[n])),k)
+   assert.ok(q.includes(htmlSafe(data[v*3+1])))
+   assert.ok(!q.includes(htmlSafe(data[7])))
+   for(let i=0;i<2;i++){
+    const a=Clues.exercise(k,v,i)
+    assert.ok(a.includes(v===i?'✓ Correct':'Look again'))
+    assert.ok(a.includes(htmlSafe(data[v*3+3])))
+    assert.ok(a.includes(htmlSafe(data[7]))&&a.includes('https://'))
+    assert.equal(a.includes('Compare the two'),!!v)
+   }
+  }
+ }
+ Layout.find('airtime')
+ assert.ok($('#matches').innerHTML.includes('Wireless planning'))
+ Layout.go(3);assert.ok(main.innerHTML.includes('Clues.start()'))
+ Clues.start()
+ const r=state.clues.run
+ assert.equal(new Set(r.rows.map(q=>q.k)).size,5)
+ Clues.next();assert.equal(r.at,0)
+ for(let i=0;i<3;i++){
+   const q=r.rows[i]
+   assert.equal(Clues.record(i===0?1-q.v:q.v),true)
+   assert.equal(Clues.record(q.v),false)
+   if(i<2)Clues.next()
+ }
+ assert.equal(Clues.review().length,1)
+ assert.equal(parkXP(),original)
+ assert.equal(Trail.levels.filter(l=>l.done()).length,doneCount)
+`)
+run(`
+ const r=state.clues.run
+ assert.equal(r.at,2)
+ Clues.start()
+ assert.ok(main.innerHTML.includes('✓ Correct'))
+ const miss=r.rows[0]
+ Clues.next()
+ for(let i=3;i<5;i++){Clues.record(r.rows[i].v);Clues.next()}
+ assert.equal(state.clues.run,null)
+ assert.ok(main.innerHTML.includes('4 of 5 correct'))
+ assert.ok(main.innerHTML.includes('Review level'))
+ Clues.start()
+ assert.equal(state.clues.run.rows[0].k,miss.k)
+ assert.equal(state.clues.run.rows[0].v,miss.v)
+ Clues.record(miss.v)
+ assert.equal(Clues.review().length,0)
+`)
+console.log('Passed 94 case pairs, 188 decisions, answer explanations, search, round recovery and targeted retries')
+saved.packetpark='{}'
+run(`
+ Clues.start()
+ assert.ok(state.clues.run.rows.every(r=>Trail.chapters[0].levels.some(l=>l.key===r.k)))
+ assert.ok(main.innerHTML.includes('Need an everyday example?'))
+ for(let i=0;i<5;i++){Clues.record(state.clues.run.rows[i].v);Clues.next()}
+ assert.ok(main.innerHTML.includes('5 of 5 correct'))
+ assert.equal(parkXP(),0)
+ assert.equal(Trail.levels.filter(l=>l.done()).length,0)
+`)

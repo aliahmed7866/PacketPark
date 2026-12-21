@@ -31,7 +31,7 @@ const Coach=(()=>{
  function block(k){
   if(!examples[k])return ''
   const has=notes(k).length
-  return '<section class=coach data-example="'+k+'" aria-label="Everyday example"><div class=ccHead>'+pixel(0,34)+'<b>Make sense of it</b>'+(book[k]?'<small>✓ Tried</small>':'')+'</div><div class=ccTabs role=group aria-label="Learn in steps">'+['Example','Predict',...(has?['Key ideas']:[])].map((label,i)=>'<button aria-pressed="'+(!i)+'" onclick="Coach.move(this,'+i+')">'+label+'</button>').join('')+'</div><div class=ccPage tabindex=-1>'+view(k,0)+'</div></section>'
+  return '<section class=coach data-example="'+k+'" aria-label="Everyday example"><div class=ccHead>'+pixel(0,34)+'<b>Make sense of it</b>'+(book[k]?'<small>✓ Tried</small>':'')+'</div><div class=ccTabs role=group aria-label="Learn in steps">'+['Example','Predict',...(has?['Key ideas']:[])].map((label,i)=>'<button aria-pressed="'+(!i)+'" onclick="Coach.move(this,'+i+')">'+label+'</button>').join('')+'</div><div class=ccPage tabindex=-1>'+view(k,0)+'</div></section>'+Clues.inline(k)
  }
  function view(k,stage,index=0){
   const [story,question,a,b,why]=examples[k]

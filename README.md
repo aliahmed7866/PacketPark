@@ -34,6 +34,12 @@ Use these untimed checks to find weak topics, then try a timed session on anothe
 
 Run `node tests/refine.cjs` to check the 92 examples, 112 simplified study questions and explanations, independent tests, saved answers, review links, timing and reward rules.
 
+## Read the clues
+
+Each of the 92 levels and two additional Akamai workshops has a pair of original scenarios. Open **Read the clues**, decide from the evidence and tap **Change one clue**. Compare both outcomes and explain why the answer changed. **Take it further** reveals the technical principle and a reference for further study. Chapter search includes these examples.
+
+In [Practice](https://packetpark.pages.dev/#practice), choose **Read the clues** for five short cases. Rounds prioritise missed decisions, then less-practised topics, favouring your current chapter and completed levels when tied. Each round is saved on this device. Expand the everyday example for a hint and use the results to jump back to a lesson. This optional practice does not change your XP or count as an exam or level pass.
+
 ## Packet Express
 
 Tap the four illustrated stops in Free play. Follow a photo request through DNS, TLS, the edge and the origin. Each stop rewards 10 XP on first success. Choose any stop to practise again or open its related lab. Open Progress to see activity totals.
