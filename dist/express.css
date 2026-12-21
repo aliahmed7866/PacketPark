@@ -1,0 +1,64 @@
+.express{margin-bottom:18px;border-radius:24px;overflow:hidden;box-shadow:0 4px 0 #d5dfef,0 10px 22px #3457860e;background:white}
+.exSky{background:radial-gradient(ellipse at 82% 110%,#fff8c2 0%,transparent 58%),linear-gradient(#8edaff,#d4f6fc);position:relative;isolation:isolate;overflow:hidden}
+.exTop,.exLaunch,.exButtons,.parkTile,.pinUpgrade{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.exTop{padding:20px 24px 0;position:relative;z-index:1}
+.exTop .tag{color:#195375;letter-spacing:1.6px;font-size:12px}
+.exTop h2{font-size:clamp(25px,3.1vw,37px);color:#162d51;margin-top:1px}
+.exScore{font-size:16px;color:#623c00;background:#ffea9a;padding:6px 14px;border-radius:12px;box-shadow:0 3px #e5a64a;font-weight:850;white-space:nowrap;border:2px solid #fff4c4}
+.exWater{height:clamp(170px,21vw,225px);position:relative}
+.exScape{position:absolute;width:100%;height:100%;left:0;bottom:0}
+.exRoute{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:end;position:absolute;inset:0 6% 0}
+.exStop,.exStop:hover{display:grid;min-width:0;justify-items:center;align-items:end;position:relative;gap:1px;background:none;padding:0 0 12px;min-height:92px;border-radius:14px;filter:none}
+.exStop img{width:min(100%,163px);pointer-events:none;filter:drop-shadow(0 4px 0 #095a872a);transition:transform .18s}
+.exStop b{background:#123254;color:#fff;padding:4px 13px;font-size:15px;border-radius:10px;box-shadow:0 2px #0a2645;min-width:54px}
+.exStop[aria-pressed=true] b,.exStop:hover b{background:#ffea91;color:#5d3611;box-shadow:0 2px #c9802f}
+.exStop[aria-pressed=true] img,.exStop:hover img{transform:translateY(-6px)}
+.exTrail{position:absolute;left:12%;right:12%;bottom:36%;border-top:4px dashed #fbffcb;filter:drop-shadow(0 2px #4786aa);opacity:.92}
+.exPip{width:74px;position:absolute;bottom:calc(46px + min(15vw,110px));transform:translateX(-50%);filter:drop-shadow(0 4px #11284a22);pointer-events:none}
+.exCloud{position:absolute;top:12%;left:24%;width:7%;height:9px;background:#ffffffe3;box-shadow:15px -8px white,28px 0 white;opacity:.8}.exCloud.second{left:68%;top:2%;width:5%}
+.exPrompt{padding:18px 24px;scroll-margin:90px 0 105px}.exPrompt b{font-size:18px;line-height:1.3;letter-spacing:-.35px}.exPrompt p{margin:4px 0 0;line-height:1.45;font-size:15px}
+.exPrompt .primary{flex:none;min-height:44px;margin:0 0 4px;white-space:nowrap}
+.exButtons{margin-top:13px;justify-content:flex-start;flex-wrap:wrap}
+.exQuiet,.exOption{background:#eef1fc;color:#302f7b;min-height:46px}
+.exOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:13px}
+.exOption{border:2px solid #d8def2;text-align:left;box-shadow:0 2px #dadff3}
+.exOption:hover{border-color:#776ee0}.exOption.retry,.exTip{background:#fff3dc;color:#813807;border-color:#ffc283}
+.exTip{padding:10px 13px;border-radius:12px;font-size:14px;margin-top:12px}
+.exWin b{color:#00664f}
+.pinUpgrade,.pinUpgrade:hover{width:100%;text-align:left;background:#fff2ce;color:#6d4609;padding:10px 15px;font-size:14px;margin-bottom:12px;font-weight:500}.pinUpgrade b{font-weight:800}
+.parkStrip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 17px}
+.parkTile{background:#fff;border:1px solid #dae1f0;box-shadow:0 3px #e2e6f0;border-radius:17px;min-width:0;padding:10px 14px;gap:8px;text-align:left}
+.parkTile img{width:46%;max-width:92px}
+.parkTile span{flex:1;min-width:0}.parkTile small,.parkTile b{display:block;white-space:nowrap}.parkTile small{font-weight:600;font-size:13px;color:#465978}
+.parkTile .track{width:100%;margin:4px 0 0;height:6px;background:#dfe8fa}
+.parkTile .track i{background:#6653d7}.parkTile:nth-child(even) .track i{background:#069779}
+.chip.push{background:#fff6d7;border-color:#f5dfa0;color:#603e0e;min-height:39px}
+aside .brand{margin-bottom:16px}aside{overflow-y:auto}
+aside nav .active{box-shadow:inset 4px 0 #6254e0}
+button:focus-visible,summary:focus-visible{outline:3px solid #2368cb;outline-offset:2px}
+@media(max-width:1090px){
+ .exRoute{inset-inline:3%}.exStop img{max-width:130px}.exPip{bottom:calc(46px + min(13.7vw,90px));width:60px}
+ .parkTile{padding:10px 5px;gap:3px;font-size:14px;flex-direction:column;text-align:center}.parkTile span{width:80%}.parkTile img{width:74%;max-width:78px}
+}
+@media(max-width:720px){
+ aside{overflow:visible;padding-block:9px}.brand#brand{margin:0}aside nav .active{box-shadow:inset 0 3px #6254e0}main header{margin-bottom:6px}.reading{margin-bottom:6px}
+ .express{border-radius:19px;margin-bottom:14px}.exWater{height:clamp(133px,36vw,173px)}
+ .exRoute{inset-inline:1%}.exTop{padding:14px 16px 0}.exTop .tag{font-size:10px}.exTop h2{font-size:24px}.exScore{font-size:13px;padding:4px 8px}
+ .exStop b{font-size:13px;padding:3px 8px;min-width:0;border-radius:8px}
+ .exStop img{max-width:128px}.exPip{bottom:calc(34px + min(15.5vw,87px));width:clamp(44px,13vw,58px)}
+ .exCloud{height:5px;box-shadow:8px -5px white,16px 0 white}.exPrompt{padding:14px}
+ .exPrompt b{font-size:16px}.exPrompt p{font-size:14px}
+ .exLaunch{gap:8px}.exPrompt .primary{padding:9px 14px;font-size:15px}
+ .exOptions{grid-template-columns:1fr}.exOption{font-size:15px;padding:9px 12px}
+ .parkStrip{gap:6px}.parkTile{font-size:13px;border-radius:13px;padding:7px 1px}.parkTile small{font-size:12px}.parkTile span{width:90%}
+ .pinUpgrade{font-size:13px;padding:8px 12px}
+}
+@media(max-width:370px){.exTop h2{font-size:20px}.exPrompt b{font-size:15px}.exLaunch{flex-direction:column;align-items:stretch}.exLaunch .primary{width:100%}.parkTile b{font-size:11px}.exStop b{font-size:12px}.exPrompt{padding:12px}.exPip{bottom:calc(35px + 15vw)}}
+@media(prefers-reduced-motion:no-preference){
+ .exPip img{animation:exBob 1.9s ease-in-out 2}.exCloud{animation:exFloat 4s ease-in-out 1}.exWin,.exTip{animation:parkPop .28s ease-out}
+ .parkTile,.row,.rdPick{transition:transform .19s,box-shadow .19s}.exWin b{display:block;animation:exAward .38s ease-out}
+ @keyframes exBob{50%{transform:translateY(-6px) rotate(3deg)}}@keyframes exFloat{50%{transform:translateX(14px)}}
+ @keyframes exAward{from{transform:translateX(-8px);opacity:.2}}
+ @media(hover:hover){.parkTile:hover,.row:hover,.rdPick:hover{transform:translateY(-2px);box-shadow:0 5px 11px #18345a1c}}
+}
+@media(prefers-reduced-motion:reduce){.exStop img,.pass button,.pass .pips i{transition:none}}

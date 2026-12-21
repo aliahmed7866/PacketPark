@@ -15,9 +15,10 @@ function read(req,k){
 }
 async function verifier(secret,pin,salt){
  const key=await crypto.subtle.importKey('raw',encoder.encode(secret+':'+pin),'PBKDF2',false,['deriveBits'])
- return hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:encoder.encode(salt),iterations:100000,hash:'SHA-256'},key,256))
+ // Old credentials are untagged. Only their original PIN can authorise replacement.
+ return (pin.length===6?'v2:':'')+hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:encoder.encode(salt),iterations:100000,hash:'SHA-256'},key,256))
 }
-const goodPin=p=>typeof p==='string'&&/^\d{8,12}$/.test(p)&&!/(\d)\1{5}/.test(p)&&!['01234567890123456789','98765432109876543210'].some(v=>v.includes(p))&& !/^(.{1,4})\1+$/.test(p)
+const goodPin=p=>typeof p==='string'&&/^\d{6}$/.test(p)&&!/(\d)\1{5}/.test(p)&&!['01234567890123456789','98765432109876543210'].some(v=>v.includes(p))&& !/^(.{1,4})\1+$/.test(p)
 const validProfile=b=>typeof b.name==='string'&&/^[\p{L}\p{N} ._-]{1,24}$/u.test(b.name)&&b.name.trim()&&Number.isInteger(b.badge)&&b.badge>=0&&b.badge<6
 const reply=(data,status=200,cookies=[])=>{
  const r=Response.json(data,{status})
@@ -51,7 +52,7 @@ async function handle(req,env){
  const now=Date.now()
  const key=read(req,DEVICE),session=read(req,SESSION)
  const device=key?await sha('device:'+key):'',sid=session?await sha('session:'+session):''
- const auth=()=>device&&sid?one("SELECT id,role,name,badge,deadline FROM members WHERE device=? AND session=? AND deadline>? AND state='active'",device,sid,now):null
+ const auth=()=>device&&sid?one("SELECT id,role,name,badge,deadline,substr(verifier,1,3)<>'v2:' AS legacy FROM members WHERE device=? AND session=? AND deadline>? AND state='active'",device,sid,now):null
  if(req.method==='GET'){
   if(p==='/setup')return asset('/')
   const user=await auth()
@@ -81,9 +82,9 @@ async function handle(req,env){
   return reply({ok:true},200,[end])
  }
  if(p==='/api/status'){
-  const u=device?await one('SELECT id,name,badge,role,state,deadline,until_ms,session FROM members WHERE device=?',device):null
+  const u=device?await one('SELECT id,name,badge,role,state,deadline,until_ms,session,substr(verifier,1,3)<>\'v2:\' AS legacy FROM members WHERE device=?',device):null
   if(!u||u.state==='revoked'||(u.state==='pending'&&u.until_ms<=now))return reply({state:'new'})
-  return reply({state:u.state==='pending'?'pending':sid&&u.session===sid&&u.deadline>now?'open':'locked',name:u.name,badge:u.badge,id:u.id,role:u.role,until:u.until_ms,deadline:u.deadline,now})
+  return reply({state:u.state==='pending'?'pending':sid&&u.session===sid&&u.deadline>now?'open':'locked',name:u.name,badge:u.badge,id:u.id,role:u.role,legacy:u.legacy,until:u.until_ms,deadline:u.deadline,now})
  }
  if(p==='/api/pair'){
   if(await one("SELECT 1 FROM members WHERE role='owner'"))return err('Owner setup is already complete.',409)
@@ -91,7 +92,7 @@ async function handle(req,env){
   return reply({code:(await sha('pair:'+seed)).slice(0,24)},200,[deviceCookie(seed)])
  }
  if(p==='/api/owner'||p==='/api/join'){
-  if(!validProfile(b)||!goodPin(b.pin))return err('Use a name and 8–12 digits. Avoid repeats and counting patterns.')
+  if(!validProfile(b)||!goodPin(b.pin))return err('Use a name and exactly six digits. Avoid repeats and counting patterns.')
   const owner=p==='/api/owner'
   if(device&&await one("SELECT 1 FROM members WHERE device=? AND (state='active' OR (state='pending' AND until_ms>?))",device,now))return err('This browser is already linked.',409)
   if(!owner&&!valid(b.token))return err('A fresh invitation is required.')
@@ -106,10 +107,10 @@ async function handle(req,env){
   return reply({ok:true},200,[deviceCookie(seed),end])
  }
  if(p==='/api/unlock'||p==='/api/pin'){
-  if(!key||typeof b.pin!=='string'||!/^\d{8,12}$/.test(b.pin))return locked()
+  if(!key||typeof b.pin!=='string'||!/^(?:\d{6}|\d{8,12})$/.test(b.pin))return locked()
   const change=p==='/api/pin'
   if(change&&!(await auth()))return locked()
-  if(change&&(!goodPin(b.next)||b.next===b.pin))return err('Choose a new 8–12 digit PIN without counting or repeating patterns.')
+  if(change&&(!goodPin(b.next)||b.next===b.pin))return err('Choose a new six-digit PIN without counting or repeating patterns.')
   // Reserve an attempt before checking the PIN, also for simultaneous requests.
   const attempt=await one("UPDATE members SET tries=CASE WHEN retry>0 THEN 1 ELSE tries+1 END,retry=CASE WHEN retry=0 AND tries>=4 THEN ? ELSE 0 END WHERE device=? AND state='active' AND retry<=? RETURNING salt,verifier,tries",now+15*MIN,device,now)
   if(!attempt)return err('Unavailable or temporarily locked. Try again in 15 minutes.',429)

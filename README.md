@@ -4,13 +4,17 @@ An interactive study lab for Network+ N10-009, Terraform Associate 004 and Akama
 
 ## Private access
 
-[Packet Park](https://packetpark.pages.dev/) is invite-only. On a registered browser, unlock with your 8–12 digit PIN. Tap your avatar to edit your profile, change your PIN or lock immediately. The owner creates a single three-minute link, checks the guest’s eight-character request number with them privately, then approves the device within five minutes. Creating a link cancels any previous unused link. Revoke a member to end access. Anyone with a forwarded link can claim it first, so check the recipient before approving.
+[Packet Park](https://packetpark.pages.dev/) is invite-only. On a registered browser, unlock with your six-digit PIN. Existing profiles can unlock with the original PIN and choose **Switch to 6 digits**. Changing a PIN requires the current PIN. Tap your avatar to edit your profile, change your PIN or lock immediately. The owner creates a single three-minute link, checks the guest’s eight-character request number with them privately, then approves the device within five minutes. Creating a link cancels any previous unused link. Revoke a member to end access. Anyone with a forwarded link can claim it first, so check the recipient before approving.
 
 Use a personal browser profile. Clearing cookies loses the device pass. Guests need a new invitation after revocation. Profiles are browser-bound. The owner can import the old local progress on their original browser. Progress and study notes are stored locally without encryption. Do not use sensitive data. The access controls cover this hosted app, not previously published source or copies.
 
 ## Install on Android
 
 After unlocking in Chrome, tap **Install app** and follow Chrome’s prompts. A connection is required. Sessions last 30 minutes. The service worker removes older public lesson caches on update.
+
+## Packet Express
+
+Tap the four illustrated stops on the learning path. Follow a photo request through DNS, TLS, the edge and the origin. Each stop rewards 10 XP on first success. Choose any stop to practise again or open its related lab. The cards below the map show progress and open the corresponding activity.
 
 ## Trace Rescue
 
