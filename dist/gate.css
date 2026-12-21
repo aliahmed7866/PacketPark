@@ -30,3 +30,25 @@ dialog.pass{padding:0;max-height:88dvh;overflow:auto;width:min(430px,calc(100vw 
 .pass .passhead small{display:block;line-height:1.25}.pass .passhead h2{margin-top:4px}
 @media(max-width:370px){.pass .passhead{gap:7px;padding:9px}.pass .passhead .pal{width:43px}.pass .passhead small{font-size:10px}.pass .passhead .closepass{width:38px;padding:5px}.pass .passhead h2{font-size:18px}.pass .pinLabel input[maxlength="12"]{letter-spacing:2px;font-size:20px}}
 .pinToast{position:fixed;top:18px;left:50%;transform:translateX(-50%);width:max-content;max-width:88vw;padding:13px 19px;background:#123e43;color:white;font-weight:bold;border-radius:18px;z-index:12;box-shadow:0 6px 20px #132a5538;pointer-events:none}
+
+.pass select{display:block;width:100%;padding:10px 12px;min-height:46px;border-radius:13px;border:1px solid #abbad4;margin-top:5px;background:#f7f9ff;color:#17294b;font:500 16px system-ui}
+.pass .stayTip,.pass #createGuest small,.pass .newPass small{display:block;margin:6px 0 10px}
+.pass .stayRow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pass .stayRow button,.pass .newPass .pal{flex:none;width:auto;margin:0}
+.pass .newPass .pal{width:36px}
+.pass .newPass{margin:14px 0;background:#eef7fa;border:1px solid #c4e4ea;padding:14px;border-radius:18px}
+.pass .newPass p{margin:12px 0 5px;font-size:14px;color:#30496a}
+.pass .newPass b{flex:1;min-width:0;overflow-wrap:anywhere}
+.pass .newPass code{font-size:15px;padding:6px 9px;flex:none;letter-spacing:0;user-select:auto}
+.pass .newPass code.setupCode{font-size:22px;padding:8px 12px;letter-spacing:2px;user-select:all}
+.pass .newPass button{font-size:14px;padding:10px 8px;min-width:0}
+.pass .newPass .pair button{background:#fff;color:#302991}
+.pass .newPass button.major{color:white;background:#4c42c4}
+.pass .newPass button[hidden]{display:none}
+.pass #guestForm summary{color:#3d32a1}
+.pass #adminCheck summary{color:#3d32a1}
+.pass #club small{overflow-wrap:anywhere}
+.pass .stayRow small{font-size:14px}
+.pass select:focus-visible{outline:3px solid #277bc5;outline-offset:2px}
+@media(max-width:370px){.pass .newPass{padding:10px}.pass .newPass .pair{flex-wrap:wrap}.pass .newPass button{flex:1 0 82px}.pass .newPass code.setupCode{font-size:19px}}
+

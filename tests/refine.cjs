@@ -459,3 +459,33 @@ run(`
  assert.equal(parkXP(),0)
  assert.equal(Trail.levels.filter(l=>l.done()).length,0)
 `)
+
+// Separate profile IDs must never share progress, even when display names match.
+saved.packetpark=JSON.stringify({done:[2],labs:[],miss:[]})
+saved.removeItem=k=>delete saved[k]
+function asMember(id,role,body){
+ const ctx=boot()
+ ctx.window.parkMember={id,role,name:'Shared name',badge:2}
+ vm.runInContext(src+'\n'+body,ctx,{timeout:5000})
+}
+asMember('ada','guest',`
+ assert.equal(state.done.length,0)
+ state.done.push(7);state.miss.push(9);state.trail.mode=2
+ state.flash.record.example={due:123};state.clues.seen.n0={n:1,miss:true,v:0}
+ save()
+`)
+asMember('lin','guest',`
+ assert.equal(state.done.length,0);assert.equal(state.miss.length,0)
+ assert.equal(state.trail.mode,1);assert.equal(state.flash.record.example,undefined)
+ assert.equal(Clues.review().length,0)
+ state.done.push(5);save()
+`)
+asMember('host','owner',`assert.deepEqual(Array.from(state.done),[2]);save()`)
+asMember('ada','guest',`
+ assert.deepEqual(Array.from(state.done),[7]);assert.deepEqual(Array.from(state.miss),[9])
+ assert.equal(state.flash.record.example.due,123)
+ assert.equal(Clues.review().length,1)
+ assert.equal(state.trail.mode,2)
+`)
+asMember('lin','guest',`assert.deepEqual(Array.from(state.done),[5])`)
+console.log('Passed profile isolation, separate saved progress and owner-only legacy import')

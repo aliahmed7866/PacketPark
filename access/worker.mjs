@@ -1,7 +1,9 @@
 // Packet Park Pages advanced-mode Worker. Only / and the gate assets are public.
 // The admin authorises an owner device out of band using D1, never first-come.
 const SITE='https://packetpark.pages.dev'
-const MIN=60000, LIFE=30*MIN
+const MIN=60000, ADMIN=30*MIN, DAY=1440*MIN
+// Unrecognised or older clients keep the short session. Only an explicit selection extends it.
+const duration=stay=>stay==='week'?7*DAY:stay==='day'?DAY:ADMIN
 const DEVICE='__Host-pp-device', SESSION='__Host-pp-session'
 const encoder=new TextEncoder()
 const hex=a=>Array.from(new Uint8Array(a),b=>b.toString(16).padStart(2,'0')).join('')
@@ -19,6 +21,12 @@ async function verifier(secret,pin,salt){
  return (pin.length===6?'v2:':'')+hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:encoder.encode(salt),iterations:100000,hash:'SHA-256'},key,256))
 }
 const goodPin=p=>typeof p==='string'&&/^\d{6}$/.test(p)&&!/(\d)\1{5}/.test(p)&&!['01234567890123456789','98765432109876543210'].some(v=>v.includes(p))&& !/^(.{1,4})\1+$/.test(p)
+function setupCode(){
+ // Rejection sampling gives each permitted six-digit code the same chance.
+ let n
+ do{n=crypto.getRandomValues(new Uint32Array(1))[0]>>>12}while(n>=1000000||!goodPin(String(n).padStart(6,'0')))
+ return String(n).padStart(6,'0')
+}
 const validProfile=b=>typeof b.name==='string'&&/^[\p{L}\p{N} ._-]{1,24}$/u.test(b.name)&&b.name.trim()&&Number.isInteger(b.badge)&&b.badge>=0&&b.badge<6
 const reply=(data,status=200,cookies=[])=>{
  const r=Response.json(data,{status})
@@ -52,7 +60,7 @@ async function handle(req,env){
  const now=Date.now()
  const key=read(req,DEVICE),session=read(req,SESSION)
  const device=key?await sha('device:'+key):'',sid=session?await sha('session:'+session):''
- const auth=()=>device&&sid?one("SELECT id,role,name,badge,deadline,substr(verifier,1,3)<>'v2:' AS legacy FROM members WHERE device=? AND session=? AND deadline>? AND state='active'",device,sid,now):null
+ const auth=()=>device&&sid?one("SELECT id,role,name,badge,deadline,confirmed_until,substr(verifier,1,3)<>'v2:' AS legacy FROM members WHERE device=? AND session=? AND deadline>? AND state='active'",device,sid,now):null
  if(req.method==='GET'){
   if(p==='/setup')return asset('/')
   const user=await auth()
@@ -78,7 +86,7 @@ async function handle(req,env){
  const end=cookie(SESSION,'',0)
  const locked=()=>err('Unlock this profile again.',401)
  if(p==='/api/lock'){
-  if(sid&&device)await run('UPDATE members SET session=NULL,deadline=0 WHERE device=? AND session=?',device,sid)
+  if(sid&&device)await run('UPDATE members SET session=NULL,deadline=0,confirmed_until=0 WHERE device=? AND session=?',device,sid)
   return reply({ok:true},200,[end])
  }
  if(p==='/api/status'){
@@ -90,6 +98,26 @@ async function handle(req,env){
   if(await one("SELECT 1 FROM members WHERE role='owner'"))return err('Owner setup is already complete.',409)
   const seed=key||random()
   return reply({code:(await sha('pair:'+seed)).slice(0,24)},200,[deviceCookie(seed)])
+ }
+ if(p==='/api/claim'){
+  // The random link and the one-time code must both be present. Neither is stored in clear text.
+  if(!valid(b.token)||typeof b.code!=='string'||!/^\d{6}$/.test(b.code))return err('Open the private link and enter the six-digit setup PIN.')
+  if(!goodPin(b.pin)||b.pin===b.code)return err('Choose a separate private six-digit PIN. Avoid repeats and counting patterns.')
+  if(device&&await one("SELECT 1 FROM members WHERE device=? AND (state='active' OR (state='pending' AND until_ms>?))",device,now))return err('This browser is already linked.',409)
+  const digest=await sha('guest-link:'+b.token),proof=await sha('guest-code:'+b.token+':'+b.code)
+  const denied=()=>err('Check the setup PIN or ask the owner for a fresh link. Codes expire after three minutes or five incorrect attempts.',403)
+  // Reserve only wrong guesses. The final insert also checks the budget and expiry.
+  const wrong=await one('UPDATE guest_passes SET attempts=attempts+1 WHERE digest=? AND code_digest<>? AND expires>? AND attempts<5 RETURNING id',digest,proof,now)
+  if(wrong||!await one('SELECT id FROM guest_passes WHERE digest=? AND code_digest=? AND expires>? AND attempts<5',digest,proof,now))return denied()
+  const seed=random(),salt=random(16),hash=await verifier(seed,b.pin,salt)
+  const fresh=random(),life=duration(b.stay)
+  // The insert trigger consumes the pass in the same transaction, even across competing claims.
+  const joined=await one(`INSERT OR IGNORE INTO members(id,device,name,badge,role,state,verifier,salt,session,deadline,created)
+   SELECT id,?,name,badge,'guest','active',?,?,?,?,? FROM guest_passes
+   WHERE digest=? AND code_digest=? AND attempts<5 AND expires>? RETURNING id`,
+   await sha('device:'+seed),hash,salt,await sha('session:'+fresh),now+life,now,digest,proof,Date.now())
+  if(!joined)return denied()
+  return reply({ok:true},200,[deviceCookie(seed),cookie(SESSION,fresh,life/1000)])
  }
  if(p==='/api/owner'||p==='/api/join'){
   if(!validProfile(b)||!goodPin(b.pin))return err('Use a name and exactly six digits. Avoid repeats and counting patterns.')
@@ -120,9 +148,10 @@ async function handle(req,env){
    return err(attempt.tries>=5?'Locked for 15 minutes.':'Incorrect PIN. '+(5-attempt.tries)+' attempts left.',403)
   }
   const fresh=random(),salt=change?random(16):attempt.salt,newHash=change?await verifier(key,b.next,salt):hash
-  let result=await one("UPDATE members SET verifier=?,salt=?,tries=0,retry=0,session=?,deadline=? WHERE device=? AND state='active' AND verifier=? AND (?=0 OR session=?) RETURNING id",newHash,salt,await sha('session:'+fresh),now+LIFE,device,hash,Number(change),sid)
+  const life=duration(b.stay)
+  let result=await one("UPDATE members SET verifier=?,salt=?,tries=0,retry=0,session=?,deadline=?,confirmed_until=? WHERE device=? AND state='active' AND verifier=? AND (?=0 OR session=?) RETURNING id",newHash,salt,await sha('session:'+fresh),now+life,now+ADMIN,device,hash,Number(change),sid)
   if(!result)return locked()
-  return reply({ok:true},200,[deviceCookie(key),cookie(SESSION,fresh,LIFE/1000)])
+  return reply({ok:true},200,[deviceCookie(key),cookie(SESSION,fresh,life/1000)])
  }
  const user=await auth()
  if(!user)return locked()
@@ -132,10 +161,25 @@ async function handle(req,env){
   return reply({ok:true})
  }
  if(user.role!=='owner')return err('Only the owner can manage access.',403)
+ // Extended study sessions do not extend guest administration.
+ if(user.confirmed_until<=now){
+  if(p==='/api/manage')return reply({confirm:true})
+  return err('Confirm your owner PIN to manage profiles.',403)
+ }
  if(p==='/api/manage'){
   let members=(await stmt("SELECT id,name,badge,state,until_ms FROM members WHERE role='guest' AND (state='active' OR (state='pending' AND until_ms>?)) ORDER BY created DESC",now).all()).results
   let live=await one('SELECT id,expires FROM invites WHERE cancelled=0 AND expires>? AND NOT EXISTS(SELECT 1 FROM members WHERE id=invites.id) ORDER BY expires DESC LIMIT 1',now)
-  return reply({members,live,now})
+  const passes=(await stmt('SELECT id,name,badge,expires FROM guest_passes WHERE expires>? AND attempts<5 ORDER BY expires DESC',now).all()).results
+  return reply({members,live,passes,now})
+ }
+ if(p==='/api/guest'){
+  if(!validProfile(b))return err('Choose a name of up to 24 letters, numbers, spaces, dots, dashes or underscores.')
+  const id=random(12),token=random(),code=setupCode(),expires=now+3*MIN
+  await db.batch([
+   stmt('DELETE FROM guest_passes WHERE expires<=? OR attempts>=5',now),
+   stmt('INSERT INTO guest_passes(id,digest,code_digest,name,badge,expires) VALUES(?,?,?,?,?,?)',id,await sha('guest-link:'+token),await sha('guest-code:'+token+':'+code),b.name.trim(),b.badge,expires)
+  ])
+  return reply({id,token,code,expires,now})
  }
  if(!['/api/invite','/api/cancel','/api/approve','/api/revoke'].includes(p))return err('Unavailable',404)
  if(p==='/api/invite'){
@@ -146,6 +190,7 @@ async function handle(req,env){
  }
  if(typeof b.id!=='string'||!(/^[a-f0-9]{24}$/).test(b.id))return err('Invalid selection.')
  if(p==='/api/cancel'){
+  if(await one('DELETE FROM guest_passes WHERE id=? RETURNING id',b.id))return reply({ok:true})
   let cancelled=await one('UPDATE invites SET cancelled=1 WHERE id=? AND NOT EXISTS(SELECT 1 FROM members WHERE id=invites.id) RETURNING id',b.id)
   return cancelled?reply({ok:true}):err('Someone used this link. Review pending requests.',409)
  }

@@ -12,7 +12,18 @@ CREATE TABLE IF NOT EXISTS members (
   state TEXT NOT NULL CHECK(state IN ('pending','active','revoked')),
   until_ms INTEGER NOT NULL DEFAULT 0, verifier TEXT NOT NULL, salt TEXT NOT NULL,
   tries INTEGER NOT NULL DEFAULT 0, retry INTEGER NOT NULL DEFAULT 0,
-  session TEXT, deadline INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL
+  session TEXT, deadline INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL,
+  confirmed_until INTEGER NOT NULL DEFAULT 0
 );
 CREATE UNIQUE INDEX IF NOT EXISTS one_owner ON members(role) WHERE role='owner';
 CREATE UNIQUE INDEX IF NOT EXISTS one_session ON members(session) WHERE session IS NOT NULL;
+CREATE TABLE IF NOT EXISTS guest_passes (
+ id TEXT PRIMARY KEY, digest TEXT UNIQUE NOT NULL, code_digest TEXT NOT NULL,
+ name TEXT NOT NULL, badge INTEGER NOT NULL CHECK(badge BETWEEN 0 AND 5),
+ expires INTEGER NOT NULL, attempts INTEGER NOT NULL DEFAULT 0
+);
+CREATE TRIGGER IF NOT EXISTS consume_guest_pass AFTER INSERT ON members
+WHEN NEW.role = 'guest'
+BEGIN
+ DELETE FROM guest_passes WHERE id=NEW.id;
+END;
