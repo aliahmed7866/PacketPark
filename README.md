@@ -12,9 +12,17 @@ Use a personal browser profile. Clearing cookies loses the device pass. Guests n
 
 After unlocking in Chrome, tap **Install app** and follow Chrome’s prompts. A connection is required. Sessions last 30 minutes. The service worker removes older public lesson caches on update.
 
+## Daily learning
+
+[Today](https://packetpark.pages.dev/) opens on the first unfinished level. **Learn** asks for one new level, **Review** asks for five different flashcards, and **Stretch** combines them. Change goals when you like. Your preference carries over. A day ends at local midnight. Missing a day resets your streak and preserves completed work.
+
+[Chapters](https://packetpark.pages.dev/#chapters) groups 92 levels into ten chapters. The five Network+ domains mix lessons and labs. Then come Akamai at the edge, security investigations, Terraform foundations, Akamai Delivery Manager, and testing and release. Correct answers carry over in guided Network+ and Terraform topic checks. Finishing a level anywhere counts towards the path. Replaying one does not earn a second completion.
+
+[Free play](https://packetpark.pages.dev/#free) opens the original activity library. Progress and the seven-day activity display are specific to this profile and browser.
+
 ## Packet Express
 
-Tap the four illustrated stops on the learning path. Follow a photo request through DNS, TLS, the edge and the origin. Each stop rewards 10 XP on first success. Choose any stop to practise again or open its related lab. The cards below the map show progress and open the corresponding activity.
+Tap the four illustrated stops in Free play. Follow a photo request through DNS, TLS, the edge and the origin. Each stop rewards 10 XP on first success. Choose any stop to practise again or open its related lab. The cards below the map show progress and open the corresponding activity.
 
 ## Trace Rescue
 

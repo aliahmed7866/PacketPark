@@ -64,6 +64,11 @@ const Cards=(()=>{
  function size(n,el){book.size=n;save();el.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===el))}
  let key,typed='',game
  function select(k){
+  if(k==='daily'){
+   const focus=Trail.topics(),pool=all.filter(c=>book.record[c.id]?.last!==today())
+   const priority=c=>due(c.id)?0:weak(c.id)?1:focus.includes(c.id)?2:c.d===0&&c.lesson<2?3:4
+   return shuffle(pool).sort((a,b)=>priority(a)-priority(b)).slice(0,Math.max(0,5-daily())).map(c=>c.id)
+  }
   let pool=all.filter(c=>k==='mix'||(k==='due'&&due(c.id))||(k==='miss'&&weak(c.id))||(k==='saved'&&book.pins.includes(c.id))||k==='d'+c.d||k==='l'+c.lesson||k==='t'+c.chapter)
   let rank=c=>due(c.id)?0:weak(c.id)&&!book.record[c.id]?1:!book.record[c.id]?2:book.record[c.id].last===today()?4:3
   let list=shuffle(pool).sort((a,b)=>rank(a)-rank(b)||(book.record[a.id]?.due||0)-(book.record[b.id]?.due||0))
@@ -77,15 +82,16 @@ const Cards=(()=>{
  }
  function start(k){
   if(location.hash!=='#cards')history.pushState(null,'','#cards')
+  if(k==='daily'&&book.rounds[k]?.date!==today())delete book.rounds[k]
   if(!book.rounds[k]){
    let ids=select(k);if(!ids.length)return hub()
-   let title=({mix:'Daily mix',saved:'Saved cards',miss:'Quiz misses',due:'Due now'})[k]||(k[0]==='l'?'Objective '+lessons[+k.slice(1)].id:k[0]==='t'?'Terraform '+(+k.slice(1)+1):names[+k.slice(1)])
-   book.rounds[k]={ids,title,at:0,first:ids.length,firstPass:0,points:0,retry:[],flip:false}
+   let title=({daily:'Daily review',mix:'Daily mix',saved:'Saved cards',miss:'Quiz misses',due:'Due now'})[k]||(k[0]==='l'?'Objective '+lessons[+k.slice(1)].id:k[0]==='t'?'Terraform '+(+k.slice(1)+1):names[+k.slice(1)])
+   book.rounds[k]={ids,title,date:today(),at:0,first:ids.length,firstPass:0,points:0,retry:[],flip:false}
    save()
   }
   resume(k)
  }
- function resume(k){key=k;typed='';paint()}
+ function resume(k){if(k==='daily'&&book.rounds[k]?.date!==today())return start(k);key=k;typed='';paint()}
  function paint(){
   let r=book.rounds[key];if(!r)return hub()
   let id=r.ids[r.at],c=index[id],pinned=book.pins.includes(id)

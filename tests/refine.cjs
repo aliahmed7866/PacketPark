@@ -7,7 +7,7 @@ const saved={packetpark:JSON.stringify({
  build:{done:[],review:[],correct:[],runs:[],release:{passed:7,cards:[{step:6},null,null,null,null,null,{step:6}]}}
 })}
 function boot(){
- const els={},node=()=>({innerHTML:'',setAttribute(){},scrollIntoView(){},insertAdjacentHTML(){},classList:{toggle(){}},
+ const els={},node=()=>({innerHTML:'',value:'0',selectedIndex:0,selectedOptions:[{textContent:'staging'}],focus(){},setAttribute(){},scrollIntoView(){},insertAdjacentHTML(){},classList:{toggle(){},add(){}},
   getContext:()=>({fillRect(){},clearRect(){}}),toDataURL:()=>''})
  const location={hash:''}
  const change=(_,t,v)=>location.hash=v||''
@@ -111,6 +111,8 @@ assert.match(Rescue.report(),/24 \\/ 24 rescue stars/)
 `)
 run(`
 home()
+assert.match(main.innerHTML,/Daily goal/)
+Trail.show(2)
 assert.match(main.innerHTML,/Packet Express/)
 for(let i of [2,0,1,3]){
  const initial=parkXP()
@@ -129,3 +131,110 @@ assert.match($('#express').innerHTML,/Route complete/)
 `)
 run(`assert.equal(state.express.length,4);assert.equal(parkXP(),1320)`)
 console.log('Passed the four Packet Express stops, replay limit, saved progress, screen renders, 24 rescues, 9 delivery tickets, both exam timers and XP checks')
+
+// Advance through local calendar days, reloading the app between sessions.
+let offset=0
+class Clock extends Date{
+ constructor(...args){if(args.length)super(...args);else super(2026,1,27+offset,12)}
+ static now(){return new Clock().getTime()}
+}
+function session(test){
+ const env=boot()
+ env.Date=Clock
+ vm.runInContext(src+'\nhome();\n'+test,env,{timeout:5000})
+}
+saved.packetpark='{}'
+session(`
+ assert.equal(Trail.chapters.length,10)
+ assert.equal(Trail.levels.length,92)
+ assert.equal(new Set(Trail.levels.map(x=>x.key)).size,92)
+ assert.equal(Trail.next().key,'n0')
+ Trail.choose(2);Trail.go();quizFor(0);answer(0,{})
+ assert.equal(Trail.snapshot().earned,0)
+`)
+session(`
+ assert.match(main.innerHTML,/Resume level/)
+ assert.equal(Trail.snapshot().mode,2)
+ Trail.go();quizFor(0);assert.equal(queue.length,2)
+ answer(0,{});question();answer(1,$('button'));question()
+ assert.equal(Trail.snapshot().earned,0)
+ home();Trail.go();quizFor(0);assert.equal(queue.length,1)
+ answer(0,{});question()
+ assert.equal(Trail.snapshot().earned,1)
+ assert.equal(Trail.snapshot().complete,false)
+ assert.equal(Trail.next().key,'n1')
+ Trail.go();assert.equal(state.flash.rounds.daily.first,5)
+ Cards.flip();Cards.grade(2);assert.equal(Trail.snapshot().n,1)
+`)
+session(`
+ Trail.go();assert.equal(state.flash.rounds.daily.at,1)
+ for(let i=0;i<4;i++){Cards.flip();Cards.grade(2)}
+ assert.equal(Trail.snapshot().complete,true)
+ assert.equal(Trail.streak(),1)
+ assert.equal(parkXP(),55)
+ Trail.launch(0);quizFor(0)
+ for(let i=0;i<3;i++){answer(0,{});question()}
+ assert.equal(Trail.snapshot().earned,1)
+ assert.equal(parkXP(),55)
+`)
+offset++
+session(`
+ assert.equal(Trail.streak(),1)
+ assert.equal(Trail.snapshot().earned,0)
+ assert.equal(Trail.snapshot().n,0)
+ assert.equal(Trail.next().key,'n1')
+ Trail.choose(0);Trail.go()
+ for(let i=0;i<5;i++){Cards.flip();Cards.grade(i===0?0:2)}
+ assert.equal(Trail.snapshot().n,4)
+ assert.equal(Trail.snapshot().complete,false)
+ Cards.flip();Cards.grade(2)
+ assert.equal(Trail.streak(),2)
+ Trail.choose(2);assert.equal(Trail.streak(),2)
+ assert.equal(Trail.snapshot().needLevel,true)
+`)
+offset+=2
+session(`
+ assert.equal(Trail.streak(),0)
+ assert.equal(Trail.next().key,'n1')
+ Trail.choose(1);Trail.show(2)
+ state.done=bank.map(q=>q.key)
+ state.labs=labs.map((_,i)=>i)
+ save()
+ assert.equal(Trail.next().key,'e0')
+ assert.equal(Trail.snapshot().earned,34)
+ state.edge=[0,1,2,3]
+ rescueFiles.forEach((_,i)=>state.rescue.stars[i]=3)
+ incidents.forEach((_,i)=>caseBook[i]={done:true})
+ assert.equal(Trail.next().key,'t0')
+ learn.correct=tfChecks.map(q=>q.i)
+ learn.done=courses.map((_,i)=>i)
+ assert.equal(Trail.next().key,'d0')
+ dmState.verified=shopPath.map((_,i)=>i)
+ save()
+ assert.equal(Trail.next(),undefined)
+ assert.equal(Trail.snapshot().earned,91)
+ Trail.show(1);assert.match(main.innerHTML,/92 \\/ 92 levels/)
+`)
+offset++
+session(`
+ assert.equal(Trail.snapshot().mode,0)
+ assert.equal(Trail.snapshot().earned,0)
+ assert.equal(Trail.snapshot().needCards,true)
+ Trail.go();assert.equal(state.flash.rounds.daily.first,5)
+`)
+console.log('Passed all 92 level mappings, daily modes, partial quizzes, review retries, streaks, calendar rollover and graduation')
+
+saved.packetpark='{}'
+session(`
+ for (const l of Trail.levels) {
+  if(l.key.startsWith('r'))state.rescue.run=null
+  Trail.launch(l.id)
+  assert.ok(main.innerHTML.includes('Chapter '+(l.chapter.i+1)+' · Level '+l.n),l.key)
+ }
+ const topic=Trail.levels.find(x=>x.key==='t1')
+ Trail.launch(topic.id);tfStart(1)
+ let n=testSet.length
+ tfAnswer(0,{});home();Trail.launch(topic.id);tfStart(1)
+ assert.equal(testSet.length,n-1)
+`)
+console.log('Opened every guided activity and resumed a partial Terraform topic')
