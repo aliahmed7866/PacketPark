@@ -38,7 +38,7 @@ function openCase(i,replay=false){
  let c=incidents[i],r=x.run,s=r?.step??3
  let intro=back('All cases','deskGo()')+'<div class="caseTitle"><div class=tag>'+c[0][0]+' · Case '+(i+1)+' / 12 · Simulation</div><h2>'+c[0][1]+'</h2><p>'+dText(...c[1])+'</p></div>'
  let flowbar='<div class="stepsDesk">'+[...caseNames,'Handover'].map((label,n)=>'<span class="'+(n===s?'here':n<s?'past':'')+'">'+(n<s?'✓ ':n+1+' ')+label+'</span>').join('')+'</div>'
- page(6,'Security desk',intro+readDesk(i)+flowbar+'<div id=caseBody></div>')
+ page(6,'Security desk',intro+(typeof Coach==='undefined'||s!==0?'':Coach.block('s'+i))+readDesk(i)+flowbar+'<div id=caseBody></div>')
  if(s===3)return caseReport(i)
  let prior=s?'<div class="briefing prior"><b>Your evidence</b><p>'+c[2][0]+'<br>'+c[3][0]+'</p>'+(s===2?'<b>Response</b><p>'+c[7][0]+'</p>':'')+'</div>':''
  let heading=['Pin the two strongest records','What should you do next?','What would confirm the result?'][s]

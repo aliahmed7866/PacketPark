@@ -20,6 +20,16 @@ After unlocking in Chrome, tap **Install app** and follow Chrome’s prompts. A 
 
 [Free play](https://packetpark.pages.dev/#free) opens the original activity library. Progress and the seven-day activity display are specific to this profile and browser.
 
+## Understanding a level
+
+Start in **Plain English**. Read the everyday example, change a value where a slider is available and predict the result. Tell a friend why the alternative fails. Network+ and Terraform topics also have one-at-a-time key ideas. Switch to Guided to practise the exam wording or Technical to go straight to the detailed material. Reading an example earns no automatic pass.
+
+[Can you apply it?](https://packetpark.pages.dev/#apply-it) is the first item in Practice. Its 25 Network+ and 16 Terraform scenarios are separate from the lesson checks and flashcards. Each correct answer scores one point. A guess marked unsure goes back into review even when correct. A shorter retry leaves the first and latest full-test results intact. Questions and answer order shuffle, but retakes reuse the same scenarios.
+
+Use these untimed checks to find weak topics, then try a timed session on another day. The existing Network+ mini exam and Terraform timed self-test now recommend up to three levels after submission. The tests use original practice items. Their scores do not predict certification results or imply coverage of every exam task.
+
+Run `node tests/refine.cjs` to check the 92 examples, 112 simplified study questions and explanations, independent tests, saved answers, review links, timing and reward rules.
+
 ## Packet Express
 
 Tap the four illustrated stops in Free play. Follow a photo request through DNS, TLS, the edge and the origin. Each stop rewards 10 XP on first success. Choose any stop to practise again or open its related lab. The cards below the map show progress and open the corresponding activity.

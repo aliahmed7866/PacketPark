@@ -238,3 +238,98 @@ session(`
  assert.equal(testSet.length,n-1)
 `)
 console.log('Opened every guided activity and resumed a partial Terraform topic')
+
+saved.packetpark='{}'
+session(`
+ const questions=[...bank,...tfChecks]
+ assert.equal(bites.length,questions.length)
+ assert.equal(plainChecks.length,112)
+ assert.equal(new Set(plainChecks).size,112)
+ assert.ok(bites.every(a=>a.length===2 && a[1].length>30))
+ for(const [j,q] of questions.entries()){
+   const id=j<75?'n'+q.key:'t'+q.i
+   assert.ok(Coach.ask(id,q.ask||q.q).includes(htmlSafe(plainChecks[j])))
+   assert.ok(Coach.why(id,q.why).includes(htmlSafe(bites[j][1])))
+ }
+ for(const l of Trail.levels){
+  const [s,q,a,b,w]=examples[l.key]
+  assert.ok(s&&q&&a&&b&&a!==b&&w,l.key)
+  const predict=Coach.view(l.key,1)
+  assert.ok(predict.includes(htmlSafe(a))&&predict.includes(htmlSafe(b)))
+  for(const [j,[title]] of Coach.notes(l.key).entries()){
+   assert.ok(Coach.view(l.key,2,j).includes(htmlSafe(title)))
+  }
+  if(l.key.startsWith('r'))state.rescue.run=null
+  Trail.launch(l.id)
+  const html=main.innerHTML+$('#bodywork').innerHTML
+  assert.ok(html.includes('data-example="'+l.key+'"'),l.key)
+ }
+ assert.match(Coach.output('n0',7),/Layer 7 · Application/)
+ assert.match(Coach.output('n0',1),/Layer 1 · Physical/)
+ assert.match(Coach.output('n6',26),/62 devices/)
+ assert.match(Coach.output('n6',27),/30 devices/)
+ assert.match(Coach.output('e3',4),/Fresh/)
+ assert.match(Coach.output('e3',5),/Stale/)
+ assert.match(Coach.output('n21',4),/Over by 12/)
+ assert.match(Coach.output('t0',2),/No difference/)
+ assert.match(Coach.lookup('router'),/Router/)
+ assert.equal(Checkpoint.bank.length,41)
+ for(const q of Checkpoint.bank){
+  assert.equal(q.options.length,4)
+  assert.equal(new Set(q.options).size,4)
+  assert.ok(!questions.some(old=>(old.ask||old.q)===q.ask))
+  assert.ok(Trail.levels.some(l=>l.key===q.key))
+ }
+`)
+saved.packetpark='{}'
+session(`
+ Checkpoint.open();Checkpoint.start(0)
+ const a=state.checkpoints.run
+ assert.equal(a.rows.length,25)
+ assert.ok(!main.innerHTML.includes(Checkpoint.bank[a.rows[0].id].why))
+ Checkpoint.pick(0);Checkpoint.flag()
+ Checkpoint.draw(1);Checkpoint.pick(1);Checkpoint.draw(2)
+`)
+session(`
+ const d=state.checkpoints
+ Checkpoint.open();assert.equal(d.run.at,2)
+ assert.equal(d.run.rows[0].pick,0)
+ assert.ok(d.run.rows[0].unsure)
+ Checkpoint.submit();assert.ok(d.run)
+ for(let j=3;j<25;j++){Checkpoint.draw(j);Checkpoint.pick(0)}
+ Checkpoint.draw(25);Checkpoint.submit()
+ assert.equal(d.pending.length,3)
+ assert.equal(d.first[0],23)
+ assert.match(main.innerHTML,/1 correct but unsure/)
+ assert.equal(parkXP(),0)
+ Checkpoint.visit(d.pending[0]);assert.match(main.innerHTML,/data-example=/)
+ Checkpoint.open();Checkpoint.start(0,true)
+ assert.equal(d.run.rows.length,3)
+ for(let j=0;j<3;j++){Checkpoint.draw(j);Checkpoint.pick(0)}
+ Checkpoint.draw(3);Checkpoint.submit()
+ assert.equal(d.first[0],23);assert.equal(d.last[0].length,25)
+ assert.equal(d.pending.length,0)
+ Checkpoint.start(1)
+ assert.equal(d.run.rows.length,16)
+ Checkpoint.draw(16);Checkpoint.submit()
+ assert.equal(d.pending.length,16)
+ assert.equal(d.first[1],0)
+ Checkpoint.start(1)
+ for(let j=0;j<16;j++){Checkpoint.draw(j);Checkpoint.pick(0)}
+ Checkpoint.draw(16);Checkpoint.submit()
+ assert.equal(d.first[1],0)
+ assert.equal(d.pending.length,0)
+ assert.equal(Trail.snapshot().earned,0)
+ assert.equal(parkXP(),0)
+`)
+console.log('Passed 92 interactive examples, 112 plain questions and explanations, sliders, glossary, 41 independent scenarios, pause, confidence and retakes')
+
+session(`
+ assert.match(Coach.revision([{id:0,picks:[],flag:false}]),/DNS and domains/)
+ assert.match(Coach.revision([{id:9,picks:[],flag:false}]),/Certificates and trust/)
+ assert.match(Coach.revision([{id:0,pick:0,flag:true}],true),/Infrastructure as code/)
+ assert.match(Coach.revision([{id:0,pick:0,flag:false}],true),/another day/)
+ assert.ok(!Coach.block('n0').includes('undefined'))
+ assert.equal(plainChecks[97].includes('recipe'),true)
+ assert.ok(everydayTerms.every(t=>t.length===2&&t.every(Boolean)))
+`)

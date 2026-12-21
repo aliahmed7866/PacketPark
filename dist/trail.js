@@ -119,18 +119,18 @@ const Trail=(()=>{
   return '<div class="pathLine pathSummary"><b>'+chapters.filter(c=>count(c)===c.levels.length).length+' / '+chapters.length+' chapters</b><small>'+n+' / '+levels.length+' levels</small></div>'+track(n,levels.length)+'<p class=pathIntro>Follow the highlighted level or open any chapter. Previous work counts, including levels you finish in Free play.</p>'+chapters.map(c=>{
    const completed=count(c),passed=completed===c.levels.length
    return '<details class="pathChapter '+(next()?.chapter===c?'currentChapter':'')+'" '+(c.i===selected?'open':'')+'><summary>'+islandArt(c.art,passed)+'<span><small>Chapter '+(c.i+1)+' · '+completed+'/'+c.levels.length+(passed?' ✓':'')+'</small><strong>'+c.title+'</strong>'+track(completed,c.levels.length)+'</span>'+icon(4)+'</summary><p>'+c.goal+'</p>'+c.levels.map(l=>'<button id="way'+l.id+'" class="pathLevel '+(l.done()?'cleared':next()===l?'current':'')+'" onclick="Trail.launch('+l.id+')"><b>'+(l.done()?'✓':l.n)+'</b><span><small>Level '+l.n+' · '+l.kind+(l.done()?' · Replay':next()===l?' · Up next':l.partial()?' · Started':'')+'</small><strong>'+htmlSafe(l.title)+'</strong></span>'+icon(4)+'</button>').join('')+'</details>'
-  }).join('')+'<small>Completing a level again gives practice without duplicate XP. Daily review stays available after all chapters are complete.</small>'
+  }).join('')+Checkpoint.entry()+'<small>Completing a level again gives practice without duplicate XP. Daily review stays available after all chapters are complete.</small>'
  }
  function show(i=0,chapter=-1){
   active=null;tab=i;selected=chapter<0?(next()?.chapter.i??9):chapter
   const h=['','#chapters','#free'][i]
   if(location.hash!==h)history.replaceState(null,'',location.pathname+(location.search||'')+h)
   renderedDay=day();save()
-  const hot=examState.active?btn('Resume Network+ exam →','examHub()','pathAlert'):learn.trial?btn('Resume Terraform test →','workshop(7)','pathAlert'):''
+  const hot=state.checkpoints?.run?btn('Resume application test →','Checkpoint.open()','pathAlert'):examState.active?btn('Resume Network+ exam →','examHub()','pathAlert'):learn.trial?btn('Resume Terraform test →','workshop(7)','pathAlert'):''
   page(0,'Learning path',tabs()+hot+(i===1?chapterMap():i===2?playground():pinUpgrade()+today()+extras()))
  }
  function extras(){
-  return '<div class=pathLine><h2>Extra practice</h2>'+btn('Free play →','Trail.show(2)','pathText')+'</div>'+Rescue.entry()+Islands.banner()+'<div class=isShortcuts>'+Cards.entry()+deskRow()+'</div>'
+  return '<div class=pathLine><h2>Extra practice</h2>'+btn('Free play →','Trail.show(2)','pathText')+'</div>'+Checkpoint.entry()+Rescue.entry()+Islands.banner()+'<div class=isShortcuts>'+Cards.entry()+deskRow()+'</div>'
  }
  function map(c,id){
   show(1,c)
