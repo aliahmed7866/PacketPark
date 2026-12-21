@@ -333,3 +333,58 @@ session(`
  assert.equal(plainChecks[97].includes('recipe'),true)
  assert.ok(everydayTerms.every(t=>t.length===2&&t.every(Boolean)))
 `)
+
+saved.packetpark='{}'
+session(`
+ const pages=['Today','Chapters','Labs','Practice','Progress']
+ for(const [i,hash] of ['','#chapters','#labs','#practice','#progress'].entries()){
+  location.hash=hash
+  assert.equal(Layout.route(),true)
+  assert.ok(main.innerHTML.includes('<h1>'+pages[i]+'</h1>'))
+  const nav=$('nav').innerHTML
+  assert.equal(nav.split('<button ').length-1,5)
+  assert.equal(nav.split('aria-current=page').length-1,1)
+  assert.ok(nav.includes('aria-current=page onclick="Layout.go('+i+')"'))
+  assert.ok(!main.innerHTML.includes('class=ccTabs'))
+  if(!i){
+   assert.equal(main.innerHTML.split('class="primary"').length-1,1)
+   assert.ok(!main.innerHTML.includes('Extra practice'))
+  }
+ }
+ Layout.go(1)
+ assert.equal(main.innerHTML.split('name="chapters"').length-1,10)
+ assert.equal(main.innerHTML.split('id="way').length-1,92)
+ Layout.find('  dNs  ')
+ assert.ok($('#matches').innerHTML.includes('DNS and domains'))
+ assert.ok($('#matches').innerHTML.includes('Show all'))
+ Layout.find('DNS',true)
+ assert.ok(!$('#matches').innerHTML.includes('Show all'))
+ Layout.find('no-matching-topic')
+ assert.match($('#matches').innerHTML,/No levels found/)
+ Layout.find('')
+ assert.equal($('#matches').innerHTML,'')
+ const dns=Trail.levels.find(l=>l.key==='e1')
+ Trail.launch(dns.id)
+ assert.match(main.innerHTML,/<h1>DNS and domains/)
+ assert.ok(!main.innerHTML.includes('class=tabs'))
+ assert.ok(main.innerHTML.includes('Trail.map(5,'+dns.id+')'))
+ earned(1)
+ assert.ok(Trail.footer().includes('Certificates and trust'))
+ Trail.map(5,dns.id)
+ assert.ok(main.innerHTML.includes('id="chapter5" class="pathChapter " open'))
+ Layout.go(2);edge()
+ assert.match(main.innerHTML,/class=tabs/)
+ const t=Trail.levels.find(l=>l.key==='t4')
+ Trail.launch(t.id)
+ assert.ok($('#bodywork').innerHTML.includes('Reusable modules'))
+ assert.ok($('#bodywork').innerHTML.includes('Check this topic'))
+ assert.match(main.innerHTML,/Explanation style/)
+ Layout.go(3)
+ assert.match(main.innerHTML,/Flashcards/)
+ assert.match(main.innerHTML,/Can you apply it/)
+ assert.ok(main.innerHTML.includes("Network+ exam room"))
+ Layout.go(4)
+ assert.match(main.innerHTML,/Tests & review/)
+ assert.match(main.innerHTML,/Last 7 days/)
+`)
+console.log('Passed five destinations, level search, guided navigation, lab menus and chapter return links')

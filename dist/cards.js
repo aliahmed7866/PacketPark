@@ -5,7 +5,7 @@ const Cards=(()=>{
  const repairs={10:'Which UDP port does NTP normally use on a time server?',19:'Which is the private IPv4 example among 172.30.4.1, 172.32.4.1 and 169.254.4.1?',25:'Which installed route wins for 10.1.2.3 when 10.0.0.0/8 and 10.1.2.0/24 both match?'}
  const all=[
   ...bank.map(q=>({id:'n'+q.key,d:0,label:'Network+ '+lessons[q.i].id,ask:repairs[q.key]||q.ask,a:q.a[0],why:q.why,go:'lesson('+q.i+')',lesson:q.i})),
-  ...tfChecks.map(q=>({id:'t'+q.i,d:2,chapter:q.d,label:'Terraform '+q.id,ask:q.q,a:q.choices[0],why:q.why,go:'workshop(0);tfLearn('+q.d+')'})),
+  ...tfChecks.map(q=>({id:'t'+q.i,d:2,chapter:q.d,label:'Terraform '+q.id,ask:q.q,a:q.choices[0],why:q.why,go:'workshop(0,'+q.d+')'})),
   ...fieldCards.map(([ask,a,why,j],i)=>({id:'f'+i,d:i<24?1:3,label:i<24?'Akamai':'Security',ask,a,why,go:i>=24?'deskGo('+j+')':i>=12&&i<=21?'releaseDM('+([3,6,6,5,6,4,0,2,7,8][i-12])+')':'edge('+j+')'})),
   ...lex.map(([term,...defs],i)=>({id:'w'+i,d:4,label:'Explain it',ask:'What does “'+term+'” mean here?',a:defs[0],defs,why:defs[1]}))
  ]
@@ -48,6 +48,7 @@ const Cards=(()=>{
   return '<div class=fcTrail aria-hidden=true><div class=fcWorld><i style="width:'+100*k/total+'%"></i>'+Array.from({length:total+1},(_,j)=>'<b class="'+(j<=k?'lit':'')+'" style="left:'+100*j/total+'%"></b>').join('')+'<div class=fcWalker style="left:'+100*k/total+'%;--step:'+100/total+'%">'+spriteArt(k===total?6:0,46)+'</div></div></div>'
  }
  function hub(){
+  if(typeof Trail!=='undefined')Trail.leave()
   let dueN=countDue(),todayN=daily(),miss=all.filter(c=>weak(c.id)).length
   let resume=Object.entries(book.rounds).map(([key,r])=>btn('Resume · '+r.title+' ('+r.at+'/'+r.ids.length+') →',"Cards.resume('"+key+"')",'fcResume')).join('')
   let hero='<div class="fcSky"><div class=fcKicker>Daily trail · '+Math.min(todayN,5)+' / 5</div><h2>'+(todayN>=5?'Trail complete!':'Take five with Pip')+'</h2><p>'+(dueN?dueN+' ready to revisit. ':'')+(todayN>=5?'Come back tomorrow or explore another deck.':'Recall five different cards today. Give each one a go before you flip it.')+'</p>'+trail(todayN,5)+btn(book.rounds.mix?'Continue daily mix →':'Play daily mix →',"Cards.start('mix')")+'</div>'
@@ -81,6 +82,7 @@ const Cards=(()=>{
   return list.slice(0,k==='mix'?5:book.size).map(c=>c.id)
  }
  function start(k){
+  if(k!=='daily'&&typeof Trail!=='undefined')Trail.leave()
   if(location.hash!=='#cards')history.pushState(null,'','#cards')
   if(k==='daily'&&book.rounds[k]?.date!==today())delete book.rounds[k]
   if(!book.rounds[k]){

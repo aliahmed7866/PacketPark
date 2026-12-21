@@ -1,0 +1,124 @@
+/* Keep the same five sections on wide and narrow screens. */
+body{background:#f6f8fc;color:#172945}
+aside nav button{font-size:16px;min-height:48px}
+aside nav button svg{width:23px;height:23px}
+aside nav .active{background:#eeecff;color:#4336b6}
+article.hub,article.activity:has(.lessonSteps){max-width:820px}
+article.hub header{margin-bottom:21px}
+header h1{overflow-wrap:anywhere}
+button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #0e7590;outline-offset:2px}
+article :is(.groupBox,.todayLink,.tileLink,.tidyRows,.finder input,.pathChapter){border:1px solid #dce3f0;border-radius:18px;background:#fff;box-shadow:0 2px 0 #dbe2f05e}
+article .groupBox{padding:0;margin:14px 0}
+.groupBox>summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:58px;padding:16px 20px;color:#243853;line-height:1.35;letter-spacing:-.02em}
+.groupBox>summary::-webkit-details-marker{display:none}
+.groupBox>summary svg,.todayLink>svg,.tileLink>svg,.found svg{margin-left:auto;color:#5d6c8b;width:19px;height:19px}
+.groupBox[open]>summary svg{transform:rotate(90deg)}
+.groupBox>div{padding:0 18px 16px}
+.groupBox>div>:last-child{margin-bottom:0}
+article .groupBox>.tidyRows,.groupBox>div>.row:not(.isPromo,.patrol,.buildrow,.feature,.fcEntry),.tidyRows>.row{margin:0;padding:14px 0;border:0;box-shadow:none;border-radius:0;gap:12px;border-top:1px solid #e8ecf6;transform:none}
+.tidyRows{padding:0 18px}
+.tidyRows>.row:first-child{border:0}
+.groupBox>div>.row .tile,.tidyRows .tile{padding:7px}
+.groupBox .tile img,.tidyRows .tile img{width:32px;height:32px}
+.groupBox .row small,.tidyRows .row small{margin-top:3px;line-height:1.42}
+.groupBox>div>.row:hover,.tidyRows .row:hover{background:#f6f8ff}
+.hub .groupTitle{font-size:19px;margin:24px 0 12px}
+.tileGrid,.todayLinks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.todayLink,.tileLink,.found{display:flex;align-items:center;gap:14px;color:#1e3051;text-align:left;width:100%;padding:18px}
+article .tileLink:hover,article .todayLink:hover{border-color:#9d95e4;background:#fafaff}
+.tileLink strong,.todayLink strong{font-size:18px;letter-spacing:-.03em;line-height:1.26;display:block}
+.tileLink small,.todayLink small,.found small{display:block;font-weight:500;color:#546882;margin-top:4px;line-height:1.42}
+.todayLink .track{margin-top:8px;height:5px}
+.smallBadge,.miniArt{display:grid;place-items:center;flex:none;width:64px}
+.smallBadge .isSprite,.miniArt .isSprite{width:100%;height:auto}
+.smallBadge img{width:40px;height:40px}
+.miniArt{width:76px}
+.hub0 .pathHero{margin:0 0 18px}
+.hub0 .pathSky{min-height:235px;gap:14px}
+.hub0 .pathSky h2{margin:12px 0 20px}
+.hub0 .pathArt{width:38%;max-width:280px}
+.hub0 .pathLaunch{gap:18px;padding:22px}
+.hub0 .goalPicker{margin:0 0 14px}
+.goalPicker>summary{font-weight:550;color:#556784;letter-spacing:0}
+.goalPicker>summary b{color:#1a2d4f}
+.goalPicker>summary svg{margin-left:0}
+.goalPicker .changeGoal{margin-left:auto;color:#493bb7;font-weight:700;font-size:14px}
+.goalPicker[open] .changeGoal{visibility:hidden}
+.hub .pathAlert{margin-top:0}
+.hub .finder input{padding:14px 16px;border-radius:14px;margin:0;font-size:16px}
+.finder{margin:16px 0}
+#matches:not(:empty){margin:8px 0 18px;padding:12px 16px;border:1px solid #dce3f0;border-radius:14px;background:#fff;max-height:46vh;overflow:auto;overscroll-behavior:contain}
+.found{padding:11px 3px;border-radius:0;border-bottom:1px solid #e9ecf5;line-height:1.3}
+.found:last-child{border:none}
+article .currentChapter{border:2px solid #988bea}
+.pathChapter summary span{min-width:0}
+.pathChapter .pathLevel strong{margin:0}
+.pathChapter .pathLevel small{margin-top:4px}
+.pathChapter .pathLevel.current small{font-weight:700}
+.reading.tools{justify-content:space-between;background:#f6f8fcf7;gap:10px;padding:6px 0;border-bottom:1px solid #e3e7f1;margin:0 0 10px}
+.tools select,.openWords{width:auto;color:#4337a1;min-height:44px;font-size:15px;line-height:1.25;font-weight:650;margin:0}
+.tools select{padding:8px 12px;min-width:0;max-width:58%;border-radius:12px}
+.openWords{display:flex;align-items:center;gap:7px;padding:8px}
+.openWords svg{width:18px;height:18px}
+.pathContext{background:transparent;padding:0;min-height:42px;margin:0 0 9px}
+.pathContext button{padding:0 5px 0 0;min-height:42px}
+.pathContext strong{color:#51617d}
+.activity .coach{margin-top:8px}
+.lessonSteps .primary{width:100%;min-height:48px;margin:0 0 20px}
+.lessonExtra .groupBox>summary{font-size:15px}
+.lessonDetail .groupBox .tag{margin:10px 0}
+html[data-depth="2"] .lessonDetail .groupBox>summary{color:#4135ae}
+.lessonDetail .groupBox .exampleArt{margin:16px 0}
+.saveTip{font-size:14px}
+.hub .parkStrip{margin-bottom:18px}
+.hub .pathProgress{min-height:74px}
+@media(max-width:720px){
+ aside nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));overflow:visible;box-shadow:0 -4px 20px #26377b08}
+ aside nav button{font-size:clamp(11px,3vw,13px);padding:7px 0 6px;gap:4px;min-height:54px}
+ aside nav button svg{width:22px;height:22px}
+ aside nav button.active{box-shadow:none}
+ article.hub header{margin-bottom:15px}
+ .hub0 .pathSky{padding:20px 18px;min-height:170px;gap:5px}
+ .hub0 .pathSky h2{font-size:clamp(23px,6vw,32px);margin:10px 0 14px}
+ .hub0 .pathArt{width:37%;max-width:160px}
+ .hub0 .pathLaunch{padding:15px 16px 19px;gap:13px}
+ .hub0 .pathLaunch p{font-size:15px}
+ .hub0 .pathLaunch .primary{min-height:47px}
+ .groupBox>summary{padding:14px 15px;min-height:54px;gap:8px}
+ .groupBox>div{padding:0 14px 14px}
+ .groupBox>div>.row:not(.isPromo,.patrol,.buildrow,.feature,.fcEntry),.tidyRows>.row{padding:13px 0;gap:10px}
+ .groupBox .row small,.tidyRows .row small{font-size:13px}
+ .groupBox .row strong,.tidyRows .row strong{font-size:16px;line-height:1.3}
+ .tidyRows{padding:0 14px}
+ .goalPicker>summary{font-size:15px}
+ .tileGrid,.todayLinks{grid-template-columns:1fr;gap:10px}
+ .todayLink,.tileLink{padding:14px;gap:12px}
+ .smallBadge,.miniArt{width:55px}
+ .smallBadge img{width:32px;height:32px}
+ .todayLink strong,.tileLink strong{font-size:17px}
+ .todayLink small,.tileLink small{font-size:13px}
+ .tools select,.openWords{font-size:14px}
+ .pathContext button{font-size:14px}
+ .hub .groupTitle{font-size:18px;margin:19px 0 10px}
+ .groupBox .pathModes{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .goalPicker .pathModes button{display:grid;justify-items:center;align-content:center;font-size:14px}
+ .goalPicker .pathModes .pixel{display:none}
+ .lessonDetail .groupBox>div{padding-inline:10px}
+}
+@media(max-width:380px){
+ .goalPicker>summary{font-size:14px;gap:6px;padding-inline:12px}
+ .changeGoal{font-size:0!important}
+ .hub0 .pathSky{padding-inline:13px}
+ .openWords{padding-inline:4px}
+ .miniArt,.smallBadge{width:46px}
+ .hub .finder input{font-size:15px;padding-inline:10px}
+ .groupBox .tile img,.tidyRows .tile img{width:25px;height:25px}
+ .hub .row .tile{padding:4px}
+ .pathContext strong{font-size:12px}
+}
+.topicLead{margin:12px 0 15px}.topicLead small{display:block;margin-top:6px}
+#matches .ccNext{margin-top:8px}
+.pathLevel:focus-visible{outline-offset:-4px}
+@media(min-width:721px) and (max-width:1030px){.tileGrid,.todayLinks{grid-template-columns:1fr}}
+@media(max-width:720px){.activity .groupBox .card{padding:14px}.activity .groupBox .exampleArt{padding:10px}}
+

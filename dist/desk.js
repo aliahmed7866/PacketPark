@@ -8,7 +8,7 @@ function recommend(){
  return ['Resume','Review due','New'].map(s=>ids.find(i=>caseStatus(i)===s)).find(i=>i!=null)??ids.sort((a,b)=>caseBook[a].due-caseBook[b].due)[0]
 }
 function deskRow(){let i=recommend();return btn('<span class=shield>'+icon(8)+'</span><span class=grow><strong>Security desk</strong><small>'+cleared()+'/12 solved · '+(cleared()===12&&caseStatus(i)==='✓ Solved'?'Review':caseStatus(i))+' · '+incidents[i][0][1]+'</small></span>'+icon(4),'deskGo()','row patrol')}
-function deskGo(i,replay=false){let hash='#security'+(i==null?'':'/'+(i+1));if(location.hash!==hash)history.pushState(null,'',hash);if(i==null)deskHub();else openCase(i,replay)}
+function deskGo(i,replay=false){if(typeof Trail!=='undefined')Trail.follow('s'+i);let hash='#security'+(i==null?'':'/'+(i+1));if(location.hash!==hash)history.pushState(null,'',hash);if(i==null)deskHub();else openCase(i,replay)}
 function deskLanding(){if(location.hash==='#security/logs'){logBench();return true}const m=location.hash.match(/^#security(?:\/(\d+))?$/);if(!m)return false;const i=Number(m[1])-1;incidents[i]?openCase(i):deskHub();return true}
 const nightArt='<svg aria-hidden="true" viewBox="0 0 200 145" class=radar><g fill="none" stroke="#6edfc5" opacity=".4"><circle cx="100" cy="72" r="67"/><circle cx="100" cy="72" r="47"/><circle cx="100" cy="72" r="26"/><path d="M33 72H167M100 5V139M53 25l94 94M53 119l94-94"/></g><path fill="#63efcb" opacity=".26" d="M100 72L100 5A67 67 0 0 1 164 52Z"/><path stroke="#8affdf" stroke-width="2" d="M100 72L164 52"/><g fill="#a7ffdd"><circle cx="135" cy="48" r="5"/><circle cx="61" cy="87" r="4"/><circle cx="114" cy="109" r="3"/></g><circle cx="135" cy="48" r="10" fill="none" stroke="#a7ffdd"/></svg>'
 function deskHub(filter='All'){
@@ -36,7 +36,7 @@ function newRun(){return {step:0,miss:[false,false,false],choices:[],order:[shuf
 function openCase(i,replay=false){
  let x=caseBook[i]??={};if(replay||!x.done&&!x.run)x.run=newRun();save()
  let c=incidents[i],r=x.run,s=r?.step??3
- let intro=back('All cases','deskGo()')+'<div class="caseTitle"><div class=tag>'+c[0][0]+' · Case '+(i+1)+' / 12 · Simulation</div><h2>'+c[0][1]+'</h2><p>'+dText(...c[1])+'</p></div>'
+ let intro=(typeof Trail!=='undefined'&&Trail.isGuided()?'':back('All cases','deskGo()'))+'<div class="caseTitle"><div class=tag>'+c[0][0]+' · Case '+(i+1)+' / 12 · Simulation</div><h2>'+c[0][1]+'</h2><p>'+dText(...c[1])+'</p></div>'
  let flowbar='<div class="stepsDesk">'+[...caseNames,'Handover'].map((label,n)=>'<span class="'+(n===s?'here':n<s?'past':'')+'">'+(n<s?'✓ ':n+1+' ')+label+'</span>').join('')+'</div>'
  page(6,'Security desk',intro+(typeof Coach==='undefined'||s!==0?'':Coach.block('s'+i))+readDesk(i)+flowbar+'<div id=caseBody></div>')
  if(s===3)return caseReport(i)

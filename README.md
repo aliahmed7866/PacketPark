@@ -14,17 +14,21 @@ After unlocking in Chrome, tap **Install app** and follow Chrome’s prompts. A 
 
 ## Daily learning
 
-[Today](https://packetpark.pages.dev/) opens on the first unfinished level. **Learn** asks for one new level, **Review** asks for five different flashcards, and **Stretch** combines them. Change goals when you like. Your preference carries over. A day ends at local midnight. Missing a day resets your streak and preserves completed work.
+[Today](https://packetpark.pages.dev/) opens on the first unfinished level. **Learn** asks for one new level, **Review** asks for five different flashcards, and **Stretch** combines them. Tap **Daily goal** to change the target. Your preference carries over. A day ends at local midnight. Missing a day resets your streak and preserves completed work.
 
 [Chapters](https://packetpark.pages.dev/#chapters) groups 92 levels into ten chapters. The five Network+ domains mix lessons and labs. Then come Akamai at the edge, security investigations, Terraform foundations, Akamai Delivery Manager, and testing and release. Correct answers carry over in guided Network+ and Terraform topic checks. Finishing a level anywhere counts towards the path. Replaying one does not earn a second completion.
 
-[Free play](https://packetpark.pages.dev/#free) opens the original activity library. Progress and the seven-day activity display are specific to this profile and browser.
+Use the search in Chapters to jump straight to a topic. From a guided activity, tap **‹ Chapters** to return to its place on the map.
+
+[**Labs**](https://packetpark.pages.dev/#labs) groups Akamai edge, Terraform and automation, Security desk and the ten Network+ simulations. [Free play](https://packetpark.pages.dev/#free) includes Packet Express, Packet Islands and Trace Rescue.
+
+[**Practice**](https://packetpark.pages.dev/#practice) separates flashcards and short quizzes from exam practice. [**Progress**](https://packetpark.pages.dev/#progress) shows your week, completed activities and scores for this profile and browser.
 
 ## Understanding a level
 
 Start in **Plain English**. Read the everyday example, change a value where a slider is available and predict the result. Tell a friend why the alternative fails. Network+ and Terraform topics also have one-at-a-time key ideas. Switch to Guided to practise the exam wording or Technical to go straight to the detailed material. Reading an example earns no automatic pass.
 
-[Can you apply it?](https://packetpark.pages.dev/#apply-it) is the first item in Practice. Its 25 Network+ and 16 Terraform scenarios are separate from the lesson checks and flashcards. Each correct answer scores one point. A guess marked unsure goes back into review even when correct. A shorter retry leaves the first and latest full-test results intact. Questions and answer order shuffle, but retakes reuse the same scenarios.
+[Can you apply it?](https://packetpark.pages.dev/#apply-it) is under Exam practice. Its 25 Network+ and 16 Terraform scenarios are separate from the lesson checks and flashcards. Each correct answer scores one point. A guess marked unsure goes back into review even when correct. A shorter retry leaves the first and latest full-test results intact. Questions and answer order shuffle, but retakes reuse the same scenarios.
 
 Use these untimed checks to find weak topics, then try a timed session on another day. The existing Network+ mini exam and Terraform timed self-test now recommend up to three levels after submission. The tests use original practice items. Their scores do not predict certification results or imply coverage of every exam task.
 
@@ -32,7 +36,7 @@ Run `node tests/refine.cjs` to check the 92 examples, 112 simplified study quest
 
 ## Packet Express
 
-Tap the four illustrated stops in Free play. Follow a photo request through DNS, TLS, the edge and the origin. Each stop rewards 10 XP on first success. Choose any stop to practise again or open its related lab. The cards below the map show progress and open the corresponding activity.
+Tap the four illustrated stops in Free play. Follow a photo request through DNS, TLS, the edge and the origin. Each stop rewards 10 XP on first success. Choose any stop to practise again or open its related lab. Open Progress to see activity totals.
 
 ## Trace Rescue
 

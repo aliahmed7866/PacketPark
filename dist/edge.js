@@ -15,8 +15,23 @@ const refs=[
 ['Property hostnames','property-mgr/reference/modify-property-hostnames'],['Origin settings','delivery-mgr/docs/add-origin'],['WAF actions','cloud-security/docs/set-protections'],['Edge DNS records','edge-dns/reference/supported-dns-resource-record-types'],['Certificate provisioning','cps/docs/create-a-domain-validated-certificate'],['Cache keys','property-mgr/docs/cache-key-query-param'],['Caching rules','delivery-mgr-rules/reference/latest-caching'],['Invalidate vs delete','purge-cache/docs/purge-methods'],['Staging tests','property-mgr/docs/test-https'],['Tiered distribution','terraform/docs/tiered-distribution'],['HTTP caching','https://www.rfc-editor.org/rfc/rfc9111.html'],['TLS identity','https://www.rfc-editor.org/rfc/rfc9525.html']]
 function cite(...a){return '<details class=ref><summary>Read the technical references</summary>'+a.map(i=>'<a target=_blank rel=noopener href="'+(refs[i][1].startsWith('https')?'':'https://techdocs.akamai.com/')+refs[i][1]+'">'+refs[i][0]+' ↗</a>').join('')+'</details>'}
 let current=0,trip=0,at=0,viewMode=0
-function edge(i=0){current=i;page(4,'Inside Akamai','<div class=tabs>'+etabs.map((t,j)=>btn(t+(state.edge.includes(j)?' ✓':''),'edge('+j+')',i===j?'active':'')).join('')+'</div>'+Coach.block('e'+i)+(i===0?'':guide(...edgeLeads[i])+([1,2,3].includes(i)?info('Explore the diagram',scene(['','dns','tls','request'][i])):''))+'<div id=panel></div><div id=win aria-live=polite></div>'+row(0,'Edge flashcards','Recall it without the diagram',"Cards.start('d1')")+studioRow()+row(6,'Test your skills','Scenario questions and practical tickets','practice()')+'<small>Fictional shop and simulated results. Exact behaviour depends on the active property, security policy and product.</small>');[shopJourney,dnsLab,tlsLab,cacheLab,launch,supportDesk][i]()}
-function earned(i){if(!state.edge.includes(i)){state.edge.push(i);save();refreshXP();let b=document.querySelectorAll('.tabs button')[i];if(b)b.textContent=etabs[i]+' ✓'}$('#win').innerHTML=notice(true,'<b>Mission complete</b> · '+state.edge.length+' / 4 passed. '+soft('Next · '+etabs[i+1],'edge('+(i+1)+')'))}
+function edge(i=0){
+ current=i
+ const guided=Trail.follow('e'+i)
+ const tabs=guided?'':'<div class=tabs>'+etabs.map((t,j)=>btn(t+(state.edge.includes(j)?' ✓':''),'edge('+j+')',i===j?'active':'')).join('')+'</div>'
+ const help=i===0?'':guide(...edgeLeads[i])+([1,2,3].includes(i)?info('Explore the diagram',scene(['','dns','tls','request'][i])):'')
+ const extras=row(0,'Edge flashcards','Recall it without the diagram',"Cards.start('d1')")+studioRow()+row(6,'Test your skills','Scenarios and practical tickets','practice()')
+ page(4,guided?guided.title:'Akamai edge',tabs+Coach.block('e'+i)+(guided&&help?'<div class=lessonDetail>'+Layout.fold('How it works',help,state.depth===2)+'</div>':help)+
+  '<div id=panel></div><div id=win aria-live=polite></div>'+Layout.fold('More ways to practise',extras)+'<small>Fictional shop and simulated results. Exact behaviour depends on the active property, security policy and product.</small>')
+ ;[shopJourney,dnsLab,tlsLab,cacheLab,launch,supportDesk][i]()
+}
+function earned(i){
+ if(!state.edge.includes(i)){
+  state.edge.push(i);save();refreshXP()
+  const tab=document.querySelectorAll('article > .tabs button')[i];if(tab)tab.textContent=etabs[i]+' ✓'
+ }
+ $('#win').innerHTML=Trail.isGuided()?'':notice(true,'<b>Mission complete</b> · '+state.edge.length+' / 4 passed. '+soft('Next · '+etabs[i+1],'edge('+(i+1)+')'))
+}
 const trips=['First visit · product image','Repeat visit · fresh image','My orders · signed in','DNS · missing hostname','TLS · expired edge certificate','Policy · request denied','Origin · certificate mismatch','Origin · wrong virtual host','Edge miss · parent hit'],ends=[5,4,5,1,2,3,5,5,4]
 function shopJourney(){
 let checkout=trip===2,path=checkout?'/account/orders':'/img/bag.webp',end=ends[trip],fail=trip>=3&&trip<=7,stopped=at===end&&fail
