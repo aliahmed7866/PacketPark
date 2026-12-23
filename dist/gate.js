@@ -9,10 +9,10 @@ function preferred(){
 function remember(stay){try{localStorage['pp-stay']=stay}catch{}}
 const sessionChoice=()=>'<label>Stay signed in on this device<select id="stay">'+[['short','30 minutes'],['day','1 day'],['week','7 days']].map(([v,label])=>'<option value="'+v+'" '+(preferred()===v?'selected':'')+'>'+label+'</option>').join('')+'</select></label><small class="stayTip">Use longer sessions only on your own locked device. Tap your avatar to lock early.</small>'
 const api=async(path,body={})=>{
- const res=await fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json','X-Park':'1'},body:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(12000)})
- const data=await res.json()
+ const res=await fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json','X-Park':'1'},body:JSON.stringify(body),cache:'no-store',signal:typeof AbortSignal!=='undefined'&&AbortSignal.timeout?AbortSignal.timeout(12000):undefined})
+ const data=await res.json().catch(()=>{throw Error('Unable to reach Packet Park. Reopen the original link in a regular Chrome tab.')})
  if(res.status===401&&user)lose()
- if(!res.ok)throw Error(data.error||'Please try again.')
+ if(!res.ok)throw Object.assign(Error(data.error||'Please try again.'),{status:res.status})
  return data
 }
 function error(e){
@@ -81,38 +81,98 @@ function readPin(){
 }
 const cleanHash=()=>history.replaceState(null,'',location.pathname)
 const draw=html=>{$('entry').innerHTML=html+warn}
-function signup(owner){
- draw('<h1>'+(owner?'Owner profile':'Join Packet Park')+'</h1><p>'+(owner?'After your device is approved, create your private pass.':'Set up on your own phone in Chrome. Your link only works once, for three minutes.')+'</p><form id="enrol">'+badgeForm+pinSet+submit(owner?'Create owner profile':'Request access')+'</form><p>This profile is linked to this browser. Clearing cookies removes your pass.</p>')
+function inviteHeader(title,desc){
+ return '<h1>'+title+'</h1><div class="inviteTime">Link expires in <b id="countdown"></b></div><p>'+desc+'</p>'
+}
+function inviteFooter(){
+ return '<details><summary>Opened in a messaging app?</summary><p>Before continuing, copy this link into a regular Chrome tab. Use the same browser for future visits. Incognito forgets your pass when you close it.</p>'+button('original','Copy full invitation')+'</details>'
+}
+function expired(){
+ clearInterval(timer)
+ token=''
+ draw('<h1>Invitation ended</h1><p>This link expired, was replaced or has already been used. Ask for a new one. If you already requested access, check your pass in the same browser.</p>'+button('again','Check my pass'))
+ action('again',()=>location.reload())
+}
+async function invitation(){
+ draw('<h1>Checking invitation…</h1>')
+ let meta
+ try{meta=await api('invitation',{token,named})}
+ catch(e){
+  if(e.status===410)return expired()
+  draw('<h1>Could not open invitation</h1>'+button('retry','Try again'))
+  action('retry',gate);error(e);return
+ }
+ if(named)claim()
+ else{
+  draw(inviteHeader('Join Packet Park','Request access first. You’ll choose your PIN after the owner approves.')+
+   '<form id="requestForm"><label>Display name (optional)<input id="guestNick" maxlength="24" autocomplete="nickname" placeholder="Guest"></label>'+submit('Request access')+'</form><small>Stay here for your request number. Use a regular browser, outside the messaging app.</small>'+inviteFooter())
+  $('requestForm').onsubmit=act(async()=>{
+   const name=$('guestNick').value.trim()||'Guest'
+   const send=$('requestForm').querySelector('button')
+   send.textContent='Sending request…'
+   let result
+   try{result=await api('request',{name,badge:1,token})}
+   catch(e){
+    const state=await api('status').catch(()=>null)
+    if(state&&['pending','finish','open','locked'].includes(state.state))return gate(state)
+    if(e.status===410)return expired()
+    throw e
+   }finally{send.textContent='Request access'}
+   token=''
+   await gate({...result,badge:1})
+  })
+ }
+ action('original',async()=>{
+  await navigator.clipboard.writeText(location.origin+'/#join='+(named?'pass.':'')+token)
+  $('original').textContent='Copied · paste into Chrome'
+ })
+ countdown(meta.expires-meta.now,()=>{if(!busy)expired();else setTimeout(()=>{if(token&&$('countdown')&&$('countdown').textContent==='0:00')expired()},13000)})
+}
+function finish(s){
+ draw('<div class="iconface">'+faces[s.badge]+'</div><h1>Access approved</h1><p>Choose a private six-digit PIN to finish. Keep it to yourself.</p><div class="inviteTime">Finish within <b id="countdown"></b></div><form id="finish">'+pinSet+sessionChoice()+submit('Save PIN and start learning')+'</form>')
+ wirePins()
+ countdown(s.until-s.now,()=>{if(!busy)location.reload();else setTimeout(()=>{if($('finish'))location.reload()},13000)})
+ $('finish').onsubmit=act(async()=>{
+  const stay=$('stay').value
+  await api('finish',{pin:readPin(),stay})
+  remember(stay);$('finish').reset();location.reload()
+ })
+}
+function signup(){
+ draw('<h1>Owner profile</h1><p>After your device is approved, create your private pass.</p><form id="enrol">'+badgeForm+pinSet+submit('Create owner profile')+'</form><p>This profile is linked to this browser. Clearing cookies removes your pass.</p>')
  badges()
  $('enrol').onsubmit=act(async()=>{
-  await api(owner?'owner':'join',{name:$('nickname').value.trim(),badge,pin:readPin(),token})
+  await api('owner',{name:$('nickname').value.trim(),badge,pin:readPin(),token})
   token=''
   history.replaceState(null,'','/')
   location.reload()
  })
 }
 function claim(){
- draw('<h1>Activate your profile</h1><p>The owner has set up your name and avatar. Use the setup PIN they sent separately within three minutes.</p><form id="activate">'+pin('setupPin','One-time setup PIN','one-time-code')+'<hr><p>Choose a different PIN for future visits. Keep it private.</p>'+pinSet+sessionChoice()+submit('Activate and start learning →')+'</form><small>Use your own browser. Your pass and progress stay here.</small>')
+ draw(inviteHeader('Activate your profile','Use the setup PIN sent separately by the owner. This pass activates directly without an approval request.')+'<form id="activate">'+pin('setupPin','One-time setup PIN','one-time-code')+'<hr><p>Choose a different PIN for future visits. Keep it private.</p>'+pinSet+sessionChoice()+submit('Activate and start learning →')+'</form><small>Use your own browser. Your pass and progress stay here.</small>'+inviteFooter())
  wirePins()
  $('activate').onsubmit=act(async()=>{
   const code=$('setupPin').value,pin=readPin(),stay=$('stay').value
   if(code===pin)throw Error('Choose a private PIN different from the setup PIN.')
-  await api('claim',{token,code,pin,stay})
+  await api('claim',{token,code,pin,stay,checked:true})
   remember(stay);token='';$('activate').reset()
   history.replaceState(null,'','/');location.reload()
  })
 }
-async function gate(){
+async function gate(known){
+ clearInterval(refresh);clearInterval(timer)
  if(location.hash.startsWith('#join=')){token=location.hash.slice(6);named=token.startsWith('pass.');if(named)token=token.slice(5);cleanHash()}
- const s=await api('status')
+ const s=known?.state?known:await api('status')
+ if(s.state==='finish')return finish(s)
  if(s.state==='open'){history.replaceState(null,'','/'+(reviewLink?'?requests=1':'')+location.hash);location.reload();return}
  if(s.state==='pending'){
-  draw('<div class="iconface">'+faces[s.badge]+'</div><h1>Waiting for approval</h1><p>Tell the owner this request number privately so they can match your device.</p><code>'+s.id.slice(-8).toUpperCase()+'</code>'+button('copyNumber','Copy request number')+'<p>Ask them to open their avatar → Guests. Never send your PIN.</p><p>Approval window · <b id="countdown"></b></p>'+button('check','Check approval')+'<small>Keep this page open. It checks automatically.</small>')
+  token=''
+  draw('<div class="iconface">'+faces[s.badge]+'</div><h1>Request sent ✓</h1><p>Waiting for approval. Send this request number privately to the owner.</p><code>'+s.id.slice(-8).toUpperCase()+'</code>'+button('copyNumber','Copy request number')+'<p>Ask them to open their avatar → Guests. Never send your PIN.</p><p>Approval window · <b id="countdown"></b></p>'+button('check','Check approval')+'<small>Keep this page open. It checks automatically.</small>')
   action('copyNumber',async()=>{await navigator.clipboard.writeText(s.id.slice(-8).toUpperCase());$('copyNumber').textContent='Number copied'})
   const ended=()=>{clearInterval(refresh);clearInterval(timer);draw('<h1>Request closed</h1><p>The five-minute approval window ended or the request was declined. Ask the owner for a fresh invitation.</p>'+button('again','Check my pass'));action('again',()=>location.reload())}
-  const checkRequest=async()=>{const result=await api('status');if(result.state==='new')ended();else if(result.state!=='pending')location.reload()}
+  const checkRequest=async()=>{const result=await api('status');if(!$('check'))return;if(result.state==='new')ended();else if(result.state!=='pending')await gate(result)}
   countdown(s.until-s.now,()=>checkRequest().catch(error))
-  action('check',checkRequest)
+  action('check',async()=>{await checkRequest();if($('check'))$('check').textContent='Still waiting · Check again'})
   refresh=setInterval(async()=>{if(document.hidden)return;try{await checkRequest()}catch(e){error(e)}},6000)
   return
  }
@@ -132,10 +192,11 @@ async function gate(){
   const pair=await api('pair')
   draw('<h1>Pair your owner device</h1><p>Send this public pairing code in your private Packet Park setup chat. Keep the same browser open.</p><code id="code">'+pair.code.toUpperCase()+'</code>'+button('copy','Copy pairing code')+'<p>You’ll choose a private PIN on this phone after approval. Never share your PIN.</p>'+button('ready','Continue after approval','major'))
   action('copy',async()=>{await navigator.clipboard.writeText(pair.code.toUpperCase());$('copy').textContent='Copied'})
-  action('ready',()=>signup(true))
+  action('ready',()=>signup())
   return
  }
- if(/^[a-f0-9]{64}$/.test(token))return named?claim():signup(false)
+ if(/^[a-f0-9]{64}$/.test(token))return invitation()
+ if(token){draw('<h1>Incomplete invitation</h1><p>Copy the entire link from the owner’s message, including everything after #join=, into Chrome.</p>');return}
  draw('<h1>Invitation only</h1><p>New here? Ask the owner for a private invitation and open it in Chrome on your own device.</p><div class="note"><b>One person · Three minutes</b><br>Open your profile link with its setup PIN, or use an invitation that needs owner approval.</div><details><summary>Already have a profile?</summary><p>Use the same browser and device where you joined. If you cleared your cookies or changed phones, contact the owner.</p></details>'+button('again','Check my pass'))
  action('again',()=>location.reload())
 }
@@ -375,7 +436,7 @@ function wireRoster(guests,filter){
  }
 }
 function guestCards(passes,empty){
- let html='<p>Each guest gets a private PIN and their own progress.</p>'
+ let html='<p>Choose one way to invite someone. Only manual invitations appear in Access requests.</p>'
  for(const g of passes){
   const pass=issued.get(g.id)
   html+='<section class="newPass"><div class="pair">'+faces[g.badge]+'<b>'+esc(g.name)+'</b><code id="left'+g.id+'"></code></div>'
@@ -384,7 +445,7 @@ function guestCards(passes,empty){
   }else html+='<p>Waiting for activation. If you lost the link or PIN, cancel and create a fresh pass.</p>'
   html+=button('stop'+g.id,'Cancel pass','danger')+'</section>'
  }
- html+='<details id="guestForm" '+(empty?'open':'')+'><summary>Create a guest profile</summary><form id="createGuest"><label>Guest name<input id="guestName" required maxlength="24" placeholder="Their nickname" autocomplete="off"></label><small>Choose their avatar</small>'+picker('guestBadge')+'<small>Have them ready. The link and setup PIN expire in 3 minutes and are only shown until you close this panel.</small>'+submit('Create profile & get PIN')+'</form></details>'
+ html+='<details id="guestForm" '+(empty?'open':'')+'><summary>Create a guest profile</summary><p>Direct access with a setup PIN. No approval request.</p><form id="createGuest"><label>Guest name<input id="guestName" required maxlength="24" placeholder="Their nickname" autocomplete="off"></label><small>Choose their avatar</small>'+picker('guestBadge')+'<small>Have them ready. The link and setup PIN expire in 3 minutes and are only shown until you close this panel.</small>'+submit('Create profile & get PIN')+'</form></details>'
  return html
 }
 function wireGuests(passes){
@@ -425,11 +486,14 @@ async function manage(quiet=false){
  if(invite?.id!==live?.id)invite=null
  const draft=$('guestName')?.value,selected=$('guestBadge')?.value,editing=$('guestForm')?.open
  const filter=$('guestFilter')?.value||''
+ const finishing=data.members.filter(g=>g.state==='finish')
  const pendingInputs=new Map(pending.map(g=>[g.id,$('check'+g.id)?.value||'']))
  const focus=document.activeElement?.id
  const alertsOpen=$('phoneAlerts')?.open
  let html='<section class="inbox"><div class="queueHead"><h3>Access requests · '+pending.length+'</h3>'+button('reloadInbox','Refresh')+'</div>'
  if(!pending.length)html+='<small role="status">No requests waiting. This list updates automatically.</small>'
+ if(live)html+='<p class="linkStep">'+(live.checked?'Link checked · waiting for Request access':'Link ready · waiting for it to be opened')+'</p>'
+ for(const g of finishing)html+='<div class="note"><strong>'+esc(g.name)+'</strong>Approved · waiting for them to set their PIN within <b id="due'+g.id+'"></b>'+button('no'+g.id,'Revoke approval','danger')+'</div>'
  if(data.missed)html+='<p>'+data.missed+' expired in the last day. Send a new invitation to try again.</p>'
  for(const g of pending)html+='<div class="note"><strong>'+faces[g.badge]+esc(g.name)+'</strong><small>Approve within <b id="due'+g.id+'"></b></small><label>Ask for the 8 characters on their waiting screen<input id="check'+g.id+'" maxlength="8" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Request number"></label><small>They should never send you their PIN.</small><div class="pair">'+button('yes'+g.id,'Approve','major')+button('no'+g.id,'Deny','danger')+'</div></div>'
  html+='</section><details id="phoneAlerts" '+(alertsOpen?'open':'')+'><summary>Phone alerts</summary><div id="pushControls"></div></details>'
@@ -454,7 +518,7 @@ async function manage(quiet=false){
   action('cancel',async()=>{await api('cancel',{id:live.id});invite=null;await manage()})
   if(invite)shareLink('',location.origin+'/#join='+invite.token)
  }else action('issue',async()=>{invite=await api('invite');await manage()})
- if(passes.length||live||pending.length){
+ if(passes.length||live||pending.length||finishing.length){
   const offset=data.now-Date.now()
   const tick=()=>{
    const clock=(id,expires)=>{
@@ -463,7 +527,7 @@ async function manage(quiet=false){
     if(el)el.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')
     if(!s){clearInterval(timer);manage().catch(error)}
    }
-   for(const g of pending)clock('due'+g.id,g.until_ms)
+   for(const g of [...pending,...finishing])clock('due'+g.id,g.until_ms)
    if(live)clock('countdown',live.expires)
    for(const g of passes)clock('left'+g.id,g.expires)
   }
@@ -473,12 +537,13 @@ async function manage(quiet=false){
   if(g.state==='pending')action('yes'+g.id,async()=>{
    if($('check'+g.id).value.trim().toLowerCase()!==g.id.slice(-8))throw Error('Check their request number before approving.')
    await api('approve',{id:g.id,number:$('check'+g.id).value.trim()});await manage()
-   if($('reloadInbox'))$('reloadInbox').closest('section').insertAdjacentHTML('afterbegin','<p role="status">✓ '+esc(g.name)+' approved. They can now unlock with their PIN.</p>')
+   if($('reloadInbox')&&!$('due'+g.id))$('reloadInbox').closest('section').insertAdjacentHTML('afterbegin','<p role="status">✓ '+esc(g.name)+' approved. They can now unlock with their PIN.</p>')
   })
   action('no'+g.id,async()=>{if(confirm(g.state==='pending'?'Decline the request from '+g.name+'?':'Remove access for '+g.name+' (pass '+g.id.slice(-6).toUpperCase()+')? This ends their session. A new pass starts with new progress.')){await api('revoke',{id:g.id});await manage()}})
  }
 }
 if(!user){
+ window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#join=')&&!busy)gate().catch(error)})
  navigator.serviceWorker?.addEventListener('message',e=>{if(e.data==='review-requests')reviewLink=true})
  if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).catch(()=>{})
  gate().catch(e=>{draw('<h1>Unable to check your pass</h1>'+button('retry','Retry'));action('retry',gate);error(e)})

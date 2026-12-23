@@ -117,10 +117,10 @@ async function handle(req,env,ctx){
   return reply({ok:true},200,[end])
  }
  if(p==='/api/status'){
-  const u=device?await one('SELECT id,name,badge,role,state,deadline,until_ms,session,substr(verifier,1,3)<>\'v2:\' AS legacy FROM members WHERE device=?',device):null
+  const u=device?await one('SELECT id,name,badge,role,state,deadline,until_ms,session,verifier=\'approved\' AS setup,substr(verifier,1,3)<>\'v2:\' AS legacy FROM members WHERE device=?',device):null
   if(!u||u.state==='revoked'||(u.state==='pending'&&u.until_ms<=now))return reply({state:'new'})
-  const state=u.state==='pending'?'pending':sid&&u.session===sid&&u.deadline>now?'open':'locked'
-  const activity=state==='open'&&u.role==='owner'?await one("SELECT count(*) AS requests FROM members WHERE role='guest' AND state='pending' AND until_ms>?",now):{}
+  const state=u.state==='pending'?(u.setup?'finish':'pending'):sid&&u.session===sid&&u.deadline>now?'open':'locked'
+  const activity=state==='open'&&u.role==='owner'?await one("SELECT count(*) AS requests FROM members WHERE role='guest' AND state='pending' AND verifier<>'approved' AND until_ms>?",now):{}
   return reply({state,...activity,name:u.name,badge:u.badge,id:u.id,role:u.role,legacy:u.legacy,until:u.until_ms,deadline:u.deadline,now})
  }
  if(p==='/api/pair'){
@@ -128,7 +128,44 @@ async function handle(req,env,ctx){
   const seed=key||random()
   return reply({code:(await sha('pair:'+seed)).slice(0,24)},200,[deviceCookie(seed)])
  }
+ // Check the original link without redeeming it. A device cookie must make
+ // a round trip before a manual request can consume the single-use invitation.
+ if(p==='/api/invitation'||p==='/api/request'){
+  if(!valid(b.token))return err('Copy the complete invitation from the original message.')
+  const named=p==='/api/invitation'&&b.named===true
+  const proof=await sha((named?'guest-link:':'invite:')+b.token)
+  const available="SELECT id,expires FROM invites WHERE digest=? AND expires>? AND cancelled=0 AND NOT EXISTS(SELECT 1 FROM members WHERE members.id=invites.id)"
+  const existing=device?await one('SELECT id,state,until_ms,verifier FROM members WHERE device=?',device):null
+  if(existing&&(existing.state==='active'||(existing.state==='pending'&&existing.until_ms>now))){
+   if(p==='/api/request'&&existing.state==='pending'&&existing.verifier==='requested'&&await one('SELECT id FROM invites WHERE id=? AND digest=?',existing.id,proof))
+    return reply({state:'pending',id:existing.id,until:existing.until_ms,now})
+   return err('This browser already has a pass or request. Check your pass first.',409)
+  }
+  const expired=()=>err('This link expired, was replaced or has already been used. Ask for a fresh link.',410)
+  const link=await one(named?'SELECT id,expires FROM guest_passes WHERE digest=? AND expires>? AND attempts<5':available,proof,now)
+  if(!link)return expired()
+  if(p==='/api/invitation'){
+   if(!named)await run('INSERT OR IGNORE INTO invite_checks(invite_id,checked) VALUES(?,?)',link.id,now)
+   return reply({now,expires:link.expires},200,key&&!existing?[]:[deviceCookie(random())])
+  }
+  if(!key||existing)return err('This browser did not keep your pass. Open the original link in regular Chrome with cookies enabled. No request was sent.',409)
+  if(!validProfile(b))return err('Use up to 24 letters, numbers, spaces, dots, dashes or underscores.')
+  const until=now+5*MIN
+  const inserted=await one("INSERT OR IGNORE INTO members(id,device,name,badge,role,state,until_ms,verifier,salt,created) SELECT id,?,?,?,'guest','pending',?,'requested','',? FROM ("+available+") RETURNING id",device,b.name.trim(),b.badge,until,now,proof,Date.now())
+  if(!inserted)return expired()
+  if(ctx)ctx.waitUntil(sendAlert(one,run).catch(()=>false))
+  return reply({state:'pending',id:inserted.id,until,now},200,[end])
+ }
+ if(p==='/api/finish'){
+  if(!key||!await one("SELECT id FROM members WHERE device=? AND state='pending' AND verifier='approved' AND until_ms>? AND role='guest'",device,now))return err('No active approval on this device. Check your pass.',409)
+  if(!goodPin(b.pin))return err('Choose six digits. Avoid repeating and counting patterns.')
+  const salt=random(16),hash=await verifier(key,b.pin,salt),fresh=random(),life=duration(b.stay)
+  const activated=await one("UPDATE members SET state='active',until_ms=0,salt=?,verifier=?,session=?,deadline=? WHERE device=? AND role='guest' AND state='pending' AND verifier='approved' AND until_ms>? RETURNING id",salt,hash,await sha('session:'+fresh),now+life,device,Date.now())
+  if(!activated)return err('This approval ended. Ask the owner for a new invitation.',409)
+  return reply({ok:true},200,[deviceCookie(key),cookie(SESSION,fresh,life/1000)])
+ }
  if(p==='/api/claim'){
+  if(b.checked===true&&!key)return err('Your browser blocked cookies. Open the original link in regular Chrome. Your pass is still unused.',409)
   // The random link and the one-time code must both be present. Neither is stored in clear text.
   if(!valid(b.token)||typeof b.code!=='string'||!/^\d{6}$/.test(b.code))return err('Open the private link and enter the six-digit setup PIN.')
   if(!goodPin(b.pin)||b.pin===b.code)return err('Choose a separate private six-digit PIN. Avoid repeats and counting patterns.')
@@ -221,8 +258,8 @@ async function handle(req,env,ctx){
   return changed?reply({ok:true}):err('This guest is no longer active.',409)
  }
  if(p==='/api/manage'){
-  let members=(await stmt("SELECT id,name,badge,state,until_ms FROM members WHERE role='guest' AND (state='active' OR (state='pending' AND until_ms>?)) ORDER BY created DESC",now).all()).results
-  let live=await one('SELECT id,expires FROM invites WHERE cancelled=0 AND expires>? AND NOT EXISTS(SELECT 1 FROM members WHERE id=invites.id) ORDER BY expires DESC LIMIT 1',now)
+  let members=(await stmt("SELECT id,name,badge,CASE WHEN state='pending' AND verifier='approved' THEN 'finish' ELSE state END AS state,until_ms FROM members WHERE role='guest' AND (state='active' OR (state='pending' AND until_ms>?)) ORDER BY created DESC",now).all()).results
+  let live=await one('SELECT id,expires,(SELECT checked FROM invite_checks WHERE invite_id=invites.id) AS checked FROM invites WHERE cancelled=0 AND expires>? AND NOT EXISTS(SELECT 1 FROM members WHERE id=invites.id) ORDER BY expires DESC LIMIT 1',now)
   const passes=(await stmt('SELECT id,name,badge,expires FROM guest_passes WHERE expires>? AND attempts<5 ORDER BY expires DESC',now).all()).results
   const {missed}=await one("SELECT count(*) AS missed FROM members WHERE role='guest' AND state='pending' AND until_ms<=? AND until_ms>?",now,now-DAY)
   return reply({members,live,passes,missed,now})
@@ -239,7 +276,7 @@ async function handle(req,env,ctx){
  if(!['/api/invite','/api/cancel','/api/approve','/api/revoke'].includes(p))return err('Unavailable',404)
  if(p==='/api/invite'){
   const token=random(),id=random(12),expires=now+3*MIN
-  await db.batch([stmt('DELETE FROM invites'),stmt("DELETE FROM members WHERE role='guest' AND (state='revoked' OR (state='pending' AND until_ms<=?))",now),
+  await db.batch([stmt('DELETE FROM invite_checks'),stmt('DELETE FROM invites'),stmt("DELETE FROM members WHERE role='guest' AND (state='revoked' OR (state='pending' AND until_ms<=?))",now),
    stmt('INSERT INTO invites(id,digest,expires) VALUES(?,?,?)',id,await sha('invite:'+token),expires)])
   return reply({token,id,expires,now})
  }
@@ -251,7 +288,7 @@ async function handle(req,env,ctx){
  }
  if(p==='/api/approve'&&(typeof b.number!=='string'||b.number.trim().toLowerCase()!==b.id.slice(-8)))return err('Check the eight characters on the guest’s waiting screen.')
  const changed=p==='/api/approve'
-  ?await one("UPDATE members SET state='active',until_ms=0 WHERE id=? AND state='pending' AND role='guest' AND until_ms>? RETURNING id",b.id,now)
+  ?await one("UPDATE members SET state=CASE WHEN verifier='requested' THEN 'pending' ELSE 'active' END, until_ms=CASE WHEN verifier='requested' THEN ? ELSE 0 END, verifier=CASE WHEN verifier='requested' THEN 'approved' ELSE verifier END WHERE id=? AND state='pending' AND verifier<>'approved' AND role='guest' AND until_ms>? RETURNING id",now+5*MIN,b.id,now)
   :await one("UPDATE members SET state='revoked',session=NULL,deadline=0,verifier='' WHERE id=? AND role='guest' RETURNING id",b.id)
  return changed?reply({ok:true}):err('This request is no longer available.',409)
 }

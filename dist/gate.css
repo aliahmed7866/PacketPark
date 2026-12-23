@@ -52,3 +52,10 @@ dialog.pass{padding:0;max-height:88dvh;overflow:auto;width:min(430px,calc(100vw 
 .pass select:focus-visible{outline:3px solid #277bc5;outline-offset:2px}
 @media(max-width:370px){.pass .newPass{padding:10px}.pass .newPass .pair{flex-wrap:wrap}.pass .newPass button{flex:1 0 82px}.pass .newPass code.setupCode{font-size:19px}}
 
+.pass .inviteTime,.pass #club .linkStep{background:#edecff;color:#433594;font-size:14px;padding:9px 12px;border-radius:12px;font-weight:650;margin:10px 0}
+.inviteTime b{font-variant-numeric:tabular-nums}
+.pass #requestForm{margin-bottom:12px}
+.pass #requestForm button{margin-top:10px}
+.pass #requestForm input{font-size:16px}
+.pass #copyNumber{margin-bottom:7px}
+

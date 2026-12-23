@@ -31,3 +31,4 @@ CREATE TABLE IF NOT EXISTS owner_alerts (
  owner_id TEXT PRIMARY KEY, public_key TEXT NOT NULL, signing_key TEXT NOT NULL,
  endpoint TEXT, last_test INTEGER NOT NULL DEFAULT 0
 );
+CREATE TABLE IF NOT EXISTS invite_checks (invite_id TEXT PRIMARY KEY, checked INTEGER NOT NULL);
