@@ -138,3 +138,25 @@ article .filmEntry:hover{border-color:#766bf3}
  #filmRoom .shortLines #storyCaption{min-height:2.65em;font-size:19px;margin:4px auto 10px}
  #filmRoom:has(.storyHead) #filmPaper{min-height:32px;padding:6px;margin-top:5px}
 }
+
+/* Predictions reuse the last picture as evidence. Keep playback controls out of
+   the focus order until the prediction is closed. */
+#filmRoom #filmPredict{background:transparent;font-size:13px;color:#555396;border:1px solid #d4d6ec;width:100%;margin:2px 0 10px}
+#filmRoom .filmView #filmPredict{order:9;margin:7px 0 0}
+#filmRoom:has(.storyHead) #filmPredict{color:#f4d6be;border-color:#5a4044}
+#filmRoom #filmPredict[aria-pressed=true]{background:#d7f7ed;color:#144e46;border-color:#8bd1bf}
+#filmRoom .filmView:has(#filmGuess:not(:empty))>:not(#filmGuess,#filmStage){display:none}
+#filmRoom #filmGuess:not(:empty){padding:14px 7px 6px;text-align:center}
+#filmGuess h3{font:650 18px/1.34 system-ui;letter-spacing:-.01em;color:inherit;margin:7px 0 14px;text-wrap:balance}
+#filmGuess small{font:700 11px system-ui;letter-spacing:.09em;color:#594cb6}
+#filmRoom #filmGuess button{display:block;width:100%;margin-top:8px;min-height:46px;padding:11px;text-wrap:balance}
+#filmRoom #filmGuess .skipGuess{background:transparent;color:inherit;font-size:14px}
+#filmRoom:has(.storyHead) #guessOptions button{background:#47323a;border:1px solid #956c57;color:#fff1d9}
+#filmRoom:has(.storyHead) #filmGuess small{color:#f5bf6c}
+#filmRoom #filmGuess .seeGuess{color:#302233;background:#ffcc85;margin-top:16px}
+#filmRoom .filmView:has(#filmGuess:not(:empty)) .filmArt{max-height:29dvh}
+#filmRoom .filmView:has(#filmGuess:not(:empty)) .storyHead{display:none}
+#filmRoom .filmView:has(#filmGuess:not(:empty)) #filmStage{margin-top:10px}
+#filmRoom .filmView:has(.storyHead) #filmLines:not(.shortLines) p{font-size:16px;font-weight:450;margin:0 auto 12px;text-wrap:pretty}
+#filmRoom:has(.storyHead) #filmPredict,#filmRoom:has(.storyHead) #filmPaper{min-height:36px;padding:7px}
+@media(max-height:700px){#filmRoom #filmGuess h3{font-size:16px}#filmRoom #filmGuess:not(:empty){padding-top:8px}}

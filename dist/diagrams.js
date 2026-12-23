@@ -74,6 +74,11 @@ function lessonPicture(f,i,still,glyph,story=false){
   const c=warning?red:mint
   const body=rows.map((r,j)=>{
    const y=78+j*47,[a,b]=r.split('|'),active=hot===j
+   // Keep later actions hidden while the learner is still gathering clues.
+   if(['n12','d1','b7','b6','s5','b15','b16'].includes(k)&&j>i){
+    return rect(12,y-20,336,40,pad,11)+dot(34,y,13,ink)+txt(34,y+5,j+1,14,white)+
+     txt(124,y+5,a,15,muted,141)+txt(272,y+5,'?',18,yellow)
+   }
    return rect(12,y-20,336,40,active?'#304a74':'#1c3259',11)+
     dot(34,y,13,active?c:pad)+txt(34,y+5,j+1,14,active?ink:white)+
     txt(124,y+5,a,15,active?white:muted,141)+appear(tag(272,y,134,b,active?c:ink,15),[.08,Math.min(second,2.3),Math.min(third,3.8)][j])
@@ -118,7 +123,7 @@ function lessonPicture(f,i,still,glyph,story=false){
   const c=failed?red:origin?yellow:mint
   const names=['Browser','Edge','Origin']
   let s=each(3,j=>icon('PKH'[j],54+j*126,118,.89)+txt(54+j*126,162,names[j],15))
-  s+=path('M84 119H150',mint,4)+appear(tag(117,86,67,'Link 1',mint),.05)
+  s+=appear(path('M84 119H150',mint,4)+tag(117,86,67,'Link 1',mint),k==='e2'&&i===0?3.9:.05)
   if(origin)s+=appear(path('M210 119H276',c,4)+tag(243,86,67,'Link 2',c)+dot(243,119,11,c)+txt(243,124,failed?'×':'?',16,ink),.65)
   const details=k==='e2'?['shop.example.com','Name ✓    Dates ✓    Trust ✓','New handshake at the origin','origin.example.com · separate ID'][i]:['Browser check passed','Origin check failed','Check both hostnames'][i]
   return finish(s+appear(txt(180,191,details,15,c),second),origin?(failed?'TLS · first link OK, second failed':'TLS checks each link separately'):'The edge proves its identity',c)
@@ -132,8 +137,8 @@ function lessonPicture(f,i,still,glyph,story=false){
   if(i!==0)s+=i===1?appear(price(1,'£4'),1.9):i===4?until(price(1,'£4'),1.22):price(1,'£4')
   if(i===0)s+=packet(214,273,117,blue)
   if(i===1)s+=packet(273,214,117,mint)
-  if(i===3)s+=packet(146,87,117,mint)+appear(price(0,'£4'),1.92)
-  if(i===4)s+=appear(tag(180,116,64,'Stale',red),1.22)
+  if(i===3)s+=packet(85,144,101,blue,.1,.55)+appear(packet(146,87,131,mint,.81,.95),.8)+appear(price(0,'£4'),1.92)
+  if(i===4)s+=appear(tag(180,116,64,'Stale',red),1.22)+appear(packet(85,144,116,blue,1.65,.95),1.65)+appear(packet(215,274,116,yellow,2.9,.95),2.9)
   let start=(values[i-1]||0)*.65,end=values[i]*.65
   s+=rect(18,171,195,11,pad,5)+'<rect x="18" y="171" height="11" width="'+end+'" rx="5" fill="'+mint+'">'+(still?'':'<animate attributeName="width" from="'+start+'" to="'+end+'" dur="1.3s" fill="freeze"/>')+'</rect>'+txt(277,182,['First fetch','300 s left','240 s left','120 s left','Time up'][i],15,i===4?red:mint)
   return finish(s,['Ask the origin for the menu','Save a copy for five minutes','Only the shop’s copy changed','Hit · the edge still serves £4','Recheck on the next request'][i],i===4?yellow:mint)
@@ -220,7 +225,7 @@ function lessonPicture(f,i,still,glyph,story=false){
    s+=path('M73 '+y+'H287',ink,3)+travel(tag(0,0,100,name,c,14),121,y,blocked?179:236,y,.28+j*.65,2.1)
    if(blocked)s+=appear(path('M247 134v25',red,5)+txt(270,154,'×',24,red),1.5)
   }
-  return finish(s,['Each group has its own VLAN tag','VLAN 10 reaches switch B','VLAN 20 is missing from the list'][i],i===2?red:mint)
+  return finish(s,['Each group has its own VLAN tag','VLAN tags identify the two groups','VLAN 20 is missing from the list'][i],i===2?red:mint)
  }
  if(k==='n10'||k==='l4'){
   const separate=i===2&&k==='n10'
@@ -244,24 +249,24 @@ function lessonPicture(f,i,still,glyph,story=false){
   return finish(s,i===2?(big?'5 W left · check the port limit':'Free socket · too little power'):i?(total-w*n)+' W left':'All ports share this budget',i===2&&!big?red:mint)
  }
  if(k==='n14'){
-  let s=path('M46 121H310',pad,8)+flash(46,117,70,8,red,.1,1.25)
-  if(i)s+=flash(116,117,194,8,blue,1,2.2)
-  ;[46,116,310].forEach((x,j)=>{
+  let s=path('M34 121H330',pad,8)+flash(34,117,56,8,red,.1,1.25)
+  if(i)s+=flash(90,117,240,8,blue,1,2.2)
+  ;[34,90,330].forEach((x,j)=>{
    if(j===2&&!i)return
-   s+=dot(x,121,7,j===1?red:mint)+txt(x,99,['12:00','12:07','12:37'][j],15)+txt(x,153,['Saved','Fault','Back'][j],14,muted)
+   s+=dot(x,121,7,j===1?red:mint)+txt(x,99,['12:00','12:07','12:37'][j],14)+txt(x,153,['Saved','Fault','Back'][j],14,muted)
   })
-  return finish(s+appear(txt(180,187,['7 min of orders at risk','30 min offline','Lost work ↔ time offline'][i],16,yellow),second),['Look back to the last backup','Count from fault to recovery','Compare against RPO and RTO'][i])
+  return finish(s+appear(txt(180,187,['7 min of orders at risk','30 min offline','RPO · lost work    RTO · downtime'][i],16,yellow),second),['Look back to the last backup','Count from fault to recovery','Compare against RPO and RTO'][i])
  }
  if(k==='n8'||k==='l2'){
   const last=k==='n8'&&i===2
   let s=txt(180,72,last?'Destination outside town':'Parcel for Oak Street',17)
-  const names=['Oak Street','Whole town','Anywhere'],ways=['East','North','Default']
+  const names=['Oak Street','Whole town','Anywhere'],ways=['East','North','West']
   for(let j=0;j<3;j++){
    const hot=last?j===2:j===(i===0&&k==='l2'?1:0),y=99+j*38
    if(k==='l2'&&!i&&j===0)continue
    s+=tag(94,y,150,names[j],hot?blue:pad)+arrow(178,216,y,hot?mint:pad)+appear(tag(279,y,107,ways[j],hot?mint:pad),hot?second:.15)
   }
-  return finish(s,last?'No closer match · use the default':!i?'Which sign describes the parcel?':'The closest match wins')
+  return finish(s,last?'No closer match · use the default':!i?'Which sign describes the parcel?':'The most specific match wins')
  }
  if(k==='n15'){
   return journey(...[
@@ -295,7 +300,7 @@ function lessonPicture(f,i,still,glyph,story=false){
    s+=rect(x-37,101,74,74,pad)+rect(x-24,113,48,62,ink,4)+(hot&&(i||k==='l9')?until(txt(x,147,num,16,muted),second):txt(x,147,num,16,muted))
    if(hot&&(i||k==='l9'))s+=appear(rect(x-24,113,48,62,yellow,4)+txt(x,147,num,16,ink)+dot(x+16,161,3,ink),second)
   }
-  return finish(s,(k==='l9'?['HTTPS usually uses 443','This example uses port 8443','Connect to 192.0.2.20:8443']:['IP address · find the server','Port 443 · select the service','Both sides speak HTTPS'])[i])
+  return finish(s,(k==='l9'?['HTTPS usually uses 443','This example uses port 8443','Check TLS on 192.0.2.20:8443']:['IP address · find the server','Port 443 · select the service','Both sides speak HTTPS'])[i])
  }
  if(k==='n4'){
   if(!i)return steps(['Copper|Electrical','Fibre|Light','Wireless|Radio'],'Match the signal to the medium',1)
@@ -305,6 +310,7 @@ function lessonPicture(f,i,still,glyph,story=false){
  if(k==='n13'||k==='s11'){
   const shop=k==='n13'
   let s=''
+  if(!shop&&i===2)return compare('Old version','New version',['99 of 99','100% paid'],['0 of 1','0% paid'],'Check each group separately',1,true)
   const rows=shop?[['Noon','20 orders',1],['Midnight','20 orders',1]]:[['All','99% paid',.99],['New','0% paid',0]]
   for(const [j,[label,value,p]] of rows.entries()){
    if(!i&&j)continue
@@ -319,12 +325,13 @@ function lessonPicture(f,i,still,glyph,story=false){
    ['terraform init','Backend ready','Providers and modules ready','Prepare the project'],
    ['terraform validate','Configuration valid','Live service still untested','Check the files first'],
    ['terraform plan','− 1 shop to destroy','Stop · investigate this change','A preview leaves the shop intact'],
-   ['terraform apply saved.plan','Revised plan reviewed','Apply 60 s → 300 s','Apply only the approved plan'],
+   ['terraform apply saved.plan','Fixed file · new plan','0 to destroy · 60 s → 300 s','Apply only the revised, reviewed plan'],
    ['terraform plan','No changes','Check the real shop too','Test the customer journey']
   ][i]
   return terminal('$ '+rows[0],rows.slice(1,3),rows[3],i===2)
  }
  if(k==='t3'||k==='b1'){
+  if(k==='b1'&&i===2)return terminal('$ terraform plan',['Service verified · 300 s','No changes'],'Check the service and the next plan')
   const min=(k==='t3'&&i<2)?2:5
   return finish(tag(65,117,95,min+' min',blue,19)+arrow(116,137,117)+tag(180,117,73,'× 60',yellow,19)+arrow(222,244,117)+
    appear(tag(298,117,93,min*60+' s',mint,20),second)+txt(65,163,'Input',15)+txt(180,163,'Formula',15)+txt(298,163,'Result',15),
@@ -336,13 +343,14 @@ function lessonPicture(f,i,still,glyph,story=false){
   else s+=packet(76,148,110,mint)+appear(icon('K',207,88,.62),.33)+appear(tag(258,110,61,'Wait',yellow),second)
   return finish(s,['Two writers · one record','Sam holds the lock','Wait for the active write to finish'][i])
  }
- if(k==='d2'||k==='b8'||k==='b9'){
-  const id=k==='b9',parent=id?'Workspace · ID 42':'Shop workspace'
+ if(k==='b9')return steps(['Workspace|ID 42','Reference|workspace.id','Environment|Uses ID 42'],['The parent returns its ID','Reference the actual output','A typed value can miss the link'][i])
+ if(k==='d2'||k==='b8'){
+  const parent='Shop workspace · 42'
   return finish(tag(180,78,216,parent,blue,18)+
    each(2,j=>{
     const x=j?265:95
-    return appear(path('M180 94V114H'+x+'V141m-5 -6 5 6 5 -6',mint)+tag(x,165,148,(id?'42 · ':'')+(j?'Hostnames':'Environment'),i===j+1?mint:pad),j?second:.55)
-   }),id?['Create the parent first','Use its returned ID','Children depend on the parent'][i]:['Two parts share one parent','Environment holds the behaviour','Names belong to the workspace'][i])
+    return appear(path('M180 94V114H'+x+'V141m-5 -6 5 6 5 -6',mint)+tag(x,165,148,(j?'Hostname set':'Environment'),i===j+1?mint:pad),j?second:.55)
+   }),['Two parts share one parent','Environment holds the behaviour','Names belong to the workspace'][i])
  }
  if(k==='d4'||k==='d8'){
   const tested=k==='d8',draft=i>0
@@ -363,22 +371,24 @@ function lessonPicture(f,i,still,glyph,story=false){
  }
  if(k==='d7'||k==='b4'||k==='n7'){
   const router=k==='n7',drift=k==='d7'||i>0
+  if(k==='d7'&&i===2)return steps(['File edit|300 s → 60 s','Saved state|60 seconds','Service|60 seconds'],'If approved, edit and plan again',0)
   let rows=router?['File|Port 3 on','Router|Port 3 '+(drift?'off':'on'),'Comparison|'+(drift?'Drift':'Match')]:
    ['File|300 seconds','State|'+(k==='d7'&&i>0?'60':'300')+' seconds','Service|'+(drift?'60':'300')+' seconds']
-  return steps(rows,({n7:['Deploy from the file','The file stayed the same','Review before rebuilding'],d7:['Investigate the difference','Only the saved record changed','Keep 60 s? Update the file too'],b4:['State tracks the live object','The service changed by hand','Find out why before applying']})[k][i],k==='d7'?[2,1,0][i]:[0,2,2][i],drift&&!(k==='d7'&&i===1))
+  return steps(rows,({n7:['Deploy from the file','The file stayed the same','Review before rebuilding'],d7:['Investigate the difference','Refresh-only apply updates state','Keep 60 s? Update the file too'],b4:['State tracks the live object','The service changed by hand','Find out why before applying']})[k][i],k==='d7'?[2,1,0][i]:[0,2,2][i],drift&&!(k==='d7'&&i===1))
  }
  if(k==='t6'||k==='b5'){
+  const object=k==='b5'?'Shop 42':'Sign 42'
   const linked=k==='t6'?i===2:i>0
-  let s=icon('F',70,104,1.07)+icon('H',290,104,1.07)+txt(70,155,'Resource',15)+txt(290,155,'Sign 42',15)
+  let s=icon('F',70,104,1.07)+icon('H',290,104,1.07)+txt(70,155,'Resource',15)+txt(290,155,object,15)
   if(linked)s+=appear(path('M94 106H262',mint)+tag(180,106,102,'In state',mint),.38)
   else s+=tag(180,106,105,'No link',pad)
-  return finish(s,(!i?'Sign 42 already exists':!linked?'Match the address to the ID':k==='b5'&&i===2?'Stop · why replace the sign?':'Import links the same object'),k==='b5'&&i===2?red:mint)
+  return finish(s,(!i?object+' already exists':!linked?'Match the address to the ID':k==='b5'&&i===2?'Stop · why replace the shop?':'Import links the same object'),k==='b5'&&i===2?red:mint)
  }
  if(k==='t0'||k==='t1'||k==='d0'){
   const lines={
    t0:[['Shop configuration','Menu lifetime = 300 s','Save the desired result','Describe the goal'],['terraform plan','Service 60 s → file 300 s','Review the difference','Nothing has changed yet'],['terraform apply','Approved · set 300 s','Check the live value','Repeat the process safely']],
    t1:[['File → Terraform → Provider','Menu lifetime = 300 s','Provider knows the service','Each part has its own job'],['Provider → API','Request · update menu rule','Check account and rights','The API receives the request'],['Terraform state','Menu rule ↔ object 42','Link saved in state','Protect this record']],
-   d0:[['Local name · dm','akamai/delivery-manager','The source picks the package','A nickname is local to the file'],['terraform init','Install the provider','Keep secrets out of the file','Prepare the project'],['Practice account','Target · Shop team','Can this role edit the rule?','Check account and permission']]
+   d0:[['Local name · dm','akamai/delivery-manager','The source picks the package','A nickname is local to the module'],['terraform init','Install the provider','Keep secrets out of the file','Prepare the project'],['Practice account','Target · Shop team','Can this role edit the rule?','Check account and permission']]
   }[k][i]
   return terminal(lines[0],lines.slice(1,3),lines[3])
  }
@@ -392,10 +402,13 @@ function lessonPicture(f,i,still,glyph,story=false){
   return finish(s,({n16:['Protected path to work','Office rules still apply','Other traffic can go directly'],s4:['Where did the login appear?','The office can be the exit','Check the route before deciding'],s8:['Ordinary traffic blocked','A support exception still works','Check the allowed destination']})[k][i])
  }
  if(k==='s0'||k==='e5'||k==='r5'||k==='b13'){
-  const ok=k==='b13',stage=k==='r5'?i:i===0?0:i===1?1:2
-  const rows=ok?['Request 42|GET /menu','Reply 42|200 OK','Request 43|GET /logo']:['Browser 42|403 refused','Edge 42|Forwarded','Origin 42|Denied']
-  return steps(rows,ok?['Method and path identify the ask','Match the response to its request','Pair by ID as well as time'][i]:
-   ['The status alone cannot tell us','Follow the same request ID','Origin refused this example'][i],stage,!ok&&i===2)
+  const ok=k==='b13',stage=i
+  const blocked=k==='s0',rows=ok?
+   ['Request 42|GET /menu','Reply 42|'+(i?'200 OK':'Await reply'),'Request 43|'+(i===2?'Logo · 404':'Not checked')]:
+   ['Browser 42|403 refused','Edge 42|'+(!i?'Check log':blocked?(i===2?'Denied':'Possible'):'Forwarded'),
+    'Origin 42|'+(i===2?(blocked?'No visit':'Denied'):blocked&&i?'Possible':'Check log')]
+  return steps(rows,ok?['Read the method and path','Pair the response with the request','Only the logo request failed'][i]:
+   ['Status alone cannot tell us','Follow the same request ID',blocked?'Edge refused this payment':'Origin refused this visit'][i],blocked&&i===2?1:stage,!ok&&i===2)
  }
  if(k==='t4'||k==='b2'){
   const map=k==='b2'
@@ -407,10 +420,10 @@ function lessonPicture(f,i,still,glyph,story=false){
  if(k==='n19')return pair('Rule 1','Rule 2',[
   ['All visitors|Deny','Pass holders|Allow','Start at the top',0,true],
   ['All visitors|Deny','Pass holders|Skipped','Stop at the first match',0,true],
-  ['All visitors|Matched','Pass holders|Unreached','An earlier rule can hide a later one',1,true]])
+  ['All visitors|Matched','Pass holders|Unreached','An earlier rule can hide a later one',0,true]])
  if(k==='d5')return steps(['DNS|Find an IP','Certificate|Check name','Mapping|Choose site'],['Which shop did they ask for?','Map the name to the right setup','Check all three for one name'][i],[0,2,1][i])
  if(k==='d1')return steps(['Account|Practice shop','Workspace|Shop team','Public traffic|Unchanged'],['Group the shop settings','Verify who can edit','Creating a workspace sends no traffic'][i])
- if(k==='b7')return steps(['Request|Preview only','terraform plan|Preview','terraform apply|Can change'],['What did the team ask for?','Choose a preview','Avoid changing the service'][i],i,i===2)
+ if(k==='b7')return steps(['Request|Preview only','terraform plan|'+(i<2?'Check verb':'Preview'),'terraform apply|Can change'],['What did the team ask for?','Keep the service unchanged','Choose plan for a preview'][i],i,i===2)
  if(k==='b6')return steps(['Proposed|Shared plan','Policy|Review limits','Run status|Preview only'],['Review as a team','A rule may stop the change','Was the plan actually applied?'][i])
  if(k==='s5')return steps(['Login request|Unexpected','Approval|Declined','Trusted help|Report time'],['You did not start this sign-in','Decline the prompt','Keep the code private'][i],i,!i)
  if(k==='b15')return steps(['AI claim|Possible fault','Records|Insufficient','Verdict|Unverified'],['A claim needs evidence','Compare expected and actual','Ask for the missing evidence'][i])
@@ -443,10 +456,12 @@ function lessonPicture(f,i,still,glyph,story=false){
    return icon(j?'T':'D',39,y,.83)+txt(116,y+5,j?bottom:top,14,white,105)+
     appear(tag(260,y,149,j||!i&&!two?old:fresh,j?yellow:mint),j&&i===2?second:.2)
   })
-  s+=rect(187,184,146,7,pad,3)+flash(187,184,[135,89,40][i],7,yellow,.4,1.35)
+  if(two)s+=txt(117,116,'285 s left',14,mint,118)+rect(187,109,146,7,pad,3)+flash(187,109,139,7,mint,.3,.8)
+  s+=rect(187,184,146,7,pad,3)+flash(187,184,two?39:[131,87,39][i],7,yellow,.4,1.35)+txt(117,191,(two?80:[270,178,80][i])+' s left',14,yellow,118)
   return finish(s,(negative?['A missing name can be cached','The new record exists at the source','The cached miss can still be used']:two?['Sam sees the newer address','Jo can still see the old one','Compare addresses and timers']:['The resolver saved an address','Only the source has changed','Check the remaining lifetime'])[i])
  }
  if(k==='r4'){
+  if(i===2)return steps(['Small|Sam + small','Large|Sam + large','Cache keys|Different'],'Include size if the result depends on it',2)
   const drink=(x,y,m)=>at(x,y,'<path d="M-21 -22H21L16 24H-16Z" fill="#ffe0ad"/>'+rect(-24,-28,48,9,lilac,4)+txt(0,6,'Sam',15,ink),m)
   return finish(drink(85,123,.92)+txt(85,184,'Small',16)+
    (i?appear(drink(275,116,1.32)+txt(275,184,'Large',16),.5)+appear(tag(180,116,83,'Sam?',yellow,18),second):''),
@@ -473,6 +488,7 @@ function lessonPicture(f,i,still,glyph,story=false){
   ['Checkout|Slow','Scope|Who else?','Identify the slow step',0],
   ['Old cable|Slow','Known good cable|Retest','Change one thing at a time'],
   ['Old cable|Slow','Known good cable|Still slow','The cable is less likely',1,true]])
+ if(k==='n22'&&i===2)return steps(['Your gateway|192.168.1.99','Neighbour|192.168.1.1','Router|192.168.1.1'],'Compare the gateway settings',0,true)
  if(k==='n22')return pair('Local printer','Remote site',[
   ['Same network|Works','Via gateway|Unverified','Local printing stays inside',0],
   ['Same network|Works','Wrong gateway|Fails','Remote traffic needs a way out',1,true],
@@ -486,6 +502,7 @@ function lessonPicture(f,i,still,glyph,story=false){
   }
   return finish(s,['Back within the 20 minute target','12 minutes lost · 7 over target','Recovery passed · data loss failed'][i],i?red:mint)
  }
+ if(k==='l6'&&i===2)return steps(['Server|Same IP','TCP 443|Rule matches','TCP 8443|No match here'],'Check the remaining rules too',2,true)
  if(k==='l6')return steps(['Source|Visitor','Destination|Shop','Service|HTTPS · 443'],['Who wants to go where?','This rule allows web traffic','A different port needs a check'][i],[0,2,2][i])
  if(k==='l7')return pair('Sam','Jo',[
   ['Same page|Fails','Same page|Unknown','Find a useful comparison',0,true],

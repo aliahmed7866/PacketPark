@@ -38,7 +38,13 @@ Open **Today → Animated lessons** or use **Watch the animation** inside a less
 
 Start with **Why is the menu still £4?** to see a cache hit after a price change. Story view uses short timed captions with the studio voice or muted playback. **Study diagram** shows the full explanation and technical diagram. **Watch story** returns to the illustrated view. Device speech and reduced motion keep the full explanation visible.
 
-The player uses dedicated scenes from `dist/stories.js` for the OSI model, IP addresses and ports, the Akamai customer journey, DNS, certificate checks, edge caching, two TLS troubleshooting lessons and the Terraform workflow. The other stories use the existing topic diagrams with a consistent story layout. The caption builder estimates phrase boundaries from the audio and the text, so timing within a sentence is approximate.
+Turn on **Pause for a prediction** in the catalogue or player. In each lesson, playback pauses once with the last picture visible. Choose an answer, read the reasoning and watch the next scene, or skip the prediction. This optional text exercise awards no points and does not mark the lesson complete. The player remembers the preference for the profile. A missed final check offers a replay of a relevant scene.
+
+Story view includes 202 dedicated scenes in 63 lessons. In the other 31, the story player uses the topic diagram directly. **Study diagram** remains available for all 94 lessons. The two 403 examples deliberately reach different conclusions. Follow the matching decision records for the same request within each example.
+
+The demonstrations use simplified, fictional records. The activation and configuration lessons follow the [Akamai Delivery Manager setup](https://techdocs.akamai.com/delivery-mgr/docs/set-up-delivery-manager) and [activation guide](https://techdocs.akamai.com/delivery-mgr/docs/initial-activation-environment). The timer and refresh examples draw on [HTTP caching](https://www.rfc-editor.org/rfc/rfc9111.html) and [Terraform planning modes](https://developer.hashicorp.com/terraform/cli/commands/plan).
+
+The caption builder estimates phrase boundaries from the audio and the text, so timing within a sentence is approximate.
 
 Select **Pause each step** to hold the final diagram after each spoken scene. Use **Next scene** to advance or tap a segment to replay it. The profile remembers the setting. Select **Step by step ✓** to return to continuous playback. With reduced motion enabled, each diagram shows its final state immediately.
 

@@ -69,6 +69,7 @@ function test(withSpeech){
   const right=$('#filmQuiz').innerHTML.indexOf(htmlSafe(examples[f.key][2])+'</button>')<$('#filmQuiz').innerHTML.indexOf(htmlSafe(examples[f.key][3])+'</button>')?0:1
   Cinema.answer(1-right)
   assert.ok(!state.cinema.seen[f.key])
+  assert.match($('#filmQuiz').innerHTML,/Replay the clue/)
   Cinema.scene(f.scenes.length)
   const correct=$('#filmQuiz').innerHTML.indexOf(htmlSafe(examples[f.key][2])+'</button>')<$('#filmQuiz').innerHTML.indexOf(htmlSafe(examples[f.key][3])+'</button>')?0:1
   Cinema.answer(correct);assert.ok(state.cinema.seen[f.key],f.key)
@@ -181,6 +182,71 @@ test(false)
  const late=media.onended
  close();late();idle()
  assert.equal(media.file,'')
+ const baseline=parkXP(),seen=JSON.stringify(state.cinema.seen)
+ assert.equal(Object.keys(storyQuestions).length,films.length)
+ Cinema.list();Cinema.predict()
+ assert.equal(state.cinema.predict,true)
+ let drawings=0,illustrated=0
+ for(const f of films){
+  const q=storyQuestions[f.key]
+  assert.ok(q.scene>0&&q.scene<f.scenes.length,f.key)
+  assert.ok(q.question&&q.right&&q.wrong&&q.reason.length>30&&q.right!==q.wrong,f.key)
+  assert.notEqual(q.question,examples[f.key][1])
+  let count=0
+  for(const [idx,cue] of f.scenes.entries()){
+   if(illustratedScene(f,idx,true))count++
+   for(const story of [true,false]){
+    const svg=Cinema.art(f,idx,false,story)
+    assert.doesNotMatch(svg,/undefined|NaN|Infinity|begin="-/,f.key)
+    assert.ok(svg.includes(htmlSafe(cue.text)))
+   }
+  }
+  if(count)illustrated++
+  drawings+=count
+  for(const correct of [true,false]){
+   open(f.key);scene(q.scene-1)
+   const late=media.onended
+   media.onended();go();idle()
+   const box=$('#filmGuess').innerHTML
+   assert.ok(box.includes(htmlSafe(q.question)),f.key)
+   const first=box.indexOf(htmlSafe(q.right)+'</button>')<box.indexOf(htmlSafe(q.wrong)+'</button>')?0:1
+   Cinema.guess(correct?first:1-first)
+   const result=$('#filmGuess').innerHTML
+   assert.ok(result.includes(correct?'YOU CALLED IT':'FOLLOW THE CLUE'),f.key)
+   assert.ok(result.includes(htmlSafe(q.reason)))
+   Cinema.guess(1-first)
+   assert.equal(result,$('#filmGuess').innerHTML)
+   Cinema.reveal();late()
+   assert.equal(media.file,'/voice-'+f.key+'-'+q.scene+'.mp3')
+   close();idle()
+  }
+ }
+ assert.equal(parkXP(),baseline)
+ assert.equal(JSON.stringify(state.cinema.seen),seen)
+ open('e3');Cinema.mode();scene(2);media.onended();go()
+ assert.equal($('#filmPlay').textContent,'Make a prediction')
+ toggle();idle()
+ Cinema.reveal()
+ assert.equal(media.file,'/voice-e3-3.mp3')
+ close();idle()
+ const art=(id,i,story=true)=>Cinema.art(films.find(f=>f.key===id),i,true,story)
+ for(const story of [true,false]){
+  assert.doesNotMatch(art('e5',0,story),/Denied|Origin refused/)
+  assert.match(art('e5',2,story),/Denied/)
+  assert.match(art('s0',2,story),/No visit/)
+  assert.match(art('t2',3,story),/0 to destroy/)
+  assert.match(art('b13',2,story),/404/)
+ }
+ assert.match(art('e5',2),/M269 81H219/)
+ assert.match(art('e5',2),/M145 81H83/)
+ assert.doesNotMatch(art('s0',2),/M269 81H219/)
+ assert.match(art('n6',3),/30 usable/)
+ assert.match(art('d7',1),/300 s/)
+ assert.doesNotMatch(art('d7',2),/300 s/)
+ assert.ok(art('n8',2).includes('Only /0 matches'))
+ assert.match(art('e3',3),/120s/)
+ assert.match(art('e3',4),/Stale/)
+ console.log('Verified 188 prediction branches, skip, replay, delayed events, score isolation and',drawings,'dedicated scenes in',illustrated,'lessons')
  console.log('Verified 483 neural clip routes, pause, position, speed, error fallback and cancellation')
  }`,ctx,{timeout:10000})
 }
