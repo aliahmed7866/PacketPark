@@ -62,7 +62,7 @@ const Layout=(()=>{
    tileLink(4,'Terraform & automation','Delivery Manager, APIs and testing','studio()')+
    tileLink(2,'Security desk',cleared()+' of '+incidents.length+' cases solved','deskGo()')+
    tileLink(1,'Free play','Packet Express, games and mysteries','Trail.show(2)')+'</div>'+
-   fold('Network+ labs · '+state.labs.length+'/'+labs.length,sims,true)
+   fold('Network+ labs · '+state.labs.length+'/'+labs.length,sims)
  }
  function practiceHub(){
   const d=new Date(),today=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000
@@ -73,21 +73,21 @@ const Layout=(()=>{
   return '<h2 class=groupTitle>Quick practice</h2>'+retries+'<div class=tileGrid>'+
    tileLink(1,'Flashcards',Object.keys(state.flash.rounds).length?'Resume a round':due?due+' due for review':'Review a deck or play a game','Cards.open()')+
    tileLink(0,'Mixed quiz','10 Network+ questions with feedback','quiz(shuffle(bank).slice(0,10))')+'</div>'+
-   '<div class=tidyRows>'+Clues.entry()+'</div>'+StampBook.entry()+
-   '<h2 class=groupTitle>Exam practice</h2><div class=tidyRows>'+
+   fold('Exam practice',
    row(6,'Can you apply it?',status,'Checkpoint.open()')+
    row(4,'Network+ exam room',examState.active?'Resume your session':'Timed mini exam and hands-on tasks','examHub()')+
-   row(3,'Terraform Associate',learn.trial?'Resume your timed test':'Timed test and topic review','workshop(7)')+'</div>'+
+   row(3,'Terraform Associate',learn.trial?'Resume your timed test':'Timed test and topic review','workshop(7)'))+
    fold('Quiz by Network+ domain',domains.map((t,i)=>row(i+1,t,group(i).length*3+' questions','quiz(shuffle(group('+i+').flatMap(l=>l.qs)))')).join(''))+
+   fold('Clues & stamps',Clues.entry()+StampBook.entry())+
    fold('Games & investigations',Islands.banner()+Rescue.entry()+row(0,'Packet Express','Follow a photo through the network','Trail.show(2)'))+
-   quickSearch()+btn(icon(0)+'Open glossary','showWords()','openWords')
+   fold('Find a topic or term',quickSearch()+btn(icon(0)+'Open glossary','showWords()','openWords'))
  }
  function progress(){
   const network='<p>'+state.done.length+' of 75 checks passed · '+state.miss.length+' to review</p>'+track(state.done.length,75)+domains.map((_,i)=>domainRow(i)).join('')
-  return Trail.summary()+StampBook.entry()+parkStrip()+
+  return Trail.summary()+
    fold('Tests & review',Checkpoint.entry()+progressEdge()+tfRow())+
    fold('Network+ · '+count()+' of 25 lessons',network)+
-   fold('XP & rewards',Rescue.report()+Islands.banner()+Cards.entry()+'<small>Each first correct answer earns 10 XP, each first Network+ lab pass earns 30 XP and a first card recall earns 5 XP. Replays help you practise.</small>')+
+   fold('Stamps, XP & rewards',StampBook.entry()+parkStrip()+Rescue.report()+Islands.banner()+Cards.entry()+'<small>Each first correct answer earns 10 XP, each first Network+ lab pass earns 30 XP and a first card recall earns 5 XP. Replays help you practise.</small>')+
    '<p class=saveTip>Progress is saved in this browser on this device.</p>'
  }
  return {go,route,render,readingTools,fold,quickSearch,find,labHub,practiceHub,progress,tileLink}

@@ -1,162 +1,118 @@
-article .filmEntry{display:flex;align-items:center;gap:13px;background:linear-gradient(105deg,#eeedff,#e4f7ff);border:1px solid #cbdaf4;color:#242961;min-height:62px;font:inherit;font-weight:650;width:100%;text-align:left;margin:10px 0 14px;padding:12px 16px;border-radius:18px;line-height:1.35}
-article .filmEntry:hover{border-color:#766bf3}
-.filmEntry svg{flex:none}.filmEntry b{font-size:16px}.filmEntry small{display:block;font-weight:500;color:#485b77;font-size:13px}.filmEntry strong{margin-left:auto;font-size:26px}
-#filmRoom{padding:0;max-width:calc(100vw - 16px);width:430px;max-height:94dvh;overscroll-behavior:contain;border:0;border-radius:24px;background:#fbfcff;color:#162845;font:16px/1.45 system-ui;box-shadow:0 24px 80px #10183b59}
-#filmRoom::backdrop{background:#101936bd;backdrop-filter:blur(4px)}
-#filmRoom :is(button,select,input){font-family:inherit;cursor:pointer;color:#323477;border:0;font-size:15px;background:#ebeefe;min-height:42px;border-radius:12px;padding:9px 10px;font-weight:700;line-height:1.25;box-sizing:border-box}
-#filmRoom :focus-visible{outline:3px solid #10827c;outline-offset:2px}
-#filmRoom .filmTop{position:sticky;top:0;z-index:3;background:#fff;border-bottom:1px solid #e4e7f4;display:flex;align-items:center;gap:8px;padding:9px 14px}
-.filmTop b{line-height:1.22;flex:1;overflow-wrap:anywhere}
-#filmRoom .filmX{width:40px;min-height:40px;flex:none;border-radius:50%;font-size:17px}
-#filmRoom .filmView{padding:12px 14px 16px}
-.filmArt{width:100%;display:block;border-radius:18px}
-#filmRoom p{margin:6px 0;color:inherit;line-height:1.48;font-size:16px}
-#filmLines{padding:10px 3px 6px;min-height:127px}
-#filmLines small{letter-spacing:.12em;font-size:11px;font-weight:850;color:#514ba4}
-#filmLines p{font-size:clamp(16px,4.3vw,18px);font-weight:550;letter-spacing:-.012em}
-.filmTransport,.filmPrefs,#filmSteps{display:flex;align-items:center;gap:8px}
-#filmRoom .filmTransport button{font-size:26px;width:50px;min-height:48px;line-height:1;padding:6px}
-#filmRoom button:disabled{opacity:.45;cursor:default}
-#filmRoom #filmPlay,#filmRoom .filmDone{background:#5143ce;box-shadow:0 3px #302587;color:white;font-size:16px;flex:1}
-#filmRoom #filmSteps button{flex:1;min-height:32px;padding:10px 0;background:none}
-#filmSteps i{display:block;height:6px;background:#d9e3f3;border-radius:12px}
-#filmSteps i.lit{background:#5f53dc}
-#filmSteps button[aria-pressed=true] i{background:#088878}
-#filmRoom .filmPrefs{gap:6px}
-#filmRoom .filmPrefs :is(button,select){min-width:0;padding:8px;font-size:13px;border:1px solid #d9e3f2;background:white}
-#filmRoom #filmVoice{flex:1}
-#filmRoom #filmAudio[aria-pressed=true]{background:#ddf9ed;color:#13604d}
-#filmStatus:not(:empty){display:block;margin-top:6px;color:#693b14}
-#filmQuiz:not(:empty){margin-top:12px}
-#filmRoom #filmQuiz button{display:block;text-align:left;width:100%;margin-top:9px;padding:13px 14px}
-#filmRoom #filmChoices button{background:white;border:1px solid #cbdaed;box-shadow:0 3px #dde5f1}
-.filmResult{background:#fff0d5;padding:15px;border-radius:16px}
-.filmRight{background:#ddf8ee;color:#135549}
-.filmShelf{padding:10px 15px 24px}
-#filmRoom .filmShelf p{font-size:14px;color:#4e6278}
-#filmRoom input{width:100%;margin:6px 0 12px;background:white;border:1px solid #c9d8e9;font-weight:500;font-size:16px;cursor:text}
-#filmRoom summary{padding:13px 3px;cursor:pointer;font-weight:700;color:#273865}
-#filmRoom details{background:transparent;border:0;border-bottom:1px solid #dae3f4;margin:0;padding:0}
-#filmRoom .filmRow{display:flex;align-items:center;gap:11px;text-align:left;background:white;border:1px solid #dce6f4;margin-bottom:8px;width:100%}
-.filmRow i{font-style:normal;font-size:12px;color:#4f42c7;background:#edebff;min-width:30px;text-align:center;padding:8px 0;border-radius:50%}
-.filmRow small{margin-left:auto;font-weight:550;flex-shrink:0;color:#556582}
-@media(max-height:700px){#filmRoom{max-height:98dvh}.filmArt{max-height:34dvh;background:#17295c}#filmLines{min-height:0}#filmRoom p{font-size:15px}#filmRoom .filmTop{padding:6px 10px}}
-@media(max-width:360px){#filmRoom .filmView{padding:9px 10px 12px}.filmEntry svg{width:30px}article .filmEntry{gap:9px;padding:10px}#filmRoom .filmTop{font-size:15px}}
-
-#filmRoom .filmArt{height:auto;width:100%;aspect-ratio:360/248}
-#filmRoom .filmPrefs{display:grid;grid-template-columns:auto 68px minmax(0,1fr)}
-#filmRoom .filmPrefs :is(select,button){width:100%;margin:0;white-space:nowrap}
-#filmRoom .filmPrefs select:disabled{color:#606b80;opacity:1}
-#filmRoom .filmEntry svg,article .filmEntry svg{width:34px;height:34px}
-#filmRoom .filmListen{width:100%;margin:5px 0;font-size:14px}
-#filmRoom .filmTop .filmX{padding:6px}
-#filmRoom #filmSteps button:focus-visible{outline-offset:0}
-
-/* Keep the active sentence readable even without motion or colour cues. */
-.filmCue{display:flex;justify-content:space-between;align-items:center;gap:8px}
-#filmLines #filmTime{font-variant-numeric:tabular-nums;color:#115e59;letter-spacing:0}
-#filmRoom .filmPhrase{border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-#filmRoom .filmPhrase.saying{background:#ccf6ed;color:#123e43;box-shadow:0 0 0 2px #ccf6ed}
-#filmRoom #filmSteps i{display:block;overflow:hidden}
-#filmSteps #filmElapsed{display:block;height:100%;background:#19d0ba;transform-origin:left center;transform:scaleX(0)}
-#filmRoom #filmSteps button[aria-pressed=true] i:has(#filmElapsed){background:#304273}
-#filmRoom .filmPrefs select{padding-left:6px;padding-right:1px}
-#filmRoom .filmPrefs #filmVoice{color:#363278;background:#f3f1ff}
-#filmRoom .filmPrefs{grid-template-columns:auto 62px minmax(0,1fr)}
-#filmRoom .filmTop b{font-size:16px}
-#filmRoom .filmView:has(.filmArt) #filmLines{min-height:130px}
-@media(max-width:360px){#filmRoom .filmPrefs :is(select,button){font-size:12px;padding:6px 3px}#filmRoom .filmPrefs{gap:4px;grid-template-columns:auto 56px minmax(0,1fr)}}
-@media(prefers-reduced-motion:reduce){#filmElapsed{display:none!important}}
-#filmRoom #filmMode{background:#eeedff;border:1px solid #dad7ff;border-radius:16px;color:#43399f;font-size:12px;min-height:33px;padding:6px 12px;margin:0 auto 0 0}
-#filmRoom #filmMode[aria-pressed=true]{color:#0b5d50;border-color:#91ddce;background:#d9faf1}
-#filmRoom #filmMode[hidden]{display:none}
-#filmRoom .filmArt{background:#112347}
-#filmRoom .filmCue{gap:12px}
-#filmRoom #filmLines{padding:7px 2px 4px}
-#filmRoom #filmLines p{margin:4px 0 7px}
+article .filmEntry{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0;padding:13px 16px;line-height:1.35;text-align:left;border:1px solid #bcdedb;border-radius:17px;background:#eaf8f6;color:#103c48}
+.filmEntry small{display:block;font-size:13px;font-weight:500;color:#436276}
+.filmEntry strong{margin-left:auto;font-size:24px}
+.filmEntry svg,#filmRoom .storyPick svg{width:36px;height:36px;flex:none}
+#filmRoom{--ink:#133248;--sea:#06746e;--pale:#edf4f7;padding:0;width:460px;max-width:calc(100vw - 16px);max-height:96vh;max-height:96dvh;border:0;border-radius:22px;overscroll-behavior:contain;box-shadow:0 18px 66px #041a3460;background:#fff;color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+#filmRoom::backdrop{background:#061d32c4;backdrop-filter:blur(5px)}
+#filmRoom [hidden]{display:none!important}
+#filmRoom :is(button,input,select){border:0;border-radius:12px;padding:10px 12px;min-height:44px;min-width:0;line-height:1.28;font:700 15px/1.28 system-ui,sans-serif;color:var(--ink);background:var(--pale);overflow-wrap:anywhere}
+#filmRoom :is(select,input){font-size:16px;font-weight:500}
+#filmRoom button:disabled{opacity:.43}
+#filmRoom :focus-visible{outline:3px solid var(--sea);outline-offset:1px}
+#filmRoom .filmTop{display:flex;align-items:center;gap:6px;padding:6px 10px;position:sticky;top:0;background:#fff;z-index:2}
+.filmTop b{font-size:16px;line-height:1.24;flex:1;overflow-wrap:anywhere;padding-left:5px}
+#filmRoom .filmTop button{padding:6px;min-width:44px;flex:none;background:transparent;color:var(--sea)}
+#filmRoom .filmTop button:hover,#filmRoom .filmPrefs button:hover{background:var(--pale)}
+#filmRoom .filmTop .filmX{font-size:17px;color:var(--ink)}
+/* The illustration, headline and timed subtitle form a single reading area. */
+.filmCanvas{background:#0a2339;color:white}
+#filmStage:not(:empty){background:radial-gradient(ellipse at 50% 55%,#16445a,transparent 76%)}
+#filmRoom .filmArt{display:block;width:100%;height:auto;aspect-ratio:360/248;margin:auto;max-height:38dvh}
 #filmRoom .filmArt text{letter-spacing:0}
-@media(max-width:360px){#filmRoom #filmPlay{font-size:14px}}
-
-/* Portrait story player. Keep the diagram and quiz views independent. */
-#filmRoom .storyPick button{
- display:grid;gap:7px;width:100%;margin:4px 0 12px;padding:20px;text-align:left;
- background:radial-gradient(circle at 85% 88%,#683f3a,transparent 56%),#241925;color:#ffefd4;border-radius:18px
-}
-#filmRoom .storyPick b{font:normal 23px/1.14 Georgia,serif}
-#filmRoom .storyPick small,.storyHead small{font-size:11px;letter-spacing:.09em;color:#f3c27c;font-weight:700}
-#filmRoom .storyPick span{color:#ffd699;font-size:14px}
-#filmRoom .filmView{display:flex;flex-direction:column}
-#filmRoom #filmPaper{order:8;min-height:38px;font-size:14px;margin-top:8px}
-#filmRoom #filmPaper[hidden],#storyCaption{display:none}
-#filmRoom:has(.storyHead){
- background:radial-gradient(ellipse at 50% 39%,#492d32 0%,#291d25 48%,#17141d 90%);color:#fff3e0
-}
-#filmRoom:has(.storyHead) .filmTop{background:#1e1820;border:0}
-#filmRoom:has(.storyHead) .filmTop b{color:#dccbc5;font-size:13px;font-weight:500;text-align:center}
-#filmRoom:has(.storyHead) :is(.filmTop button,.filmTransport button,.filmPrefs button,.filmPrefs select,#filmMode,#filmPaper){
- color:#f6e4ce;background:#3b2b33;border:1px solid #5a4044;box-shadow:none
-}
-#filmRoom:has(.storyHead) :focus-visible{outline-color:#ffdb8a}
-#filmRoom:has(.storyHead) #filmPlay{background:#ffd398;color:#28191f;border:0}
-#filmRoom:has(.storyHead) :is(#filmMode,#filmAudio)[aria-pressed=true]{background:#24403f;color:#c1f6d9;border-color:#40635b}
-#filmRoom:has(.storyHead) .filmPrefs #filmVoice{background:#3b2b33;color:#f6e4ce}
-#filmRoom:has(.storyHead) :is(#filmLines small,#filmStatus){color:#ffcf92}
-#filmRoom:has(.storyHead) #filmSteps i{background:#584048}
-#filmRoom:has(.storyHead) #filmSteps i.lit{background:#ffcf93}
-#filmRoom:has(.storyHead) #filmSteps button[aria-pressed=true] i{background:#865745}
-#filmRoom:has(.storyHead) #filmElapsed{background:#ffce8d}
-#filmRoom:has(.storyHead) .filmArt{background:none;max-height:36dvh;margin:auto}
-#filmStage:has(.storyHead){position:relative;isolation:isolate}
-#filmStage:has(.storyHead):before{
- content:"";position:absolute;inset:0;z-index:-1;opacity:.38;pointer-events:none;
- background:radial-gradient(circle at 9% 34%,#eab97a 1px,transparent 1.5px) 0 0/83px 87px,
- radial-gradient(circle at 89% 14%,#f1ae69 1px,transparent 1.4px) 0 0/107px 113px;
- mask-image:linear-gradient(90deg,#000,transparent 32%,transparent 68%,#000)
-}
-.storyHead{text-align:center;padding:clamp(4px,1.7dvh,18px) 0 8px}
-.storyHead h2{font:normal clamp(22px,6.5vw,28px)/1.18 Georgia,serif;color:#ffefd8;margin:4px 0 10px;overflow-wrap:anywhere;letter-spacing:0}
-.storyHead:after{content:"";display:block;background:#c0915b;width:60px;height:1px;margin:auto}
-#filmRoom .filmView:has(.storyHead) #filmLines{min-height:0;display:flex;flex-direction:column-reverse;text-align:center}
-#filmRoom #filmLines.shortLines p{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
-#filmRoom .shortLines #storyCaption{
- display:grid;align-items:center;text-wrap:balance;overflow-wrap:anywhere;
- min-height:3.75em;font:normal clamp(19px,5.55vw,23px)/1.22 Georgia,serif;
- margin:0 auto clamp(4px,1.5dvh,14px);max-width:18em;color:#fff3df
-}
-#filmRoom:has(.storyHead) .filmCue{margin:0 0 6px}
-#filmRoom:has(.storyHead) .filmView{padding-top:0}
-#filmRoom:has(.storyHead) #filmPaper{background:transparent;color:#f7cea6}
+.storyHead h2{color:#93edda;text-align:center;letter-spacing:-.025em;padding:16px 14px 0;font-size:clamp(18px,5vw,23px);text-wrap:balance}
+#filmLines{text-wrap:pretty;padding:12px 18px 18px}
+#filmRoom #filmLines p{margin:0;color:#f5fbff;font-size:16px;line-height:1.45}
+#storyCaption{display:none}
+#filmLines.shortLines p{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.shortLines #storyCaption{display:grid;align-items:center;margin:auto;text-align:center;font-size:clamp(18px,5.1vw,22px);line-height:1.32;min-height:3.96em;letter-spacing:-.015em;font-weight:600;text-wrap:balance}
+.filmPhrase{border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.filmPhrase.saying{background:#b6f6e8;color:#123e43;box-shadow:0 0 0 2px #b6f6e8}
 @media(prefers-reduced-motion:no-preference){
- #filmStage:has(.storyHead) .filmArt,.storyHead{animation:storyEnter .42s both ease-out}
- @keyframes storyEnter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+ .storyHead{animation:arrive .3s ease-out}
+ @keyframes arrive{from{opacity:0;transform:translateY(3px)}}
 }
-@media(max-height:740px){
- #filmRoom:has(.storyHead) .filmArt{max-height:32dvh}
- #filmRoom:has(.storyHead) .filmTop{padding:4px 10px}
- #filmRoom:has(.storyHead) .storyHead{padding:4px 0 5px}
- #filmRoom:has(.storyHead) .storyHead h2{font-size:21px;margin:2px 0 7px}
- #filmRoom .shortLines #storyCaption{min-height:2.65em;font-size:19px;margin:4px auto 10px}
- #filmRoom:has(.storyHead) #filmPaper{min-height:32px;padding:6px;margin-top:5px}
+/* Transport and secondary controls stay in the same order at every width. */
+.filmRail,.filmTransport,.filmPrefs{display:flex;align-items:center;gap:10px;margin:0 16px}
+.filmRail small{font-size:13px;font-weight:650;font-variant-numeric:tabular-nums;color:#486174;white-space:nowrap}
+#filmTime{min-width:2em;text-align:right}
+#filmSteps{flex:1;display:flex}
+#filmRoom #filmSteps button{flex:1;padding:0 2px;background:transparent}
+#filmSteps i,#filmElapsed{display:block;height:6px;border-radius:5px;background:#d8e5eb;overflow:hidden}
+#filmSteps .lit{background:#168c82}
+#filmSteps [aria-pressed=true] i:has(b){background:#a6dcd6}
+#filmElapsed{transform-origin:left;transform:scaleX(0);background:var(--sea)}
+#filmSteps [aria-pressed=true] i{outline:1px solid var(--sea);outline-offset:1px}
+.filmTransport{justify-content:center}
+#filmRoom .filmTransport button{min-height:48px}
+#filmRoom :is(.filmPrev,.filmNext){width:56px;font:500 29px/1 system-ui;padding:4px 0 8px}
+#filmRoom :is(#filmPlay,.filmDone,.seeGuess){background:var(--sea);color:#fff}
+#filmRoom #filmPlay{flex:1;font-size:16px}
+#filmRoom .filmPrefs{justify-content:space-evenly;margin:8px 10px;gap:1px}
+#filmRoom .filmPrefs button{background:transparent;color:#38586e;font-size:14px;padding:6px;flex:auto}
+#filmRoom #filmAudio[aria-pressed=true]{color:var(--sea)}
+#filmStatus:not(:empty){display:block;margin:0 16px 12px;color:#405d72;font-size:13px}
+#filmSettings{padding:10px 18px 18px}
+#filmSettings h2{font-size:20px;margin-bottom:12px}
+#filmSettings label{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;border-top:1px solid #e2ebee;font-size:15px;font-weight:600;cursor:pointer}
+#filmSettings select{width:52%}
+#filmSettings input{order:1;width:21px;height:21px;flex:none;accent-color:var(--sea)}
+#filmSettings button{width:100%;margin-top:12px}
+/* Predictions and checks temporarily take the focus away from playback. */
+.filmView:has(#filmGuess:not(:empty))>:not(#filmGuess,.filmCanvas),
+.filmView:has(#filmGuess:not(:empty)) :is(#filmLines,.storyHead),
+.filmView:has(#filmQuiz:not(:empty)) :is(.filmRail,.filmNext){display:none}
+#filmRoom:has(#filmGuess:not(:empty)) .filmArt{max-height:29dvh}
+#filmGuess:not(:empty),#filmQuiz:not(:empty){padding:16px}
+#filmGuess small{font-weight:750;color:var(--sea);letter-spacing:.04em;font-size:12px}
+#filmGuess h3{margin:6px 0 14px;letter-spacing:-.02em}
+#filmGuess button,#filmQuiz button{display:block;width:100%;margin:8px 0 0}
+#guessOptions button,#filmChoices button{text-align:left;padding:14px;border:1px solid #d9e5ed}
+#filmRoom .skipGuess{background:transparent;color:var(--sea)}
+#filmQuiz details{padding:0;margin:0 0 14px;border:0;background:transparent}
+#filmQuiz p,#filmGuess p{margin:6px 0;color:#344f62}
+#filmQuiz .filmResult{background:#fff3db;padding:14px;border-radius:12px}
+#filmQuiz .filmRight{background:#dcf7f1}
+#filmRoom:has(#filmQuiz:not(:empty)) #filmLines{padding:16px}
+#filmRoom:has(#filmQuiz:not(:empty)) #filmLines p{font-weight:650;font-size:18px}
+#filmRoom:has(.filmResult) .filmCanvas{display:none}
+/* Catalogue */
+.filmShelf{padding:2px 16px 16px}
+#filmRoom .filmShelf input{width:100%;margin:0 0 12px}
+#filmRoom .storyPick{display:flex;align-items:center;justify-content:space-between;text-align:left;width:100%;padding:20px 16px;gap:8px;background:linear-gradient(110deg,#0a2339,#155060);color:#fff;border-radius:16px}
+.storyPick small{display:block;font-weight:550;color:#95edde;margin-bottom:5px}
+.storyPick b{font-size:19px;letter-spacing:-.02em}
+#filmResults>p{margin:22px 2px 8px;display:flex;align-items:center;justify-content:space-between;font-weight:700;color:var(--ink)}
+#filmResults>p span{font-size:13px;font-weight:500;color:#4f6574}
+#filmResults details{margin:0;padding:0;border:0;border-radius:0;border-top:1px solid #dee8ee;box-shadow:none;background:white}
+#filmResults summary{font-size:15px;font-weight:660;padding:15px 2px;line-height:1.32}
+#filmResults summary::marker{color:var(--sea)}
+#filmResults .filmRow{display:flex;gap:10px;align-items:center;width:100%;text-align:left;margin-bottom:7px}
+.filmRow i{font-style:normal;color:var(--sea);font-size:12px}
+.filmRow small{margin-left:auto;white-space:nowrap;color:#4e6576;font-weight:500;font-size:12px}
+@media(max-height:720px),(max-width:355px){
+ #filmRoom{max-height:98dvh;border-radius:16px}
+ #filmRoom .filmTop{padding-block:3px}
+ .filmTop b{font-size:15px}
+ .storyHead h2{padding-top:11px}
+ #filmRoom .filmArt{max-height:34dvh}
+ #filmLines{padding:8px 13px 12px}
+ .shortLines #storyCaption{font-size:18px}
+ #filmRoom .filmPrefs{margin:4px 5px}
+ #filmRoom .filmPrefs button{font-size:13px}
+ .filmRail,.filmTransport{margin:0 10px;gap:7px}
+ #filmRoom :is(.filmPrev,.filmNext){width:45px}
 }
-
-/* Predictions reuse the last picture as evidence. Keep playback controls out of
-   the focus order until the prediction is closed. */
-#filmRoom #filmPredict{background:transparent;font-size:13px;color:#555396;border:1px solid #d4d6ec;width:100%;margin:2px 0 10px}
-#filmRoom .filmView #filmPredict{order:9;margin:7px 0 0}
-#filmRoom:has(.storyHead) #filmPredict{color:#f4d6be;border-color:#5a4044}
-#filmRoom #filmPredict[aria-pressed=true]{background:#d7f7ed;color:#144e46;border-color:#8bd1bf}
-#filmRoom .filmView:has(#filmGuess:not(:empty))>:not(#filmGuess,#filmStage){display:none}
-#filmRoom #filmGuess:not(:empty){padding:14px 7px 6px;text-align:center}
-#filmGuess h3{font:650 18px/1.34 system-ui;letter-spacing:-.01em;color:inherit;margin:7px 0 14px;text-wrap:balance}
-#filmGuess small{font:700 11px system-ui;letter-spacing:.09em;color:#594cb6}
-#filmRoom #filmGuess button{display:block;width:100%;margin-top:8px;min-height:46px;padding:11px;text-wrap:balance}
-#filmRoom #filmGuess .skipGuess{background:transparent;color:inherit;font-size:14px}
-#filmRoom:has(.storyHead) #guessOptions button{background:#47323a;border:1px solid #956c57;color:#fff1d9}
-#filmRoom:has(.storyHead) #filmGuess small{color:#f5bf6c}
-#filmRoom #filmGuess .seeGuess{color:#302233;background:#ffcc85;margin-top:16px}
-#filmRoom .filmView:has(#filmGuess:not(:empty)) .filmArt{max-height:29dvh}
-#filmRoom .filmView:has(#filmGuess:not(:empty)) .storyHead{display:none}
-#filmRoom .filmView:has(#filmGuess:not(:empty)) #filmStage{margin-top:10px}
-#filmRoom .filmView:has(.storyHead) #filmLines:not(.shortLines) p{font-size:16px;font-weight:450;margin:0 auto 12px;text-wrap:pretty}
-#filmRoom:has(.storyHead) #filmPredict,#filmRoom:has(.storyHead) #filmPaper{min-height:36px;padding:7px}
-@media(max-height:700px){#filmRoom #filmGuess h3{font-size:16px}#filmRoom #filmGuess:not(:empty){padding-top:8px}}
+@media(orientation:landscape) and (max-height:510px) and (min-width:600px){
+ #filmRoom:has(.filmArt){width:850px}
+ #filmRoom .filmView:has(.filmArt){display:grid;grid-template-columns:48% 1fr;align-content:center}
+ #filmRoom .filmView:has(.filmArt) .filmCanvas{grid-row:1/7;display:flex;flex-direction:column;justify-content:center}
+ #filmRoom .filmArt{max-height:54dvh}
+ #filmRoom .filmView:has(.filmArt):has(#filmGuess:empty) #filmLines{grid-column:2;color:var(--ink);padding:14px}
+ #filmRoom .filmView:has(.filmArt):has(#filmGuess:empty) .filmCanvas{display:contents}
+ #filmRoom #filmStage{grid-row:1/7;align-self:stretch;background:#0a2339;display:grid;align-content:center}
+ #filmRoom #filmStage:empty{display:none}
+ #filmRoom .filmView:has(.filmArt) #filmLines p{color:var(--ink)}
+}
+#filmRoom:has(.filmResult) #filmPlay{background:var(--pale);color:var(--ink)}
+#filmRoom:has(.filmResult) .filmPrev{display:none}
+#filmRoom #filmSettings input{min-height:21px;margin:0}

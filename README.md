@@ -38,7 +38,7 @@ Open **Today → Animated lessons** or use **Watch the animation** inside a less
 
 Start with **Why is the menu still £4?** to see a cache hit after a price change. Story view uses short timed captions with the studio voice or muted playback. **Study diagram** shows the full explanation and technical diagram. **Watch story** returns to the illustrated view. Device speech and reduced motion keep the full explanation visible.
 
-Turn on **Pause for a prediction** in the catalogue or player. In each lesson, playback pauses once with the last picture visible. Choose an answer, read the reasoning and watch the next scene, or skip the prediction. This optional text exercise awards no points and does not mark the lesson complete. The player remembers the preference for the profile. A missed final check offers a replay of a relevant scene.
+Open **Settings** in the player to pause playback and adjust the narrator or speed. To practise reasoning, select **Ask me to predict what happens** and tap **Done**. In each lesson, playback pauses once with the last picture visible. Choose an answer, read the reasoning and watch the next scene, or skip the prediction. This optional text exercise awards no points and does not mark the lesson complete. The player remembers the preference for the profile. A missed final check offers a replay of a relevant scene.
 
 Story view includes 202 dedicated scenes in 63 lessons. In the other 31, the story player uses the topic diagram directly. **Study diagram** remains available for all 94 lessons. The two 403 examples deliberately reach different conclusions. Follow the matching decision records for the same request within each example.
 

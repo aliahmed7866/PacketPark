@@ -27,14 +27,14 @@ function lessonPicture(f,i,still,glyph,story=false){
   if(story){
    // Keep the precise lesson-specific diagram, with the title in the player.
    const illustration=body+appear(txt(180,232,point,16,accent,334),t)
-   const warm=illustration.replaceAll('#243962','#443843').replaceAll('#1c3259','#3e3139')
-     .replaceAll('#304a74','#5e4750').replaceAll('#c2d2f2','#ded2c7').replaceAll('#ffdb77','#f5bf6c')
-     .replaceAll('#83ceff','#9ed6de').replaceAll('#65efd3','#82dec7').replaceAll('#f6f9ff','#fff4dd')
+   const ocean=illustration.replaceAll('#243962','#193e59').replaceAll('#1c3259','#19364d')
+     .replaceAll('#304a74','#22536e').replaceAll('#c2d2f2','#cee1ef').replaceAll('#ffdb77','#f5bf6c')
+     .replaceAll('#83ceff','#9ed6de').replaceAll('#65efd3','#82dec7').replaceAll('#f6f9ff','#f4fbff')
    return '<svg xmlns="http://www.w3.org/2000/svg" class="filmArt" data-frame="'+k+'-'+i+'" viewBox="0 0 360 248" role="img" aria-label="'+htmlSafe(desc)+'" font-family="system-ui,sans-serif">'+
-     at(0,-15,warm)+'</svg>'
+     at(0,-15,ocean)+'</svg>'
   }
   return '<svg xmlns="http://www.w3.org/2000/svg" class="filmArt" data-frame="'+k+'-'+i+'" viewBox="0 0 360 248" role="img" aria-label="'+htmlSafe(desc)+'" font-family="system-ui,sans-serif">'+
-    rect(0,0,360,248,'#112347',0)+rect(0,0,360,45,'#1d345e',0)+
+    rect(0,0,360,248,'#0a2339',0)+rect(0,0,360,45,'#18445c',0)+
     txt(180,29,title,19,white,330)+body+
     rect(0,204,360,44,ink,0)+appear(txt(180,232,point,16,accent,334),t)+'</svg>'
  }

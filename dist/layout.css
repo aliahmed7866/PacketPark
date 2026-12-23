@@ -122,3 +122,26 @@ html[data-depth="2"] .lessonDetail .groupBox>summary{color:#4135ae}
 @media(min-width:721px) and (max-width:1030px){.tileGrid,.todayLinks{grid-template-columns:1fr}}
 @media(max-width:720px){.activity .groupBox .card{padding:14px}.activity .groupBox .exampleArt{padding:10px}}
 
+/* Shared accents and tap targets for the five destinations and the lesson player. */
+aside nav button.active,aside nav button.active:hover{color:#006660;background:#def5ef}
+.hub0 .pathSky{background:linear-gradient(125deg,#0a2339,#14516b)}
+article:is(.hub,.activity) button.primary:not(:disabled),article .ccNext:not(:disabled){background:#06746e;color:#fff;border-color:#06746e;box-shadow:none;min-height:46px;border-radius:12px}
+article:is(.hub,.activity) header .chip{background:#eaf5f6;color:#185062;box-shadow:none;border:0;min-height:44px}
+article .reading.tools{position:static;display:flex;flex-wrap:nowrap;background:transparent;padding:0;border:0;gap:8px;margin:0 0 14px}
+article .reading.tools :is(select,button){margin:0;min-height:44px;background:#edf4f7;color:#193c51;border:0;box-shadow:none;border-radius:12px;font-size:15px;font-weight:650;padding:9px 12px}
+article .reading.tools select{min-width:0;flex:1}
+article .reading.tools .openWords{flex:none;width:auto}
+article.hub .groupBox[open]>summary{color:#006660}
+article.hub .groupBox[open]>summary svg{color:#06746e}
+article.hub .groupBox{margin:10px 0}
+@media(max-width:380px){
+ article .reading.tools :is(select,button){font-size:14px;padding:8px}
+ article .groupBox>summary{padding:13px 15px;min-height:54px}
+}
+article .coach{border-color:#d5e4e9;box-shadow:0 2px 0 #e0ebee}
+article .coach :is(.ccHead,.ccTabs){background:#edf5f6;color:#143c50}
+article .coach .ccTabs button[aria-pressed=true],article .pathText,article .pathLevel.current small{color:#006660}
+article .pathChapter.currentChapter{border-color:#14837c}
+article .pathLevel.current,article .pathModes button[aria-pressed=true]{color:#006660;background:#e6f6f3;border-color:#14837c;box-shadow:none}
+article .pathModes button[aria-pressed=true] small{color:#155561}
+article .pathSteps .current,article .pathLevel.current b,article .pathTabs button[aria-pressed=true]{background:#06746e;box-shadow:none;color:#fff}
