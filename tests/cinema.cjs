@@ -69,3 +69,68 @@ function test(withSpeech){
 }
 test(true)
 test(false)
+
+// Exercise real player callbacks with a media double. No synthesis calls should be
+// needed even for a question or explanation when the packaged clips are available.
+{
+ const next=new Map(),elements={},events={}
+ let serial=0,player,clipCount=0
+ class Audio{
+  constructor(){player=this;this.duration=7;this.currentTime=0}
+  set src(path){this.file=path;this.currentTime=0;clipCount++}
+  play(){this.paused=false;this.onplaying?.();return Promise.resolve()}
+  pause(){this.paused=true}
+  removeAttribute(){this.file=''}
+  load(){}
+ }
+ const el=()=>({style:{},innerHTML:'',textContent:'',value:'',open:false,showModal(){this.open=true},close(){this.open=false},setAttribute(){},focus(){},scrollIntoView(){},insertAdjacentHTML(pos,s){this.innerHTML+=s},classList:{add(){},toggle(){}},getContext:()=>({fillRect(){},clearRect(){}}),toDataURL:()=>''})
+ const ctx=vm.createContext({
+  assert,console,localStorage:{},scrollTo(){},location:{hash:''},history:{pushState(){},replaceState(){}},
+  document:{addEventListener:(k,v)=>events[k]=v,documentElement:{dataset:{}},createElement:el,querySelectorAll:()=>[],querySelector:k=>elements[k]??=el()},
+  setTimeout(f){next.set(++serial,f);return serial},clearTimeout(n){next.delete(n)},setInterval(){},clearInterval(){},
+  window:{Audio},get media(){return player},get filmClipCount(){return clipCount},events,
+  go(){assert.equal(next.size,1);const [key,fn]=next.entries().next().value;next.delete(key);fn()},
+  idle(){assert.equal(next.size,0)}
+ })
+ vm.runInContext(src+`
+ {
+ const {open,close,toggle,speed,scene,answer,films}=Cinema
+ for(const f of films){
+  open(f.key)
+  for(let j=0;j<f.scenes.length;j++){
+   assert.equal(media.file,'/voice-'+f.key+'-'+j+'.mp3')
+   media.onended();go()
+  }
+  assert.equal(media.file,'/voice-'+f.key+'-q.mp3')
+  answer(1)
+  assert.equal(media.file,'/voice-'+f.key+'-why.mp3')
+  media.onended();go();close();idle()
+ }
+ assert.equal(filmClipCount,483)
+ assert.ok(Object.keys(studioCuts).length>300)
+ for(const [id,cuts] of Object.entries(studioCuts)){
+  const [key,idx]=id.split('-')
+  const text=idx==='q'?examples[key][1]:idx==='why'?examples[key][4]:films.find(f=>f.key===key).scenes[idx].text
+  assert.equal(cuts.length+1,text.split(/(?<=[.!?])\\s+/).length,id)
+  assert.ok(cuts.every((x,i)=>x>(cuts[i-1]||0)&&x<1))
+ }
+
+ open('n6')
+ const oldEnd=media.onended,oldError=media.onerror
+ media.currentTime=2
+ toggle();assert.ok(media.paused);idle()
+ speed(1.25);assert.equal(media.playbackRate,1.25)
+ toggle();assert.equal(media.currentTime,2);assert.equal(media.paused,false)
+ scene(3);oldEnd();oldError()
+ assert.equal(media.file,'/voice-n6-3.mp3')
+ document.hidden=true;events.visibilitychange();assert.ok(media.paused);idle()
+ document.hidden=false;toggle()
+ media.onerror();assert.match($('#filmStatus').textContent,/Captions/);go()
+ close();idle()
+ open('e3')
+ const late=media.onended
+ close();late();idle()
+ assert.equal(media.file,'')
+ console.log('Verified 483 neural clip routes, pause, position, speed, error fallback and cancellation')
+ }`,ctx,{timeout:10000})
+}

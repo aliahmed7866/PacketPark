@@ -11,6 +11,7 @@ function prepare(s,...args){
 }
 const env={ACCESS:{prepare,batch:stmts=>stmts.map(s=>s.run())},ASSETS:{fetch:req=>{
  const p=new URL(req.url).pathname
+ if(p==='/voice-e3-why.mp3')return new Response('audio sample')
  return new Response(readFileSync('dist/'+(p==='/'?'index.html':p==='/park'?'park.html':p.slice(1))))
 }}}
 const origin='https://packetpark.pages.dev'
@@ -40,7 +41,7 @@ Date.now=()=>old()+delta
 const owner=client(),a=client(),b=client(),stranger=client()
 const profile={name:'Local learner',badge:2,pin:'049265'}
 assert.match(await a.send('/'),/Checking your pass/)
-for(const p of ['/app.js','/park','/park.html','/data.js','/index.html/'])await a.send(p,null,401)
+for(const p of ['/app.js','/voice-n0-0.mp3','/voice-e3-why.mp3','/park','/park.html','/data.js','/index.html/'])await a.send(p,null,401)
 await a.post('invite',{},401)
 await a.post('pair',{},403,{Origin:'https://example.org'})
 await a.post('join',profile,400)
@@ -69,6 +70,8 @@ await owner.post('unlock',{pin:previous},403)
 await owner.post('unlock',{pin:profile.pin})
 await a.post('pair',{},409)
 assert.match(await owner.send('/'),/window.parkMember=/)
+assert.equal(await owner.send('/voice-e3-why.mp3'),'audio sample')
+await owner.send('/voice-random.mp3',null,404)
 assert.match(await owner.send('/app.js'),/progressKey/)
 const inv=await owner.post('invite')
 delta+=181000

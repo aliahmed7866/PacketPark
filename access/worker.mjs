@@ -101,6 +101,10 @@ async function handle(req,env,ctx){
    return protect(new Response(html.replace('/*PROFILE*/','window.parkMember='+data+';'),{headers:{'Content-Type':'text/html; charset=utf-8','X-Park-View':'member'}}),true)
   }
   if(!user)return err('Unlock Packet Park to continue.',401)
+  if(/^\/voice-[a-z]\d{1,2}-(?:[0-5]|q|why)\.mp3$/.test(p)){
+   const range=req.headers.get('Range')
+   return env.ASSETS.fetch(new Request(SITE+p,{headers:range?{Range:range}:{}}))
+  }
   if(/^\/[\w-]+\.(js|css)$/.test(p))return asset(p)
   return err('Unavailable',404)
  }

@@ -36,9 +36,13 @@ After unlocking in Chrome, tap **Install app** and follow Chrome’s prompts. A 
 
 Open **Today → Animated lessons** or use **Watch the animation** inside a lesson. The [catalogue](https://packetpark.pages.dev/#films) covers all 92 guided levels plus two Akamai workshops. Try **The customer journey**, **DNS and domains**, **Certificates and trust** and **Edge caching** in that order.
 
-Each lesson combines a moving SVG diagram with short captions. Your browser reads the script using an available English speech voice. You can select the voice, mute it or adjust the speed. If speech is unavailable the captions advance automatically. Tap a segment to replay it. The player respects reduced motion and pauses when the tab is hidden. Answer the final question to record a check mark for this profile. These marks stay separate from level completion, XP and mock results.
+**Studio voice** plays short MP3s generated with Kokoro and the af_heart voice. The audio clock controls movement, the countdown and sentence highlighting. Select a scene to replay it. Pause and resume keep your place in the recording. The player respects reduced motion and pauses when the tab is hidden. If a recording is unavailable the app tries browser speech and then captions. Device speech can restart a line on resume. The studio narrator reads the question, leaves the two choices visible and explains the answer after you choose. Check marks stay separate from level completion, XP and mock results.
 
-Run `node tests/cinema.cjs` to check all 295 scenes with simulated browser speech events and with captions only.
+### Rebuild narration
+
+Run **Build Packet Park narration** in GitHub Actions. It reads only lesson scripts and examples. Extract the four archives under a common folder called `tracks`. With Python, NumPy and FFmpeg installed, run `python narration/check.py tracks audio` from the repository root. It checks script hashes and audio lengths, decodes all clips and updates `dist/cues.js` using pauses near sentence boundaries. Package the generated `audio/voice-*.mp3` alongside the contents of `dist` at the root of the Pages deployment. Include the access Worker on all routes. Keep the model and intermediate archives out of the website.
+
+The audio build uses [Kokoro ONNX](https://github.com/thewh1teagle/kokoro-onnx) and [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M). Run `node tests/cinema.cjs` for the 483 recording routes, media controls, device speech and caption fallback.
 
 ## Daily learning
 

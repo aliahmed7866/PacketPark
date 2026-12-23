@@ -52,3 +52,18 @@ article .filmEntry:hover{border-color:#766bf3}
 #filmRoom .filmTop .filmX{padding:6px}
 #filmRoom #filmSteps button:focus-visible{outline-offset:0}
 
+/* Keep the active sentence readable even without motion or colour cues. */
+.filmCue{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#filmLines #filmTime{font-variant-numeric:tabular-nums;color:#115e59;letter-spacing:0}
+#filmRoom .filmPhrase{border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#filmRoom .filmPhrase.saying{background:#ccf6ed;color:#123e43;box-shadow:0 0 0 2px #ccf6ed}
+#filmRoom #filmSteps i{display:block;overflow:hidden}
+#filmSteps #filmElapsed{display:block;height:100%;background:#19d0ba;transform-origin:left center;transform:scaleX(0)}
+#filmRoom #filmSteps button[aria-pressed=true] i:has(#filmElapsed){background:#304273}
+#filmRoom .filmPrefs select{padding-left:6px;padding-right:1px}
+#filmRoom .filmPrefs #filmVoice{color:#363278;background:#f3f1ff}
+#filmRoom .filmPrefs{grid-template-columns:auto 62px minmax(0,1fr)}
+#filmRoom .filmTop b{font-size:16px}
+#filmRoom .filmView:has(.filmArt) #filmLines{min-height:130px}
+@media(max-width:360px){#filmRoom .filmPrefs :is(select,button){font-size:12px;padding:6px 3px}#filmRoom .filmPrefs{gap:4px;grid-template-columns:auto 56px minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){#filmElapsed{display:none!important}}
