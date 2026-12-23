@@ -10,9 +10,17 @@ Only the owner can create or manage guests. Access management requires a success
 
 - **Create a guest profile** lets you choose a name and avatar. Share the single-use link and give the six-digit setup PIN separately, for example by phone. Both expire after three minutes. Five incorrect attempts disable the pass. Anyone with both can activate it without another approval. The guest chooses a different private PIN on their own device and is signed in immediately. The owner can prepare several passes at once. Closing the profile panel hides the credentials. Cancel and reissue any lost pass.
 - **Invite with manual approval** lets the guest pick a name and avatar. The owner creates a single three-minute link, checks the guest’s eight-character request number with them privately, then approves the device within five minutes. Creating another manual link cancels the previous unused manual link.
-- Revoke access from **Members**. Each browser profile can hold one active pass. Learning data is stored per member ID on that browser. A new guest pass has a new ID and does not restore old progress.
+- Open **Guests** and search by name or short pass ID. Expand an active pass to update its name or avatar while keeping the same PIN, device and progress. You can also revoke access there. Each browser profile can hold one active pass. Learning data is stored per member ID on that browser. A new guest pass has a new ID and does not restore old progress.
 
 Use a personal browser profile. Clearing cookies loses the device pass. Guests need a new invitation after revocation. Profiles are browser-bound. The owner can import the old local progress on their original browser. Progress and study notes are stored locally without encryption. Do not use sensitive data. The access controls cover this hosted app, not previously published source or copies.
+
+## My pass and Stamp Trail
+
+Tap your avatar to see XP, completed levels, streak and stamps. Pick one of four pass colours or tap a milestone to learn how to earn it. **Settings** contains the name, avatar and PIN controls.
+
+Start **Stamp Trail** from your pass or Practice. Each of the 16 routes awards a stamp once you answer all its questions correctly. Missed questions return with shuffled choices. Use **Study this topic** for a refresher. The current round and stamps are saved locally per profile. These practice rounds do not affect mock test scores.
+
+The 79 original scenarios include one for each of the 25 numbered [Network+ N10-009 objectives](https://assets.ctfassets.net/82ripq7fjls2/113XqW3JHT7AlIU33M63I0/af42da2af7383a38f318bad10aa9afbd/Network_Plus_N10-009_Exam_Objectives.pdf), one for each of the 37 [Terraform Associate 004 sub-objectives](https://developer.hashicorp.com/terraform/tutorials/certification-004/associate-review-004), and 17 for applied work including [Akamai Delivery Manager](https://techdocs.akamai.com/delivery-mgr/docs/welcome), automation and defensive testing. The tests check the objective IDs and lesson links. Use the chapters, labs and mock tests for deeper practice.
 
 ## Install on Android
 

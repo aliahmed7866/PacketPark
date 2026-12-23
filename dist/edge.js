@@ -20,7 +20,7 @@ function edge(i=0){
  const guided=Trail.follow('e'+i)
  const tabs=guided?'':'<div class=tabs>'+etabs.map((t,j)=>btn(t+(state.edge.includes(j)?' ✓':''),'edge('+j+')',i===j?'active':'')).join('')+'</div>'
  const help=i===0?'':guide(...edgeLeads[i])+([1,2,3].includes(i)?info('Explore the diagram',scene(['','dns','tls','request'][i])):'')
- const extras=row(0,'Edge flashcards','Recall it without the diagram',"Cards.start('d1')")+studioRow()+row(6,'Test your skills','Scenarios and practical tickets','practice()')
+ const extras=StampBook.brief('e'+i)+row(0,'Edge flashcards','Recall it without the diagram',"Cards.start('d1')")+studioRow()+row(6,'Test your skills','Scenarios and practical tickets','practice()')
  page(4,guided?guided.title:'Akamai edge',tabs+Coach.block('e'+i)+(guided&&help?'<div class=lessonDetail>'+Layout.fold('How it works',help,state.depth===2)+'</div>':help)+
   '<div id=panel></div><div id=win aria-live=polite></div>'+Layout.fold('More ways to practise',extras)+'<small>Fictional shop and simulated results. Exact behaviour depends on the active property, security policy and product.</small>')
  ;[shopJourney,dnsLab,tlsLab,cacheLab,launch,supportDesk][i]()

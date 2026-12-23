@@ -50,7 +50,7 @@ function lesson(i){
  const l=lessons[i],guided=Trail.isLesson(i),left=l.qs.filter(q=>!state.done.includes(q.key)).length
  const label=guided&&left?(left===1?'Finish last check':'Start '+left+' checks'):'Check understanding'
  const explanation=lessonGuide(i)+'<details class=note><summary>Work it out · '+cases[i][0]+'</summary><p>'+cases[i][1]+'</p></details>'
- const more=btn('Try 3 flashcards',"Cards.start('l"+i+"')",'fcLink')+related(l.id)+row(0,labs[l.lab],descs[l.lab],'lab('+l.lab+','+i+')')
+ const more=StampBook.brief('n'+i)+btn('Try 3 flashcards',"Cards.start('l"+i+"')",'fcLink')+related(l.id)+row(0,labs[l.lab],descs[l.lab],'lab('+l.lab+','+i+')')
  page(0,l.title,(guided?'':back(domains[l.d],'showDomain('+l.d+')'))+
   Coach.block('n'+i)+'<div class=lessonDetail>'+Layout.fold('Explore the example',explanation,state.depth===2)+'</div><div class=lessonSteps>'+btn(label+' '+icon(5),'quizFor('+i+')')+'</div>'+
   '<div class=lessonExtra>'+Layout.fold('More ways to practise',more)+'</div>')

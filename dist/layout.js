@@ -30,7 +30,7 @@ const Layout=(()=>{
   if(!root&&['#labs','#progress','#practice'].includes(location.hash))history.replaceState(null,'',location.pathname+(location.search||''))
   $('nav').innerHTML=sections.map(([label,,glyph],i)=>'<button '+(i===place?'class=active aria-current=page ':'')+'onclick="Layout.go('+i+')">'+icon(glyph)+'<span>'+label+'</span></button>').join('')
   main.className=root?'hub hub'+section:'activity'
-  const tools=root||['Read the clues','Case results','Application test','Can you apply it?','Test review','Exam room','Round complete'].includes(h)||body.includes('id=timer>')?'':readingTools()
+  const tools=root||['Stamp Trail','Read the clues','Case results','Application test','Can you apply it?','Test review','Exam room','Round complete'].includes(h)||body.includes('id=timer>')?'':readingTools()
   return '<header><h1>'+h+'</h1><button class="chip push" title="See progress" onclick="Layout.go(4)">'+Cards.badgeIcon()+' '+parkXP()+' XP</button></header>'+tools
  }
  function readingTools(){
@@ -51,7 +51,7 @@ const Layout=(()=>{
   const matches=Trail.levels.map(l=>{
    const a=l.title.toLowerCase(),b=(l.kind+' '+l.chapter.title+' '+l.goal).toLowerCase()
    const related=l.key[0]==='n'?JSON.stringify(lessons[+l.key.slice(1)]):JSON.stringify(examples[l.key])
-   const rank=a.startsWith(s)?1:a.includes(s)?2:b.includes(s)?3:related?.toLowerCase().includes(s)?4:cluePairs[l.key]?.some(t=>t.toLowerCase().includes(s))?5:0
+   const rank=a.startsWith(s)?1:a.includes(s)?2:b.includes(s)?3:related?.toLowerCase().includes(s)?4:cluePairs[l.key]?.some(t=>t.toLowerCase().includes(s))?5:Object.values(StampBook.cards).some(c=>c.level===l&&[c.id,c.why,c.q,...c.options].some(t=>t.toLowerCase().includes(s)))?6:0
    return {l,rank}
   }).filter(v=>v.rank).sort((a,b)=>a.rank-b.rank)
   box.innerHTML=matches.length?'<small>'+matches.length+' match'+(matches.length===1?'':'es')+(matches.length>8&&!all?' · Showing the first 8':'')+'</small>'+matches.slice(0,all?matches.length:8).map(({l})=>btn('<span class=grow>'+htmlSafe(l.title)+'<small>Chapter '+(l.chapter.i+1)+' · Level '+l.n+'</small></span>'+icon(4),'Trail.launch('+l.id+')','found')).join('')+(matches.length>8&&!all?btn('Show all '+matches.length+' results',"Layout.find(document.querySelector('.finder input').value,true)",'ccNext'):''):'<p>No levels found. Try a shorter name.</p>'
@@ -73,7 +73,7 @@ const Layout=(()=>{
   return '<h2 class=groupTitle>Quick practice</h2>'+retries+'<div class=tileGrid>'+
    tileLink(1,'Flashcards',Object.keys(state.flash.rounds).length?'Resume a round':due?due+' due for review':'Review a deck or play a game','Cards.open()')+
    tileLink(0,'Mixed quiz','10 Network+ questions with feedback','quiz(shuffle(bank).slice(0,10))')+'</div>'+
-   '<div class=tidyRows>'+Clues.entry()+'</div>'+
+   '<div class=tidyRows>'+Clues.entry()+'</div>'+StampBook.entry()+
    '<h2 class=groupTitle>Exam practice</h2><div class=tidyRows>'+
    row(6,'Can you apply it?',status,'Checkpoint.open()')+
    row(4,'Network+ exam room',examState.active?'Resume your session':'Timed mini exam and hands-on tasks','examHub()')+
@@ -84,7 +84,7 @@ const Layout=(()=>{
  }
  function progress(){
   const network='<p>'+state.done.length+' of 75 checks passed · '+state.miss.length+' to review</p>'+track(state.done.length,75)+domains.map((_,i)=>domainRow(i)).join('')
-  return Trail.summary()+parkStrip()+
+  return Trail.summary()+StampBook.entry()+parkStrip()+
    fold('Tests & review',Checkpoint.entry()+progressEdge()+tfRow())+
    fold('Network+ · '+count()+' of 25 lessons',network)+
    fold('XP & rewards',Rescue.report()+Islands.banner()+Cards.entry()+'<small>Each first correct answer earns 10 XP, each first Network+ lab pass earns 30 XP and a first card recall earns 5 XP. Replays help you practise.</small>')+

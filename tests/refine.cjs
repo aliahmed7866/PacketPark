@@ -489,3 +489,58 @@ asMember('ada','guest',`
 `)
 asMember('lin','guest',`assert.deepEqual(Array.from(state.done),[5])`)
 console.log('Passed profile isolation, separate saved progress and owner-only legacy import')
+
+saved.packetpark='{}'
+run(`
+ const all=Object.values(StampBook.cards)
+ assert.equal(all.length,79)
+ assert.equal(StampBook.routes.length,16)
+ const expectedNet=['1','2','3','4','5'].flatMap((n,i)=>Array.from({length:[8,4,5,3,5][i]},(_,j)=>n+'.'+(j+1)))
+ const expectedTf=Array.from({length:8},(_,i)=>Array.from({length:[3,4,7,8,4,4,3,4][i]},(_,j)=>String(i+1)+String.fromCharCode(97+j))).flat()
+ assert.deepEqual(lessons.map(l=>l.id),expectedNet)
+ assert.deepEqual(tfChecks.map(q=>q.id),expectedTf)
+ assert.deepEqual(all.filter(c=>c.route<13).map(c=>c.id),expectedNet.concat(expectedTf))
+ for(const c of all){
+  assert.ok(c.level,c.id)
+  assert.equal(new Set(c.options).size,3,c.id)
+  assert.ok(c.why.length>50&&c.options.every(Boolean))
+  assert.ok(StampBook.brief(c.level.key).includes(htmlSafe(c.why)))
+ }
+ StampBook.open()
+ assert.equal(main.innerHTML.split('class="routeTile"').length-1,16)
+ StampBook.theme(2);StampBook.start(0)
+ const r=state.stamps.runs[0]
+ StampBook.answer(2);StampBook.answer(0)
+ assert.equal(r.miss,1)
+ assert.equal(r.choice,2)
+ assert.ok(main.innerHTML.includes('Try this stop again'))
+ StampBook.study()
+ assert.ok(Trail.isGuided())
+`)
+run(`
+ assert.equal(StampBook.theme(),2)
+ StampBook.start(0)
+ assert.ok(main.innerHTML.includes('Try this stop again'))
+ const r=state.stamps.runs[0],first=r.left[0]
+ StampBook.advance()
+ assert.equal(r.left.at(-1),first)
+ for(const route of StampBook.routes){
+  StampBook.start(route.i)
+  for(const id of route.items){
+   assert.equal(main.innerHTML.split('StampBook.answer(').length-1,3)
+   StampBook.answer(0);StampBook.advance()
+  }
+  assert.equal(StampBook.count(),route.i+1)
+  assert.ok(main.innerHTML.includes('stamp earned!'))
+ }
+ assert.match(main.innerHTML,/Full collection/)
+ assert.ok(StampBook.awards().includes('Collector'))
+ assert.ok(StampBook.pass().includes('16/16'))
+ StampBook.start(5)
+ for(const id of StampBook.routes[5].items){StampBook.answer(0);StampBook.advance()}
+ assert.equal(StampBook.count(),16)
+ assert.equal(parkXP(),0)
+ assert.equal(Trail.levels.filter(l=>l.done()).length,0)
+`)
+asMember('newpass','guest',`assert.equal(StampBook.count(),0);assert.equal(StampBook.theme(),0)`)
+console.log('Passed 25 Network+ and 37 Terraform mappings, 79 stops, 16 routes, retry, resume, replay and profile separation')

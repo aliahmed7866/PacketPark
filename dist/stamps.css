@@ -1,0 +1,104 @@
+/* Personal passes */
+#passDialog{width:min(452px,calc(100vw - 24px));max-height:92dvh;background:#fbfcff;border-radius:24px}
+#passDialog [hidden]{display:none!important}
+#passDialog .pad{padding:14px}
+#passScene,.skinRow button{--sea:#2448a5;--air:#469dd4;--land:#46c4a6}
+#passScene.sky1,.skinRow .sky1{--sea:#802765;--air:#dd6386;--land:#f2a05c}
+#passScene.sky2,.skinRow .sky2{--sea:#005c51;--air:#32b6a8;--land:#adcb60}
+#passScene.sky3,.skinRow .sky3{--sea:#251955;--air:#8151b3;--land:#de80c0}
+#passScene{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:13px;min-height:116px;padding:15px 46px 20px 16px;border-radius:17px;background:linear-gradient(125deg,var(--sea) 20%,var(--air));color:white}
+#passScene:after,#passScene:before{content:"";position:absolute;bottom:0;inset-inline:0;height:45px;clip-path:polygon(0 28%,11% 28%,11% 54%,23% 54%,23% 67%,45% 67%,45% 78%,66% 78%,66% 62%,78% 62%,78% 34%,86% 34%,86% 12%,100% 12%,100% 100%,0 100%);z-index:-1;background:var(--sea);opacity:.5}
+#passScene:after{bottom:-14px;background:var(--land);opacity:.92}
+.skyStars{position:absolute;top:5px;right:23%;font-size:16px;color:#ffe28a;letter-spacing:7px;z-index:-1}
+#passScene .closepass{position:absolute;right:8px;top:5px;color:white;background:#11234842;width:39px;min-height:39px;padding:5px}
+#myFace{flex:none;background:#fff;border-radius:19px;box-shadow:0 4px #13285c44;padding:4px;transform:rotate(-4deg)}
+#myFace svg{width:66px}
+.passLabel{min-width:0;text-shadow:0 1px 3px #14244660}
+.passLabel small{font-size:10px;letter-spacing:.09em;font-weight:800;color:#fff}
+#passScene h2{margin:3px 0 0;overflow-wrap:anywhere;color:white}
+.passNav,.skinRow,.passStats,#openStamps,.mailStack,.petSelect,.memberLine{display:flex;align-items:center;gap:6px}
+.passNav{background:#ebeff8;border-radius:15px;padding:4px;margin:13px 0}
+.passNav button{flex:1;color:#485a73;min-height:42px;margin:0;font-size:14px;border-radius:12px;background:transparent;padding:8px 3px}
+.passNav button[aria-pressed=true]{color:#4434ba;background:#fff;box-shadow:0 2px 5px #28315d1a}
+.passStats{justify-content:space-around;text-align:center;margin:15px 0;line-height:1.2}
+.passStats span{flex:1}.passStats span+span{border-left:1px solid #dce3ed}
+.passStats b,.passStats small,#openStamps small,.guestTile small{display:block}
+.passStats b{font-size:20px;letter-spacing:-.04em}
+.passStats small{font-size:12px}
+#openStamps{background:#e7f7f3;justify-content:space-between;color:#10584d;text-align:left;padding:14px;margin:0;border:1px solid #b9e6d8}
+#openStamps small{margin-top:4px;color:#22645d}
+.mailStack{padding-left:12px}
+.mailStack .mailStamp{width:42px;height:46px;margin-left:-13px;transform:rotate(-9deg)}
+.mailStack .mailStamp:nth-child(2){transform:translateY(-4px)}
+.mailStack .mailStamp:last-child{transform:rotate(9deg)}
+.skinRow{justify-content:center;gap:5px;margin:7px 0}
+.skinRow button{width:44px;min-height:42px;background:none;padding:6px;margin:0}
+.skinRow button:before{display:block;content:"";width:29px;height:29px;border-radius:100%;background:linear-gradient(135deg,var(--sea) 50%,var(--air) 50%)}
+.skinRow button[aria-pressed=true]:before{outline:2px solid #344077;outline-offset:3px}
+.passAwards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.passAwards button{margin:0;background:#f0f3f9;padding:6px 2px;font-size:12px}
+.passAwards button.got{background:#fff1ce}
+.passAwards button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #4f44c5}
+.passAwards img{display:block;width:60px;margin:auto;image-rendering:pixelated}
+.passAwards button:not(.got) img{filter:grayscale(1);opacity:.54}
+.passAwards small{font-weight:700;color:#384765;font-size:12px}
+#awardTip{font-size:13px;text-align:center;margin:9px 0}
+#passDialog .stayRow{margin:14px 0 0;border-top:1px solid #dce3ee;padding:12px 0 0}
+#passDialog .stayRow button{background:#edf1fc;color:#324c87}
+#club .guestTile,#club #guestForm,#club #adminCheck{background:white;border:1px solid #d8e1f1;border-radius:15px;padding:10px 13px}
+#club .guestTile summary{display:flex;align-items:center;gap:12px;overflow-wrap:anywhere;line-height:1.28}
+#club .guestTile summary:after{content:'Edit';margin-left:auto;color:#4133a8;font-weight:600;font-size:14px}
+#club .guestTile[open] summary:after{content:'Close'}
+#club .guestTile .pal{margin:0;flex:none}
+.petSelect{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:7px 0 12px}
+.petSelect button{padding:2px;margin:0;min-width:0;background:#f0f3fb}
+.petSelect button[aria-pressed=true]{outline:2px solid #0a887e;background:#d6f8ee}
+.memberLine{margin-top:10px}
+#club #guestForm>summary{color:#393098}
+#club #noGuest{display:block;margin:12px}
+.pass summary{overflow-wrap:anywhere}
+@media(max-width:380px){#myFace svg{width:46px}#passScene{gap:9px;padding-left:10px}#passScene h2{font-size:20px}.passLabel small{font-size:9px;letter-spacing:0}.mailStack .mailStamp:first-child{display:none}.petSelect{grid-template-columns:repeat(3,1fr)}#openStamps{font-size:15px}.passStats small{font-size:11px}}
+/* Stamp book */
+.mailGame{max-width:740px;margin:auto;overflow-wrap:anywhere}
+.mailStamp{--paper:#e8f1ff;display:inline-flex;align-items:center;justify-content:center;position:relative;width:67px;height:73px;flex:none;border-radius:7px;background:var(--paper);border:3px dotted white;box-shadow:0 0 0 1px #243d681c,0 3px 0 #20336d12}
+.stamp1{--paper:#d4f7ed}.stamp2{--paper:#ffe1dc}.stamp3{--paper:#f4e6ff}.stamp4{--paper:#fff1c1}.stamp5{--paper:#e1e7ff}.stamp6{--paper:#d9f4fd}
+.mailStamp img{width:98%;image-rendering:pixelated}
+.mailStamp b{position:absolute;right:-4px;bottom:-5px;background:#344568;color:white;line-height:1.3;padding:2px 4px;font:700 11px monospace;border-radius:6px}
+.mailStamp.earned b{color:#ffd54a;background:#135d51}
+.stampLink{margin-top:12px;background:linear-gradient(100deg,#edfbf8,#fff)!important}
+.stampLink .mailStamp{width:50px;height:50px}
+.mailBanner,.mailLine,.mailWay,.mailFoot{display:flex;align-items:center;gap:12px}
+.mailBanner{justify-content:space-between;border-radius:21px;padding:20px;margin:5px 0 24px;background:linear-gradient(125deg,#202967,#374d9a);color:white;box-shadow:0 4px #142568}
+.mailBanner h2{margin:4px 0;color:white;font-size:24px}.mailBanner p{color:#e1edff;margin:5px 0 15px;font-size:15px;line-height:1.45}
+.mailBanner small{color:#97efda;font-weight:800;letter-spacing:.06em;font-size:11px}
+.mailBanner img.isSprite{flex-shrink:0;width:22%;max-width:104px;image-rendering:pixelated}
+.mailBanner button{background:#ffde81;color:#242854;box-shadow:0 3px #dba758}
+.mailGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:24px}
+.routeTile,.mailBox,.mailEnd{background:white;border-radius:18px;border:1px solid #dbe2f0;box-shadow:0 3px #e4e9f4}
+.routeTile{display:flex;gap:15px;align-items:center;padding:16px 13px;text-align:left;line-height:1.26;font-size:17px;min-width:0}
+.routeTile small,.mailLine small{display:block;font-size:14px;margin:4px 0;color:#516182;font-weight:500}
+.routeTile .mailFlag{color:#3b319d;font-weight:700;font-size:13px;margin-bottom:0}
+.mailLine .mailStamp{height:53px;width:53px}
+.mailLine em{margin-left:auto;border-radius:20px;background:#e0f6f0;color:#095f50;padding:7px 10px;font:700 13px system-ui;flex-shrink:0}
+.mailWay{gap:0;justify-content:space-around;margin:17px 0;position:relative}
+.mailWay:before{content:"";position:absolute;left:4%;right:4%;top:50%;border-bottom:2px dashed #b6c1d5;z-index:0}
+.mailWay span{position:relative;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;font-size:13px;font-weight:700;background:white;color:#485777;border:1px solid #bac5db}
+.mailWay .arrived{color:#fff;background:#087962;border-color:#056652}.mailWay .here{background:#473ab7;color:#fff;box-shadow:0 0 0 3px #dcd6ff}
+.mailBox,.mailEnd{padding:19px}
+.mailBox h2,.mailGame>h2{font-size:20px;line-height:1.36;margin:0 0 12px}
+.mailBox .ccOption{display:flex;align-items:center;gap:10px;min-height:49px}
+.mailBox .ccOption span{color:#48409a;background:#eeeefe;border-radius:8px;min-width:27px;padding:4px;text-align:center}
+.mailBox .ccOption.mailWrong{color:#91371b;border-color:#e6a58a;background:#fff7f3}
+.mailFoot{justify-content:space-between;flex-wrap:wrap;margin-top:12px;font-size:14px}
+.mailFoot .back{margin:0;padding:8px 0}
+.mailAnswer{margin:12px 0;padding:15px;background:#e5f7f1;color:#13564e;border-radius:15px;scroll-margin:86px 0 155px}
+.mailAnswer.retry{background:#fff3db;color:#824300}
+.mailAnswer p{margin:5px 0 0;font-size:16px;line-height:1.5;color:#253c5d}
+.mailEnd{text-align:center;margin-top:20px;padding:40px 16px}
+.mailEnd .mailStamp{width:109px;height:120px;transform:rotate(-6deg)}
+.mailEnd button{display:block;margin:15px auto 0}
+.mailNotes details{margin:8px 0;padding:10px 0;background:white;border:0;border-bottom:1px solid #e4eafa;overflow-wrap:anywhere}
+.mailNotes summary{font-size:15px;margin-bottom:7px}
+@media(prefers-reduced-motion:no-preference){.mailEnd .mailStamp,.mailWay .here,#myFace{animation:stampDown .35s ease-out}.passAwards .got:hover img{transform:translateY(-3px)}@keyframes stampDown{from{transform:scale(1.45) rotate(14deg);opacity:.18}65%{transform:scale(.9) rotate(-10deg)}}}
+@media(max-width:590px){.mailGrid{grid-template-columns:1fr}.routeTile .mailStamp{height:60px;width:60px}.mailBanner{padding:17px;gap:4px}.mailBanner img.isSprite{width:21%}.mailBox{padding:15px}.mailLine em{font-size:12px;padding:6px}.mailLine{gap:8px}.mailBox h2{font-size:18px}}
+

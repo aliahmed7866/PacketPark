@@ -155,32 +155,85 @@ function showExpiry(deadline){
  user.deadline=deadline
  if($('sessionEnd'))$('sessionEnd').textContent='PIN due '+new Date(deadline).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})
 }
+const skins=['Harbour','Berry','Forest','Dusk']
+const picker=(id,v=0)=>'<div class="petSelect" role=group aria-label="Choose avatar">'+faces.map((f,i)=>'<button type="button" data-badge="'+i+'" aria-label="'+names[i]+'" aria-pressed="'+(i===v)+'">'+f+'</button>').join('')+'<input type=hidden id="'+id+'" value="'+v+'"></div>'
+function wirePets(id){
+ const el=$(id),options=el.parentElement.querySelectorAll('button')
+ function set(i){el.value=i;options.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))}
+ options.forEach((b,i)=>b.onclick=()=>set(i))
+}
+function identity(s){
+ user.name=s.name;user.badge=s.badge
+ $('passport').innerHTML='<span>'+faces[user.badge]+'</span><b></b>'
+ $('passport').querySelector('b').textContent=user.name
+ if($('myName')){
+  $('myName').textContent=user.name
+  $('myFace').innerHTML=faces[user.badge]
+ }
+}
 function profile(security=false){
- const dialog=$('passDialog')
+ const dialog=$('passDialog'),book=window.parkBook
  if(!dialog.open)dialog.showModal()
  clearInterval(timer);clearInterval(refresh)
- const securityForm='<details id="editPin" '+(security===true?'open':'')+'><summary>'+(user.legacy?'Switch to 6 digits':'Change PIN')+'</summary><form id="security">'+pin('oldPin','Current PIN','current-password',user.legacy)+pinSet+submit('Update my PIN')+'</form></details>'
- dialog.innerHTML='<div class="pad"><div class="pair passhead"><span>'+faces[user.badge]+'</span><div><small>'+(user.role==='owner'?'OWNER':'MEMBER')+' · PARK PASS</small><h2 id="myName"></h2></div>'+button('close','✕','closepass')+'</div>'+'<div class="stayRow"><small id="sessionEnd"></small>'+button('signout','Lock now')+'</div>'+warn+(user.legacy?securityForm:'')+(user.role==='owner'?'<section id="club"></section>':'')+'<details><summary>Edit name and avatar</summary><form id="edit">'+badgeForm+submit('Save changes')+'</form></details>'+(user.legacy?'':securityForm)+'<small>Your progress is separate and saved in this browser only. Clearing site data removes it.</small></div>'
+ const owner=user.role==='owner'
+ const panels=[['me','My pass'],...(owner?[['club','Guests']]:[]),['settings','Settings']]
+ const nav='<div class="passNav" role=group aria-label="Profile sections">'+panels.map(([id,t])=>button('tab'+id,t)).join('')+'</div>'
+ const theme='<div class=skinRow role=group aria-label="Pass colours">'+skins.map((s,i)=>'<button type=button id="skin'+i+'" aria-label="'+s+'" class="sky'+i+'"></button>').join('')+'</div>'
+ const banner='<div id="passScene"><div class=skyStars aria-hidden=true>✦ · ✧</div><span id="myFace">'+faces[user.badge]+'</span><div class=passLabel><small>'+(owner?'PARK OWNER':'PARK MEMBER')+' · '+user.id.slice(-6).toUpperCase()+'</small><h2 id="myName"></h2></div>'+button('close','✕','closepass')+'</div>'
+ const overview='<section id="me">'+(book?book.pass()+theme:'')+'<div id="awards">'+(book?book.awards():'')+'</div>'+button('custom','Edit my name & avatar')+'</section>'
+ const pinForm='<details id="editPin"><summary>'+(user.legacy?'Switch to 6 digits':'Change PIN')+'</summary><form id="security">'+pin('oldPin','Current PIN','current-password',user.legacy)+pinSet+submit('Update my PIN')+'</form></details>'
+ const settings='<section id="settings" hidden><form id="edit">'+badgeForm+submit('Save changes')+'</form>'+pinForm+'<p>Progress is saved separately in this browser. Clearing site data removes it. To change how long you stay signed in, lock and choose a duration when you return.</p></section>'
+ dialog.innerHTML='<div class="pad">'+banner+nav+warn+overview+(owner?'<section id="club" hidden></section>':'')+settings+'<div class="stayRow"><small id="sessionEnd"></small>'+button('signout','Lock now')+'</div></div>'
  $('myName').textContent=user.name
  showExpiry(user.deadline)
- dialog.scrollTop=0
  $('close').onclick=()=>dialog.close()
  $('close').setAttribute('aria-label','Close profile')
  action('signout',async()=>{await api('lock');invite=null;lose()})
  badges()
- $('edit').onsubmit=act(async()=>{await api('profile',{name:$('nickname').value.trim(),badge});location.reload()})
+ function display(which){
+  if(which!=='settings'){$('security').reset();$('editPin').open=false;wirePins()}
+  if(owner&&which!=='club'){
+   clearInterval(timer);sequence++;stamp='';$('club').replaceChildren()
+  }
+  for(const [id] of panels){
+   $(id).hidden=id!==which
+   $('tab'+id).setAttribute('aria-pressed',String(id===which))
+  }
+  $('gateError').textContent=''
+  dialog.scrollTop=0
+  if(which==='club'){
+   if(!$('club').innerHTML)$('club').innerHTML='<p>Checking guest access…</p>'
+   manage(true).catch(error)
+  }
+ }
+ stamp=''
+ for(const [id] of panels)$('tab'+id).onclick=()=>display(id)
+ $('custom').onclick=()=>display('settings')
+ if(book){
+  function tint(i){
+   $('passScene').className='sky'+i
+   skins.forEach((s,j)=>$('skin'+j).setAttribute('aria-pressed',String(i===j)))
+  }
+  tint(book.theme())
+  skins.forEach((s,i)=>$('skin'+i).onclick=()=>{book.theme(i);tint(i)})
+  $('openStamps').onclick=()=>{dialog.close();book.open()}
+ }
+ $('edit').onsubmit=act(async()=>{
+  const updated={name:$('nickname').value.trim(),badge}
+  await api('profile',updated);identity(updated)
+  if(dialog.open)display('me')
+ })
  $('security').onsubmit=act(async()=>{const next=readPin(),old=$('oldPin').value;$('security').reset();wirePins();await api('pin',{pin:old,next,stay:preferred()})
   try{sessionStorage.setItem('pp-pin-updated','1')}catch{}
   location.reload()})
- if(user.role==='owner'){
-  manage().catch(error)
-  refresh=setInterval(()=>{if(!busy&&!document.hidden)manage(true).catch(error)},8000)
- }
+ if(owner)refresh=setInterval(()=>{if(!busy&&!document.hidden&&$('club')&&!$('club').hidden)manage(true).catch(error)},8000)
+ display(security||user.legacy?'settings':'me')
+ if(security||user.legacy){$('editPin').open=true;$('editPin').scrollIntoView({block:'nearest'})}
 }
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 function ownerCheck(){
  issued.clear();invite=null
- $('club').innerHTML='<hr><details id="adminCheck"><summary>Manage guest profiles</summary><p>Confirm your owner PIN to change access. You can keep studying without doing this.</p><form id="adminAuth">'+pin('ownerPin','Owner PIN','current-password',user.legacy)+submit('Manage profiles')+'</form></details>'
+ $('club').innerHTML='<hr><details id="adminCheck" open><summary>Manage guest profiles</summary><p>Confirm your owner PIN to change access. You can keep studying without doing this.</p><form id="adminAuth">'+pin('ownerPin','Owner PIN','current-password',user.legacy)+submit('Manage profiles')+'</form></details>'
  wirePins()
  $('adminAuth').onsubmit=act(async()=>{
   const value=$('ownerPin').value
@@ -198,8 +251,44 @@ function shareLink(id,url){
  else $('share'+id).hidden=true
 }
 const linkActions=id=>'<div class="pair">'+button('share'+id,'Share link','major')+button('copy'+id,'Copy link')+'</div>'
-function guestCards(passes){
- let html='<hr><h3>Guest profiles</h3><p>Set up a guest in advance. They get their own progress and choose a private PIN.</p>'
+function roster(guests){
+ return '<div class="memberLine"><h3>Active members · '+guests.length+'</h3></div>'+
+ (guests.length?'<input id="guestFilter" aria-label="Find a guest" type="search" placeholder="Search name or pass ID" autocomplete="off"><small id="noGuest" hidden>No matching profiles</small>':'<p>Activated profiles will appear here.</p>')+
+ guests.map(g=>'<details class="guestTile" id="person'+g.id+'"><summary>'+faces[g.badge]+'<span>'+esc(g.name)+'<small>Pass · '+g.id.slice(-6).toUpperCase()+'</small></span></summary>'+
+ '<div class="memberEdit"><label>Display name<input id="rename'+g.id+'" maxlength="24" autocomplete="off"></label>'+picker('avatar'+g.id,g.badge)+
+ '<small>Updating a profile keeps its PIN, device and learning progress.</small>'+button('save'+g.id,'Save guest profile')+button('no'+g.id,'Revoke access','danger')+'</div></details>').join('')
+}
+function wireRoster(guests,filter){
+ if(!guests.length)return
+ const input=$('guestFilter')
+ input.oninput=()=>{
+  let found=0
+  const text=input.value.toLowerCase().trim()
+  for(const g of guests){
+   const show=(g.name+' '+g.id.slice(-6)).toLowerCase().includes(text)
+   $('person'+g.id).hidden=!show
+   if(show)found++
+  }
+  $('noGuest').hidden=!!found
+ }
+ input.value=filter;input.oninput()
+ for(const g of guests){
+  $('rename'+g.id).value=g.name
+  wirePets('avatar'+g.id)
+  action('save'+g.id,async()=>{
+   const name=$('rename'+g.id).value.trim(),badge=Number($('avatar'+g.id).value)
+   await api('member',{id:g.id,name,badge})
+   if($('guestFilter'))$('guestFilter').value=''
+   await manage()
+   if($('person'+g.id)){
+    $('person'+g.id).scrollIntoView({block:'nearest'})
+    $('person'+g.id).querySelector('small').textContent+=' · Saved ✓'
+   }
+  })
+ }
+}
+function guestCards(passes,empty){
+ let html='<p>Each guest gets a private PIN and their own progress.</p>'
  for(const g of passes){
   const pass=issued.get(g.id)
   html+='<section class="newPass"><div class="pair">'+faces[g.badge]+'<b>'+esc(g.name)+'</b><code id="left'+g.id+'"></code></div>'
@@ -208,10 +297,11 @@ function guestCards(passes){
   }else html+='<p>Waiting for activation. If you lost the link or PIN, cancel and create a fresh pass.</p>'
   html+=button('stop'+g.id,'Cancel pass','danger')+'</section>'
  }
- html+='<details id="guestForm" '+(passes.length?'':'open')+'><summary>Create a guest profile</summary><form id="createGuest"><label>Guest name<input id="guestName" required maxlength="24" placeholder="Their nickname" autocomplete="off"></label><label>Avatar<select id="guestBadge">'+names.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('')+'</select></label><small>Have them ready. The link and setup PIN expire in 3 minutes and are only shown until you close this panel.</small>'+submit('Create profile & get PIN')+'</form></details>'
+ html+='<details id="guestForm" '+(empty?'open':'')+'><summary>Create a guest profile</summary><form id="createGuest"><label>Guest name<input id="guestName" required maxlength="24" placeholder="Their nickname" autocomplete="off"></label><small>Choose their avatar</small>'+picker('guestBadge')+'<small>Have them ready. The link and setup PIN expire in 3 minutes and are only shown until you close this panel.</small>'+submit('Create profile & get PIN')+'</form></details>'
  return html
 }
 function wireGuests(passes){
+ wirePets('guestBadge')
  $('createGuest').onsubmit=act(async()=>{
   const name=$('guestName').value.trim(),badge=Number($('guestBadge').value)
   const pass=await api('guest',{name,badge})
@@ -233,17 +323,19 @@ let stamp='',sequence=0
 async function manage(quiet=false){
  const ticket=++sequence
  const data=await api('manage')
- if(ticket!==sequence||!$('club')||!$('passDialog').open)return
+ if(ticket!==sequence||!$('club')||$('club').hidden||!$('passDialog').open)return
  const passes=data.passes||[]
  const next=JSON.stringify([data.confirm,data.members,data.live,passes])
  if(quiet&&next===stamp)return
+ if(quiet&&!data.confirm&&$('club').querySelector('.guestTile[open]')&&data.members.some(g=>$('person'+g.id)?.open)&&!passes.length&&!issued.size&&!data.live&&!invite&&!data.members.some(g=>g.state==='pending'))return
  stamp=next;clearInterval(timer)
  if(data.confirm)return ownerCheck()
  const live=data.live,guests=data.members.filter(g=>g.state==='active'),pending=data.members.filter(g=>g.state==='pending')
  for(const id of issued.keys())if(!passes.some(p=>p.id===id))issued.delete(id)
  if(invite?.id!==live?.id)invite=null
  const draft=$('guestName')?.value,selected=$('guestBadge')?.value,editing=$('guestForm')?.open
- let html=guestCards(passes)+'<details '+(live?'open':'')+'><summary>Invite with manual approval</summary>'
+ const filter=$('guestFilter')?.value||''
+ let html=guestCards(passes,!passes.length&&!guests.length&&!pending.length&&!live)+'<details '+(live?'open':'')+'><summary>Invite with manual approval</summary>'
  if(live){
   html+='<div class="note">One use · <b id="countdown"></b> remaining</div>'
   if(invite)html+=linkActions('')
@@ -253,11 +345,11 @@ async function manage(quiet=false){
  html+='</details>'
  if(pending.length)html+='<h3>Waiting for you</h3>'
  for(const g of pending)html+='<div class="note"><b>'+faces[g.badge]+' '+esc(g.name)+'</b> · '+Math.ceil((g.until_ms-data.now)/60000)+' min left<label>Enter their 8-character request number<input id="check'+g.id+'" maxlength="8" autocapitalize="characters" autocomplete="off"></label><div class="pair">'+button('yes'+g.id,'Approve','major')+button('no'+g.id,'Deny','danger')+'</div></div>'
- html+='<h3>Members · '+guests.length+'</h3>'
- for(const g of guests)html+='<div class="guest"><b>'+faces[g.badge]+' '+esc(g.name)+'</b>'+button('no'+g.id,'Revoke','danger')+'</div>'
+ html+=roster(guests)
  $('club').innerHTML=html
- if(quiet&&editing&&draft){$('guestForm').open=true;$('guestName').value=draft;$('guestBadge').value=selected}
  wireGuests(passes)
+ wireRoster(guests,filter)
+ if(quiet&&editing&&draft){$('guestForm').open=true;$('guestName').value=draft;$('guestBadge').parentElement.querySelectorAll('button')[+selected].click()}
  if(live){
   action('cancel',async()=>{await api('cancel',{id:live.id});invite=null;await manage()})
   if(invite)shareLink('',location.origin+'/#join='+invite.token)
@@ -281,7 +373,7 @@ async function manage(quiet=false){
    if($('check'+g.id).value.trim().toLowerCase()!==g.id.slice(-8))throw Error('Check their request number before approving.')
    await api('approve',{id:g.id});await manage()
   })
-  action('no'+g.id,async()=>{if(confirm('Remove access for '+g.name+' on this device?')){await api('revoke',{id:g.id});await manage()}})
+  action('no'+g.id,async()=>{if(confirm('Remove access for '+g.name+' (pass '+g.id.slice(-6).toUpperCase()+')? This ends their session. A new pass starts with new progress.')){await api('revoke',{id:g.id});await manage()}})
  }
 }
 if(!user){
@@ -289,8 +381,7 @@ if(!user){
  gate().catch(e=>{draw('<h1>Unable to check your pass</h1>'+button('retry','Retry'));action('retry',gate);error(e)})
 }else{
  if(location.hash.startsWith('#join='))cleanHash()
- $('passport').innerHTML='<span>'+faces[user.badge]+'</span><b></b>'
- $('passport').querySelector('b').textContent=user.name
+ identity(user)
  $('passport').onclick=()=>profile()
  try{
   if(sessionStorage.getItem('pp-pin-updated')==='1'){
@@ -302,12 +393,13 @@ if(!user){
   }
  }catch{}
  window.editParkPin=()=>profile(true)
- $('passDialog').onclose=()=>{clearInterval(timer);clearInterval(refresh);issued.clear();invite=null;$('passDialog').innerHTML=''}
+ $('passDialog').onclose=()=>{clearInterval(timer);clearInterval(refresh);sequence++;issued.clear();invite=null;$('passDialog').innerHTML=''}
  let deadline=0
  async function check(){
   try{
    const s=await api('status')
    if(s.state!=='open'||s.id!==user.id)return lose()
+   if(user.name!==s.name||user.badge!==s.badge)identity(s)
    showExpiry(s.deadline)
    clearTimeout(deadline);deadline=setTimeout(check,Math.max(50,s.deadline-s.now))
    if(!document.hidden)document.documentElement.style.visibility=''

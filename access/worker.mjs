@@ -166,6 +166,12 @@ async function handle(req,env){
   if(p==='/api/manage')return reply({confirm:true})
   return err('Confirm your owner PIN to manage profiles.',403)
  }
+ if(p==='/api/member'){
+  if(!validProfile(b)||typeof b.id!=='string'||!/^[a-f0-9]{24}$/.test(b.id))return err('Use a valid pass and a display name of 1 to 24 letters, digits, spaces, dots, dashes or underscores.')
+  // Keep the member ID, device, role, session and verifier intact.
+  const changed=await one("UPDATE members SET name=?,badge=? WHERE role='guest' AND state='active' AND id=? RETURNING id",b.name.trim(),b.badge,b.id)
+  return changed?reply({ok:true}):err('This guest is no longer active.',409)
+ }
  if(p==='/api/manage'){
   let members=(await stmt("SELECT id,name,badge,state,until_ms FROM members WHERE role='guest' AND (state='active' OR (state='pending' AND until_ms>?)) ORDER BY created DESC",now).all()).results
   let live=await one('SELECT id,expires FROM invites WHERE cancelled=0 AND expires>? AND NOT EXISTS(SELECT 1 FROM members WHERE id=invites.id) ORDER BY expires DESC LIMIT 1',now)

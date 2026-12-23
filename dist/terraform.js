@@ -55,7 +55,7 @@ function tfLearn(d=0){
   Coach.block('t'+d)+'<div class=lessonDetail>'+Layout.fold('Explore the example',example,state.depth===2)+'</div>'+
   '<div class=lessonSteps>'+btn('Check this topic →','tfStart('+d+')')+'</div>'+
   Layout.fold('Review each question',questions)+Layout.fold('Akamai example',dmChapter(d))+
-  Layout.fold('More ways to practise',soft('Topic flashcards',"Cards.start('t"+d+"')")+studyRow([1,3,1,2,3,4,5,6][d]))+
+  Layout.fold('More ways to practise',StampBook.brief('t'+d)+soft('Topic flashcards',"Cards.start('t"+d+"')")+studyRow([1,3,1,2,3,4,5,6][d]))+
   (guided?'':soft('Next topic →','tfLearn('+((d+1)%8)+')')))
 }
 let testSet,tfPos,tfHit,tfErrors,tfChapter
