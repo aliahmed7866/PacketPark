@@ -2,7 +2,6 @@
 const Cinema=(()=>{
  const esc=htmlSafe
  const library={},levels=Object.fromEntries(Trail.levels.map(l=>[l.key,l]))
- const ink='#112544',gold='#ffdb70',aqua='#67f3db',snow='#f8fbff',blue='#6ac6ff',pink='#ff8994'
  const glyph={
   P:'<rect x="-16" y="-25" width="32" height="50" rx="7" fill="#eef6ff"/><rect x="-12" y="-19" width="24" height="35" rx="2" fill="#69dcff"/><path d="M-6 -6v5M6 -6v5M-4 5q4 4 8 0M-2 20h4"/>',
   H:'<path fill="#ffe1a2" d="M-22 -10h44v31h-44z"/><path fill="#9ceaff" d="M-16 -3h14v13h-14zm21 0h11v24H5z"/><path fill="#ff8794" d="M-19 -22h38l7 14q-5 9-13 2-6 7-13 0-7 7-13 0-8 7-13-2z"/><path stroke="white" d="M-9 -19l-3 10M9 -19l3 10"/>',
@@ -15,11 +14,10 @@ const Cinema=(()=>{
   K:'<path fill="#4edac4" d="M0 -24l21 8v14q-1 16-21 27-20-11-21-27v-14z"/><path fill="white" d="M-7 -3a7 7 0 1 1 10 6l2 8h-10l2-8z"/>',
   W:'<path stroke="#62e5ff" stroke-width="6" d="M-24 -7q24-23 48 0M-15 2q15-15 30 0M-6 11q6-6 12 0"/><circle cy="19" r="5" fill="#ffdf75"/>',
   G:'<rect x="-24" y="-20" width="48" height="40" rx="5" fill="#c6d6ff"/><path fill="#273962" d="M-19 -15h38v30h-38z"/><path stroke="#6dffcc" d="M-16 5h6l4-13 8 18 6-14 4 5h4"/>',
-  L:[10,0,-10].map((y,i)=>'<path fill="'+[blue,'#c3adff',aqua][i]+'" d="M-23 '+y+'l23-11 23 11-23 11z"/>').join(''),
+  L:[10,0,-10].map((y,i)=>'<path fill="'+['#6ac6ff','#c3adff','#67f3db'][i]+'" d="M-23 '+y+'l23-11 23 11-23 11z"/>').join(''),
   B:'<rect x="-14" y="-21" width="28" height="45" rx="4" fill="#78e9ad"/><path d="M-5 -25H5"/><path fill="#ffe183" d="M4 -15L-9 5H0L-3 16 10 -3H1z"/>'
  }
  const prefs=state.cinema??={seen:{},rate:1,voice:'',muted:false}
- const label=(x,y,value,size=13,fill=snow)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="'+size+'" fill="'+fill+'" font-weight="750">'+esc(value)+'</text>'
  for(const row of filmScripts){
   const [key,actors,...parts]=row.split('|'),level=levels[key]
   const scenes=parts.map(p=>{
@@ -29,155 +27,12 @@ const Cinema=(()=>{
   library[key]={key,chapter:level?.chapter.i??5,title:level?.title||(key==='e4'?'Staging and production':'Where did the 403 come from?'),actors:actors.split('~').map(s=>[s[0],s.slice(2)]),scenes}
  }
  const films=Object.values(library).sort((a,b)=>a.chapter-b.chapter||(levels[a.key]?.id??500)-(levels[b.key]?.id??500))
- const sky='<rect width="360" height="248" fill="url(#skyFilm)"/><circle cx="310" cy="43" r="24" fill="#fff4bf" opacity=".17"/><circle cx="310" cy="43" r="15" fill="#ffebac"/>'+
- Array.from({length:32},(_,i)=>'<circle cx="'+(i*73%360)+'" cy="'+(i*29%154)+'" r="'+(i%4?.9:1.7)+'" fill="white" opacity=".'+(i%5+3)+'"/>').join('')+
- '<path fill="#4159a7" d="M0 120h20v-18h22V90h14v9h12v20h24v14h27v18h85v-18h21v-20h24V91h16V75h10v15h11v22h28v-13h21V85h25v163H0z"/><path fill="#283e85" d="M0 126h39v11h29v12h32v10h29v12h137v-25h31v-18h31v-11h32v131H0z"/>'+
- Array.from({length:36},(_,i)=>'<rect x="'+(i*41%356)+'" y="'+(125+i*21%41)+'" width="4" height="5" fill="#ffd891" opacity=".48"/>').join('')+
- '<rect y="170" width="360" height="78" fill="#192e62"/>'
- function strip(f,i,still){
-  let tags,hot=[]
-  if(f.key==='n0'){tags=['App','Format','Session','TCP','IP','Link','Bits'];hot=[[0],[0,1,2],[3],[4,5,6],[0,1,2,3,4,5,6]][i]}
-  if(['n6','l1'].includes(f.key)){
-   const subnet=f.key==='n6'
-   return Array.from({length:32},(_,k)=>'<rect x="'+(23+k*9.9)+'" y="208" width="8" height="13" rx="2" fill="'+(subnet?(i<2?k<27?blue:gold:i===3&&(k===0||k===31)?pink:aqua):[blue,gold,aqua,'#cfacff'][k>>3])+'"/>').join('')+label(180,238,subnet?(i<2?'27 fixed  +  5 free':i===3?'Network    ·    30 devices    ·    Broadcast':'32 possible addresses'):'0–63      64–127      128–191      192–255',12)
-  }
-  const bands={
-
-   n1:'Join|Local|Routed',n2:'Rent|Maintain|Subscribe',n3:'Address|Port|Protocol',n4:'Medium|Range|Speed',n5:'1 road|3 roads|6 roads',n7:'Desired|Actual|Drift',n8:'Match|Longest|Default',n9:'Tag|Allow|Drop',n10:'Signal|Contention|Channel',n11:'Power|Heat|Cooling',n12:'Backup|Change|Rollback',n13:'Normal|Outlier|Baseline',n14:'7 min lost|30 min down|Target',n15:'DHCP|DNS|Time',n16:'Tunnel|Office|Internet',n17:'Identity|Permission|Decision',n18:'Scope|Volume|Impact',n19:'Rule 1|Rule 2|Order',n20:'Scope|Test|Verify',n22:'LAN|Gateway|Compare',n24:'Source|Learn|Locate',
-   e0:'DNS|TLS|Rules|Miss|Store|Send',e1:'Name|Resolver|Authority|Alias|IP',t0:'Describe|Compare|Apply',t1:'Config|Provider|State',t2:'init|validate|plan|apply|verify',t3:'Input|Expression|Result',t4:'Module|Inputs|Outputs',t5:'State|Lock|Wait',t6:'Identify|Import|Review',t7:'Workspace|Preview|Approval',
-   d0:'Source|Init|Account',d1:'Create|Access|Publish?',d2:'Parent|Behaviour|Names',d3:'Match|TTL|Version',d4:'Rules v3|Draft v4|Still v3',d5:'Name|Mapping|Verify',d6:'Submit|Pending|Active',d7:'Drift|Refresh|Plan',d8:'Evidence|Review|Release',
-   b10:'Request|Job ID|Status',b13:'Request|Response|Pair',b14:'Baseline|Change|Retest',b15:'Claim|Evidence|Verdict',b16:'Prepare|Test|Recover'
-  }
-  if(bands[f.key]){tags=bands[f.key].split('|');hot=[i]}
-  const meters={
-   n21:[[0,54,54],60,['60 W available','54 W allocated','6 W left · 12 W needed']],
-   l8:[[0,60,85],90,['90 W available','60 W reserved','85 W if added']],
-   e3:[[0,300,240,120,0],300,['First fetch','300 s left','240 s left','120 s left','Stale · recheck']],
-   l5:[[15,12,12],20,['15 min offline · target 20','12 min lost · target 5','12 min lost · 7 over target']]
-  }
-  if(meters[f.key]){
-   const [values,max,titles]=meters[f.key],width=300*values[i]/max
-   const warn=f.key==='l5'?i>0:f.key==='e3'?i===4:f.key==='n21'&&i===2
-   return '<rect x="30" y="204" width="300" height="9" rx="4" fill="#496398"/><rect x="30" y="204" width="'+width+'" height="9" rx="4" fill="'+(warn?pink:aqua)+'">'+(still?'':'<animate attributeName="width" from="'+(i?300*values[i-1]/max:0)+'" to="'+width+'" dur="1.3s" fill="freeze"/>')+'</rect>'+label(180,234,titles[i],13)
-  }
-
-  if(f.key==='e2'||f.key==='s2'||f.key==='r3'){tags=['Browser ↔ Edge','Edge ↔ Origin'];hot=[i<(f.key==='e2'?2:1)?0:1]}
-  if(f.key==='n23')return Array.from({length:10},(_,k)=>'<rect x="'+(22+k*32+(i===1&&k%2?21:0))+'" y="207" width="6" height="13" rx="2" fill="'+(i?gold:aqua)+'"/>').join('')+label(180,238,['Even gaps · 50 ms delay','Uneven gaps · same mean delay','Even playback · added delay'][i],12)
-  if(tags){
-   let w=336/tags.length
-   return tags.map((v,j)=>'<rect x="'+(12+j*w)+'" y="207" width="'+(w-3)+'" height="28" rx="6" fill="'+(hot.includes(j)?gold:'#30497a')+'"/>'+label(10+(j+.5)*w,225,v,tags.length>5?10.7:12,hot.includes(j)?ink:snow)).join('')
-  }
-  return f.scenes.map((_,j)=>'<rect x="'+(180+(j-f.scenes.length/2)*30+2)+'" y="217" rx="3" width="25" height="6" fill="'+(j<=i?aqua:'#40558c')+'"/>').join('')
- }
- // The audio clock sweeps six diagram seconds per scene, whatever the speaking rate.
- function board(f,i,still){
-  const panel=(x,y,w,h,c,r=8)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'"/>'
-  const at=(x,y,content)=>'<g transform="translate('+x+' '+y+')">'+content+'</g>'
-  const enter=(content,t=0)=>still?content:'<g opacity="0"><animate attributeName="opacity" values="0;1" begin="'+t+'s" dur=".32s" fill="freeze"/><animateTransform attributeName="transform" type="translate" from="0 7" to="0 0" begin="'+t+'s" dur=".38s" fill="freeze"/>'+content+'</g>'
-  const box=(x,y,w,h,text,c=gold,sz=14)=>panel(x,y,w,h,c)+label(x+w/2,y+h/2+sz*.35,text,sz,[ink,'#32477a','#203765'].includes(c)?snow:ink)
-  const pane=panel(12,59,336,139,'#132958',14)
-  const icon=(g,x,y)=>at(x,y,'<g stroke="'+ink+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none">'+glyph[g]+'</g>')
-  let out=pane
-  if(f.key==='n0'){
-   const jobs=['Application','Presentation','Session','Transport','Network','Data link','Physical']
-   const hot=[[0],[0,1,2],[3],[4,5,6],[6,5,4,3,2,1,0]][i]
-   out+=icon('P',55,121)+icon('P',305,121)+label(55,170,'You',14)+label(305,170,'Friend',14)
-   for(const [j,job] of jobs.entries()){
-    const name=(7-j)+'   '+job,y=63+j*19
-    out+=box(104,y,152,17,name,'#32477a',12)
-    if(hot.includes(j))out+=enter(box(104,y,152,17,name,i===4?aqua:gold,12),hot.indexOf(j)*(i===4?.68:1.3))
-   }
-   return out
-  }
-  if(f.key==='n5'){
-   const pts=[[[90,126],[270,126]],[[76,171],[180,85],[284,171]],[[79,88],[282,88],[282,167],[79,167]]][i]
-   let k=0
-   for(const [j,[x,y]] of pts.entries())for(const [u,v] of pts.slice(0,j)){
-    out+=enter('<path d="M'+x+' '+y+' L'+u+' '+v+'" stroke="'+aqua+'" stroke-width="4" stroke-linecap="round"/>',k++*.62)
-   }
-   return out+pts.map(([x,y],n)=>icon('H',x,y)+label(x,y+7,'ABCD'[n],14,ink)).join('')
-  }
-  if(f.key==='n6'||f.key==='l1'){
-   const subnet=f.key==='n6'
-   out+=label(180,81,subnet?(i<2?'32 bits in one address':'32 addresses in the block'):'256 addresses in four blocks',14)
-   for(let j=0;j<32;j++){
-    const free=j>=27,reserved=j===0||j===31
-    const c=subnet?(i<2?(free?gold:blue):(i===3&&reserved?pink:aqua)):[blue,gold,aqua,'#c8adff'][j>>3]
-    const bit=i<2&&subnet, x=27+j%8*39,y=89+(j>>3)*25
-    const tile=box(x,y,34,21,bit?(free?'?':'•'):subnet?String(j):j%8===0?String(j*8):j%8===7?String(j*8+7):'·',c,12)
-    out+=enter(tile,bit&&free?2+(j-27)*.42:!subnet?(j>>3)*.9:i===2?Math.log2(j+1)*.75:j*.03)
-   }
-   return out
-  }
-  if(f.key==='e1'){
-   const parts=[['shop','.example','.com'],['Browser','Resolver','Cache'],['Root','.com','Authority'],['Shop','Alias','Edge name'],['A','or','AAAA']][i]
-   const details=['Subdomain   ·   Domain label   ·   Top level','Can we reuse a saved answer?','Follow each referral to the next server','An alias points to a name','IPv4 address                    IPv6 address'][i]
-   out+=label(180,84,i?'Who can answer?':'Read from right to left',15,aqua)
-   parts.forEach((v,k)=>{
-    out+=enter(box(21+k*109,101,100,41,v,[blue,'#c8adff',gold][k],15),(i?k:2-k)*1.08)
-   })
-   return out+enter(label(180,174,details,13),2.8)
-  }
-  if(f.key==='e3'){
-   const cards=[['Visitor','…'],['Edge',i===0?'Asking':i===4?'Stale':'£4'],['Origin',i<2?'£4':'£5']]
-   if(i===3)cards[0][1]='£4'
-   cards.forEach(([name,price],j)=>{
-    const x=24+j*109
-    out+=label(x+46,88,name,14)+panel(x,102,93,68,'#32477a')
-    out+=enter(label(x+46,145,price,price.length>2?17:27,price==='£5'?gold:price==='Stale'?pink:aqua),j===[1,1,2,0,1][i]?1.9:0)
-   })
-   return out
-  }
-  if(f.key==='t2'||f.key==='t0'||f.key==='t1'){
-   const lines={
-    t2:[['$ terraform init','Providers installed','Ready to work'],['$ terraform validate','Configuration valid','Service still untested'],['$ terraform plan','− 1 resource to destroy','Stop and check the deletion'],['$ terraform apply saved.plan','Corrected plan approved','Now test the shop'],['$ terraform plan','No changes','Check a real customer journey']],
-    t0:[['Desired state','Cache the menu for 5 minutes','Save the configuration'],['Compare with the shop','Current   60 s   →   Desired   300 s','Review the difference'],['After approval','Apply the change','Verify the new 300 s rule']],
-    t1:[['Configuration','Menu lifetime = 300 seconds','Provider translates the request'],['Provider → Service','Request a change to the rule','Check the account permissions'],['Terraform state','Menu rule  ↔  object 42','Keep this mapping private']]
-   }[f.key][i]
-   return out+'<circle cx="31" cy="75" r="4" fill="'+pink+'"/><circle cx="45" cy="75" r="4" fill="'+gold+'"/><circle cx="59" cy="75" r="4" fill="'+aqua+'"/>'+lines.map((l,k)=>enter(label(180,105+k*34,l,Math.min(17,470/l.length),k===0?aqua:k===1?gold:snow),k*1.4)).join('')
-  }
-  if(f.key==='n23'){
-   for(let r=0;r<2;r++){
-    out+=label(180,82+63*r,r===0?'Sent':i===2?'After buffering':'Received',14)
-    for(let j=0;j<10;j++)out+=enter(panel(35+j*30+(r&&i===1&&j%2?16:0),91+r*63,9,22,r?gold:aqua,4),j*.38+r*(i===1&&j%2?.74:.5))
-   }
-   return out
-  }
-  return ''
- }
- function art(f,i,still=false){
-  const {move,title}=f.scenes[i],x=[58,180,302],a=+move[0],b=+move[1],hit=move.includes('!'),tone=hit?pink:move.includes('+')?aqua:gold
-  let focus=Number.isInteger(b)?b:a
-  const badge=hit?'×':move.includes('+')?'✓':''
-  const chart=board(f,i,still)
-  let out='<svg class="filmArt" viewBox="0 0 360 248" role="img" aria-label="'+esc(chart?title+' — '+f.scenes[i].text:title+' — '+f.actors[a][1]+(focus!==a?(hit?' blocked on the way to ':' to ')+f.actors[focus][1]:''))+'"><defs><linearGradient id="skyFilm" x2="0" y2="1"><stop stop-color="#101d50"/><stop offset="1" stop-color="#6679d1"/></linearGradient></defs>'+sky
-  out+='<rect x="14" y="13" width="332" height="40" rx="13" fill="#102049" opacity=".86"/>'+label(180,39,title,Math.min(18,535/title.length),tone)
-  if(chart)return out+chart+strip(f,i,still)+'</svg>'
-  out+='<path d="M58 127H302" stroke="#94adf1" stroke-width="3" stroke-dasharray="5 5"/>'
-  let parcel=''
-  if(focus!==a){
-   const side=Math.sign(b-a),from=x[a]+side*19,to=x[b]-side*19,high=Math.abs(b-a)===2?10:49
-   const path='M'+from+' 106 Q'+((from+to)/2)+' '+high+' '+to+' 106'
-   out+='<path d="'+path+'" fill="none" stroke="'+tone+'" stroke-width="3.5" stroke-dasharray="5 6" stroke-linecap="round"/>'
-   out+='<path d="M0 0L-13 -6 -2 -14z" transform="translate('+to+' 109) scale('+side+' 1)" fill="'+tone+'"/>'
-   parcel='<g '+(still?'transform="translate('+((from+to)/2)+' '+((high+106)/2)+')"':'')+'>'+(still?'':'<animateMotion dur="4.5s" fill="freeze" path="'+path+'" keyPoints="0;'+(hit?'.62;.62':'1;1')+'" keyTimes="0;.75;1" calcMode="linear"/>')+'<rect x="-11" y="-8" width="22" height="16" rx="3" fill="'+tone+'" stroke="'+ink+'" stroke-width="2"/><path d="M-9 -6L0 1 9 -6" fill="none" stroke="'+ink+'" stroke-width="2"/></g>'
-  }
-  f.actors.forEach(([g,name],j)=>{
-   const live=j===focus,active=live||j===a
-   out+='<g transform="translate('+x[j]+' 126)" opacity="'+(active?1:.72)+'">'
-   if(live)out+='<circle r="35" fill="'+tone+'" fill-opacity=".15" stroke="'+tone+'" stroke-width="2">'+(still?'':'<animate attributeName="r" values="31;39;35" dur="1s" begin="'+(focus===a?0:3)+'s" fill="freeze"/>')+'</circle>'
-   out+='<path d="M-35 26h70v9l-7 5h-56l-7-5z" fill="#12234e"/><rect x="-35" y="25" width="70" height="7" rx="3" fill="'+(active?tone:'#90acf0')+'"/><g stroke="'+ink+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none">'+(live&&!still?'<animateTransform attributeName="transform" type="translate" values="0 0;0 -6;0 0" dur="1s" begin="'+(focus===a?0:3)+'s" fill="freeze"/>':'')+glyph[g]+'</g>'
-   if(live&&badge)out+='<circle cx="23" cy="-23" r="12" stroke="'+ink+'" stroke-width="2" fill="'+tone+'"/>'+label(23,-17,badge,18,ink)
-   out+=label(0,64,name,Math.min(14,158/name.length),live?tone:snow)+'</g>'
-  })
-  return out+parcel+strip(f,i,still)+'</svg>'
- }
-
+ const art=(f,i,still=false)=>lessonPicture(f,i,still,glyph)
  const sound=window.speechSynthesis,canSpeak=!!sound&&!!window.SpeechSynthesisUtterance
  const still=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
  const voices=()=>canSpeak?sound.getVoices().filter(v=>/^en([-_]|$)/i.test(v.lang)).sort((a,b)=>(b.lang==='en-GB')-(a.lang==='en-GB')||Number(b.localService)-Number(a.localService)):[]
  const root=()=>$('#filmRoom')
- let f,index,playing=false,generation=0,clock,watchdog,utterance,fromList=false,quiet=false,filter='',answers,feedback=''
+ let f,index,held=false,playing=false,generation=0,clock,watchdog,utterance,fromList=false,quiet=false,filter='',answers,feedback=''
  function spoken(s){
   return s.replace(/AAAA/g,'quad A').replace(/\bdm\b/g,'D M').replace(/\*\.example\.com/g,'star dot example dot com').replace(/([\w.]+)\.example\.com/g,(_,n)=>n.replaceAll('.',' dot ')+' dot example dot com')
    .replace(/\b(OSI|TCP|IP|DNS|DHCP|HTTPS|VPN|MAC|HCL|API|AI|RTO|RPO|TTL|HCP|UDP|CLI|ID|URL|TLS|SNI|SSH|MFA|WAF|VM|CDN)\b/g,m=>m.split('').join(' '))
@@ -373,26 +228,51 @@ const Cinema=(()=>{
   $('#filmVoice').disabled=!studio&&!options.length
  }
  function tools(){
+  const mode=$('#filmMode')
+  mode.hidden=index===f.scenes.length
+  mode.textContent=prefs.step?'Step by step ✓':'Pause each step'
+  mode.setAttribute('aria-pressed',String(!!prefs.step))
+  mode.setAttribute('aria-label',prefs.step?'Step by step. Switch to auto play':'Pause each step')
   $('#filmAudio').textContent=quiet?'Retry voice':prefs.muted?'Voice off':'Voice on'
   $('#filmAudio').setAttribute('aria-pressed',String(!quiet&&!prefs.muted))
-  $('#filmPlay').textContent=playing?'Ⅱ  Pause':track?'▶  Resume':feedback&&prefs.muted?'▶  Replay':'▶  Replay line'
-  $('#filmPlay').setAttribute('aria-label',playing?'Pause':track?'Resume':'Replay current line')
+  $('#filmPlay').textContent=held?(index===f.scenes.length-1?'Try the question →':'Next scene →'):playing?'Ⅱ  Pause':track?'▶  Resume':feedback&&prefs.muted?'▶  Replay':'▶  Replay line'
+  $('#filmPlay').setAttribute('aria-label',held?(index===f.scenes.length-1?'Try the question':'Continue to next scene'):playing?'Pause':track?'Resume':'Replay current line')
   $('.filmPrev').disabled=index===0;$('.filmNext').disabled=index===f.scenes.length
  }
  function scene(n,run=true){
   if(!f||n<0||n>f.scenes.length)return
-  stop();index=n;playing=run;feedback=''
+  stop();held=false;index=n;playing=run;feedback=''
   const test=n===f.scenes.length,c=f.scenes[n],line=test?examples[f.key][1]:c.text
   $('#filmStage').innerHTML=test?'':art(f,n,still())
+  if(!test&&!still()&&!usesTrack()){
+   const seconds=Math.max(5.3,line.split(/\s+/).length*.403/prefs.rate)
+   const svg=$('.filmArt')
+   if(svg?.setCurrentTime&&window.requestAnimationFrame){
+    const start=Date.now()
+    svg.pauseAnimations()
+    const tick=()=>{
+     if(!playing||svg!==$('.filmArt'))return
+     const p=Math.min(1,(Date.now()-start)/(seconds*1000))
+     svg.setCurrentTime(p*6)
+     if(p<1)frame=window.requestAnimationFrame(tick)
+    }
+    tick()
+   }
+  }
   root().scrollTop=0
-  $('#filmLines').innerHTML='<div class="filmCue"><small>'+(test?'YOUR TURN':('SCENE '+(n+1)+' / '+f.scenes.length))+'</small><small id="filmTime"></small></div><p>'+phrases(line)+'</p>'
+  $('#filmLines').innerHTML='<div class="filmCue"><small>'+(test?'YOUR TURN':('SCENE '+(n+1)+' / '+f.scenes.length))+'</small><button type="button" id="filmMode" onclick="Cinema.mode()"></button><small id="filmTime"></small></div><p>'+phrases(line)+'</p>'
   $('#filmSteps').innerHTML=[...f.scenes,null].map((_,i)=>'<button type="button" aria-label="'+(_?'Scene '+(i+1):'Quick check')+'" aria-pressed="'+(i===n)+'" onclick="Cinema.scene('+i+')"><i class="'+(i<=n?'lit':'')+'">'+(i===n&&usesTrack()?'<b id="filmElapsed"></b>':'')+'</i></button>').join('')
   $('#filmStatus').textContent=quiet?'Captions only. Check your English speech settings, then retry.':''
   $('#filmQuiz').innerHTML=test?question():''
   tools()
   if(!run){$('.filmArt')?.pauseAnimations?.();return}
   narrate(test&&!usesTrack()?line+' First option. '+answers[0]+'. Second option. '+answers[1]+'.':line,()=>{
-   if(!test)scene(index+1)
+   if(!test&&!still())$('.filmArt')?.setCurrentTime?.(6)
+   if(!test&&prefs.step){
+    playing=false;held=true
+    $('.filmArt')?.pauseAnimations?.()
+    tools()
+   }else if(!test)scene(index+1)
    else {playing=false;tools()}
   })
  }
@@ -404,6 +284,7 @@ const Cinema=(()=>{
   narrate(feedback||examples[f.key][1]+(usesTrack()?'':' First option. '+answers[0]+'. Second option. '+answers[1]+'.'),()=>{playing=false;tools()})
  }
  function toggle(){
+  if(held)return scene(index+1)
   if(track){
    playing=!playing
    if(playing)startAudio()
@@ -420,11 +301,17 @@ const Cinema=(()=>{
  function mute(){
   prefs.muted=quiet?false:!prefs.muted;quiet=false;save()
   tools()
+  if(held)return
   if(playing||!prefs.muted)replay()
   else if(track){stop();tools()}
  }
  function voice(v){prefs.voice=v;prefs.muted=false;quiet=false;save();replay()}
  function speed(v){if(![.75,1,1.25,1.5].includes(+v))return;prefs.rate=+v;save();if(track)studio.playbackRate=prefs.rate;else if(playing)replay()}
+ function mode(){
+  prefs.step=!prefs.step;save()
+  if(!prefs.step&&held)return scene(index+1)
+  tools()
+ }
  function skip(by){scene(index+by)}
  function question(){
   const [story,,a,b]=examples[f.key]
@@ -449,6 +336,6 @@ const Cinema=(()=>{
  document.addEventListener?.('visibilitychange',()=>{if(document.hidden&&playing)toggle()})
  window.addEventListener?.('pagehide',stop)
  window.addEventListener?.('hashchange',()=>{if(root()?.open)close()})
- return {entry,list,search,open,close,scene,skip,toggle,speed,mute,voice,answer,films,art,spoken}
+ return {entry,list,search,open,close,scene,mode,skip,toggle,speed,mute,voice,answer,films,art,spoken}
 })()
 

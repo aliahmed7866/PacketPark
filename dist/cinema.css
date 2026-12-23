@@ -67,3 +67,12 @@ article .filmEntry:hover{border-color:#766bf3}
 #filmRoom .filmView:has(.filmArt) #filmLines{min-height:130px}
 @media(max-width:360px){#filmRoom .filmPrefs :is(select,button){font-size:12px;padding:6px 3px}#filmRoom .filmPrefs{gap:4px;grid-template-columns:auto 56px minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){#filmElapsed{display:none!important}}
+#filmRoom #filmMode{background:#eeedff;border:1px solid #dad7ff;border-radius:16px;color:#43399f;font-size:12px;min-height:33px;padding:6px 12px;margin:0 auto 0 0}
+#filmRoom #filmMode[aria-pressed=true]{color:#0b5d50;border-color:#91ddce;background:#d9faf1}
+#filmRoom #filmMode[hidden]{display:none}
+#filmRoom .filmArt{background:#112347}
+#filmRoom .filmCue{gap:12px}
+#filmRoom #filmLines{padding:7px 2px 4px}
+#filmRoom #filmLines p{margin:4px 0 7px}
+#filmRoom .filmArt text{letter-spacing:0}
+@media(max-width:360px){#filmRoom #filmPlay{font-size:14px}}
