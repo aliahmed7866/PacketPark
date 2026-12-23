@@ -1,0 +1,39 @@
+name: Build Packet Park narration
+on:
+  workflow_dispatch:
+  push:
+    branches: [lesson-narration]
+    paths: ['narration/**', '.github/workflows/narrate.yml']
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      matrix:
+        shard: [0, 1, 2, 3]
+    env:
+      SHARD: ${{ matrix.shard }}
+      PARTS: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare speech engine
+        run: |
+          pip install kokoro-onnx==0.4.9 lameenc==1.8.1
+          url=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1
+          for asset in kokoro-v1.0.onnx voices-v1.0.bin; do
+            curl -fsSL --retry 2 "$url/$asset" -o "$asset"
+          done
+      - run: python narration/render.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: narration-${{ matrix.shard }}
+          path: tracks/
+          retention-days: 3
+          if-no-files-found: error
