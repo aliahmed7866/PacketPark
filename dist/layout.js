@@ -74,9 +74,9 @@ const Layout=(()=>{
   return '<h2 class=groupTitle>Quick practice</h2>'+retries+'<div class=tileGrid>'+
    tileLink(1,'Flashcards',Object.keys(state.flash.rounds).length?'Resume a round':due?due+' due for review':'Review a deck or play a game','Cards.open()')+
    tileLink(0,'Mixed quiz','10 Network+ questions with feedback','quiz(shuffle(bank).slice(0,10))')+'</div>'+
-   Plus.tile('test')+fold('Exam practice',
+   btn('<span class="spMark spMark1">'+icon(6)+'</span><span><strong>Network+ exam room</strong><small>'+(examState.active?'Resume your session':scenarios.length+' cases · '+tickets.length+' tickets and timed practice')+'</small></span>'+icon(4),'examHub()','spTile')+
+   Plus.tile('test')+fold('More exam practice',
    row(6,'Can you apply it?',status,'Checkpoint.open()')+
-   row(4,'Network+ exam room',examState.active?'Resume your session':'Timed mini exam and hands-on tasks','examHub()')+
    row(3,'Terraform Associate',learn.trial?'Resume your timed test':'Timed test and topic review','workshop(7)'))+
    fold('Quiz by Network+ domain',domains.map((t,i)=>row(i+1,t,group(i).length*3+' questions','quiz(shuffle(group('+i+').flatMap(l=>l.qs)))')).join(''))+
    fold('Clues & stamps',Clues.entry()+StampBook.entry())+

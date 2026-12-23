@@ -2,6 +2,9 @@
 const Plus=(()=>{
  const data=state.plus??={done:[],labs:[],review:[],run:null,last:null,best:null,history:[],answers:{},needs:[]}
  const esc=htmlSafe, U=plusUnits, Q=plusBank, L=plusLabs
+ const practiceCases=Q.filter(q=>!q.check)
+ // Earlier versions stored only the last answers and review IDs without answer details.
+ Catalogue.init(data,(data.last?.rows||[]).filter(s=>s.a!==null).map(s=>s.i))
  const domain=d=>U.filter(u=>u.d===d)
  const solved=u=>data.done.includes(u.i)
  const next=()=>U.find(u=>data.needs.includes(u.i)&&!solved(u))||U.find(u=>!solved(u))
@@ -15,7 +18,7 @@ const Plus=(()=>{
  function tile(where='learn'){
   const u=next(),run=data.run
   const [title,sub,path]=where==='labs'?['Security+ labs',data.labs.length+'/5 solved · Investigate and respond','labs']:
-   where==='test'?['Security+ practice',run?'Resume saved questions':'Timed mock, drills and review','practice']:
+   where==='test'?['Security+ practice',run?'Resume saved questions':practiceCases.length+' cases · timed mock and review','practice']:
    ['Security+ · SY0-801',levels()+' lessons'+(u?' · '+u.title:' · Practise your skills'),'']
   return link(symbol(0)+'<span><strong>'+title+'</strong><small>'+sub+'</small></span>'+icon(4),path,'spTile')
  }
@@ -71,6 +74,7 @@ const Plus=(()=>{
     '<details class=spTerms><summary>Key terms</summary><dl>'+plusTerms[u.id].map(([t,m])=>'<dt>'+esc(t)+'</dt><dd>'+esc(m)+'</dd>').join('')+'</dl></details></div></div>'+
    takeaway+
    '<div id=spCheck>'+heading('Your call',solved(u)?'Passed':'10 XP')+'<h2>'+esc(q.q)+'</h2>'+options(q,order,'Plus.check',checked,show)+feedback+'</div>'+
+   (show&&!checked&&!data.run?btn('Practise this topic · 4 cases','Plus.start(8,'+i+')','spLink'):'')+
    (lab>=0&&(!show||checked||data.labs.includes(lab))?link('Lab · '+L[lab].title,'lab/'+lab):'')+extra+
    (show&&!checked&&lab>=0&&after?link('Next lesson →',after.id):''),0,true)
   if(show){$('.spFeedback')?.focus?.({preventScroll:true});$('#spCheck')?.scrollIntoView?.({block:'nearest'})}
@@ -124,26 +128,27 @@ const Plus=(()=>{
   lab(activeLab,true)
  }
  function practice(filter=0){
-  const pool=Q.filter(q=>q.i%3&&(!filter||U[q.u].d===filter-1))
+  const pool=practiceCases.filter(q=>!filter||U[q.u].d===filter-1)
   const headingText=filter?plusDomains[filter-1][0]:'Security+'
   const resume=data.run
   if(resume&&expired(resume))return submit(true)
   render(headingText,tab('practice')+(resume?hero('Saved attempt',esc(resume.title),resume.until?'Time keeps running while you are away.':'Continue from question '+Math.min(resume.rows.length,resume.at+1)+'.',link('Resume attempt →','test','primary')):
    filter?hero('Domain '+filter, pool.length+' practice cases','Work at your own pace. Review the reasoning at the end.',btn('Start practice →','Plus.start('+filter+')')):
    hero('SY0-801 · 37 minutes','Timed mini mock','37 questions across five domains. The timer continues if you leave.',btn('Start timed mock →','Plus.start(0)')))+
+   Catalogue.summary(data,pool)+
    (data.last?link('Last feedback · '+data.last.score+'/'+data.last.rows.length,'results'):'')+
    (!resume&&!filter?btn('Five quick questions','Plus.start(6)','spLink'):'')+
    (!resume&&data.review.length?btn('Review missed & flagged · '+data.review.length,'Plus.start(7)','spLink'):'')+
-   cards()+(!filter&&!resume?Layout.fold('Practise one domain',plusDomains.map(([t],d)=>link(t,'practice/'+(d+1))).join('')):'')+
-   '<p class=spFine>54 original practice questions, separate from the lesson checks. The timed mix approximates the exam weights. Sets can overlap. Scores are raw counts, not a prediction of the official result.</p>',2)
+   (!resume&&!filter?Layout.fold('Practise by domain or topic',Catalogue.browse(data,pool,true)):'')+cards()+
+   '<p class=spFine>'+practiceCases.length+' original practice questions, separate from the lesson checks. The timed mix approximates the exam weights. Sets can overlap. Scores are raw counts, not a prediction of the official result.</p>',2)
  }
  // Timed mix uses the nearest feasible distribution with a held-out pool per domain.
- function start(kind){
+ function start(kind,unit){
   if(data.run)return to('test')
-  const pickDomain=(d,n)=>shuffle(Q.filter(q=>q.i%3&&U[q.u].d===d)).slice(0,n).map(q=>q.i)
-  const ids=kind===7?data.review.slice():kind>0&&kind<6?pickDomain(kind-1,100):plusDomains.flatMap((_,d)=>pickDomain(d,kind===6?1:[6,9,7,10,5][d]))
+  const pickDomain=(d,n)=>Catalogue.pick(data,practiceCases.filter(q=>U[q.u].d===d),n).map(q=>q.i)
+  const ids=kind===8?practiceCases.filter(q=>q.u===unit).map(q=>q.i):kind===7?data.review.slice():kind>0&&kind<6?pickDomain(kind-1,100):plusDomains.flatMap((_,d)=>pickDomain(d,kind===6?1:[6,9,7,10,5][d]))
   if(!ids.length)return practice()
-  data.run={title:kind===7?'Targeted review':kind===6?'Quick five':kind?'Domain '+kind:'Timed mini mock',kind,at:0,until:kind?null:Date.now()+37*60000,rows:shuffle(ids).map(i=>({i,order:fresh(),a:null,flag:false}))}
+  data.run={title:kind===8?U[unit].id+' · '+U[unit].title:kind===7?'Targeted review':kind===6?'Quick five':kind?'Domain '+kind:'Timed mini mock',kind,at:0,until:kind?null:Date.now()+37*60000,rows:shuffle(ids).map(i=>({i,order:fresh(),a:null,flag:false}))}
   save();to('test')
  }
  let timer
@@ -193,6 +198,7 @@ const Plus=(()=>{
   stop()
   const queue=new Set(data.review)
   for(const s of r.rows)if(s.a!==0||s.flag)queue.add(s.i);else queue.delete(s.i)
+  for(const s of r.rows)if(s.a!==null)Catalogue.record(data,s.i)
   data.review=[...queue]
   r.score=r.rows.filter(s=>s.a===0).length;r.timeout=!!expired(r)
   if(!r.kind){
@@ -204,7 +210,9 @@ const Plus=(()=>{
  function report(){
   const r=data.last;if(!r)return to('practice',true)
   const misses=r.rows.filter(s=>s.a!==0||s.flag)
-  const focus=misses.map(s=>U[Q[s.i].u]).sort((a,b)=>misses.filter(s=>Q[s.i].u===b.i&&s.a!==0).length-misses.filter(s=>Q[s.i].u===a.i&&s.a!==0).length)[0]
+  const missCounts=U.map(()=>0)
+  for(const s of misses)if(s.a!==0)missCounts[Q[s.i].u]++
+  const focus=misses.map(s=>U[Q[s.i].u]).sort((a,b)=>missCounts[b.i]-missCounts[a.i])[0]
   const review=s=>{
    const q=Q[s.i],u=U[q.u]
    return '<details class=spReview><summary>'+(s.a===0?'✓ ':s.a===null?'Skipped · ':'Missed · ')+u.id+' '+esc(u.title)+(s.flag?' ⚑':'')+'</summary><b>'+esc(q.q)+'</b><p>Your choice · '+(s.a===null?'Skipped':esc(q.options[s.a]))+'</p><strong>Best answer · '+esc(q.options[0])+'</strong><p>'+esc(q.why)+'</p>'+link('Review lesson →',u.id)+'</details>'
@@ -219,7 +227,7 @@ const Plus=(()=>{
     heading('Answer review','Misses first')+[...misses,...r.rows.filter(s=>!misses.includes(s))].map(review).join(''),2)
  }
  function progress(){
-  return Layout.fold('Security+ · '+levels()+' lessons',heading('Field labs',data.labs.length+' / 5')+heading('Best timed mock',data.best===null?'No attempts':data.best+' / 37')+
+  return Layout.fold('Security+ · '+levels()+' lessons',Catalogue.summary(data,practiceCases)+heading('Field labs',data.labs.length+' / 5')+heading('Best timed mock',data.best===null?'No attempts':data.best+' / 37')+
    (data.history.length?'<p>Recent timed scores out of 37, newest first · '+data.history.join(' · ')+'</p>':'')+
    link('Open Security+ →','')+link('Practice · '+data.review.length+' to revisit','practice'))
  }

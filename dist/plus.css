@@ -106,3 +106,9 @@ article.activity .spHero button.primary:not(:disabled){grid-column:1/-1;backgrou
 .spGauge i{display:block;height:100%;border-radius:6px;background:var(--sea)}
 .spGauge b{position:absolute;top:-2px;height:14px;border-left:2px solid #203e51}
 .spGauge.over i{background:#c46a21}
+.bankMeter{display:flex;align-items:baseline;flex-wrap:wrap;justify-content:space-between;gap:4px 8px;margin:18px 0 8px;font-size:15px;color:#134257}
+.bankMeter small{font-size:13px;color:#496279}
+.bankTopics .spRow small{margin-top:4px}
+.bankTopics .spRow span{min-width:0;overflow-wrap:anywhere}
+.bankTopics .spGroup>summary span:nth-child(2){min-width:0}
+.bankTopics .spGroup>summary b{font-variant-numeric:tabular-nums}

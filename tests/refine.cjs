@@ -89,8 +89,8 @@ expiredTest=false
 for(let n=0;n<2;n++){
  examState.active={at:0,end:0,rows:allItems.map(q=>({id:q.i,picks:q.parts?[0,0,0]:Array.from({length:q.n},(_,j)=>j)}))}
  submitExam(false)
- assert.equal(examState.runs[0].score,34)
- assert.equal(examState.correct.length,34)
+ assert.equal(examState.runs[0].score,84)
+ assert.equal(examState.correct.length,84)
 }
 trialReview=()=>{}
 for(let n=0;n<2;n++){
@@ -100,11 +100,11 @@ for(let n=0;n<2;n++){
  assert.equal(learn.lastTest.score,36)
  assert.equal(learn.correct.length,36)
 }
-assert.equal(parkXP(),560+330+360+30)
+assert.equal(parkXP(),560+830+360+30)
 save()
 `)
 run(`
-assert.equal(parkXP(),1280)
+assert.equal(parkXP(),1780)
 assert.equal(dmState.passed,9)
 assert.equal(state.rescue.attempts,24)
 assert.match(Rescue.report(),/24 \\/ 24 rescue stars/)
@@ -129,7 +129,7 @@ for(let i of [2,0,1,3]){
 }
 assert.match($('#express').innerHTML,/Route complete/)
 `)
-run(`assert.equal(state.express.length,4);assert.equal(parkXP(),1320)`)
+run(`assert.equal(state.express.length,4);assert.equal(parkXP(),1820)`)
 console.log('Passed the four Packet Express stops, replay limit, saved progress, screen renders, 24 rescues, 9 delivery tickets, both exam timers and XP checks')
 
 // Advance through local calendar days, reloading the app between sessions.

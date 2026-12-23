@@ -20,8 +20,8 @@ run(`
  const expected=[3,6,4,8,6].flatMap((n,d)=>Array.from({length:n},(_,i)=>(d+1)+'.'+(i+1)))
  assert.deepEqual(plusUnits.map(u=>u.id),expected)
  assert.deepEqual(plusDomains.map(d=>d[1]),[16,24,19,27,14])
- assert.equal(plusBank.length,81)
- assert.equal(new Set(plusBank.map(q=>q.q)).size,81)
+ assert.equal(plusBank.length,135)
+ assert.equal(new Set(plusBank.map(q=>q.q)).size,135)
  assert.equal(parkXP(),0)
  home();assert.ok(main.innerHTML.includes('Security+'))
  Layout.find('prompt injection')
@@ -85,7 +85,7 @@ run(`
  Plus.start(0)
  assert.deepEqual(plusDomains.map((_,d)=>data.run.rows.filter(s=>plusUnits[plusBank[s.i].u].d===d).length),[6,9,7,10,5])
  assert.equal(new Set(data.run.rows.map(r=>r.i)).size,37)
- assert.ok(data.run.rows.every(s=>s.i%3&&new Set(s.order).size===4))
+ assert.ok(data.run.rows.every(s=>!plusBank[s.i].check&&new Set(s.order).size===4))
  Plus.pick(0);Plus.flag();Plus.test(1);Plus.pick(3)
  Plus.test(2);Plus.to('practice')
 `)
@@ -112,7 +112,7 @@ run(`
  assert.equal(data.review.length,0)
  for(let i=1;i<=6;i++){
   Plus.start(i)
-  assert.equal(data.run.rows.length,[0,6,12,8,16,12,5][i])
+  assert.equal(data.run.rows.length,[0,12,24,16,32,24,5][i])
   Plus.test(data.run.rows.length);Plus.submit()
  }
  Plus.start(0);data.run.until=Date.now()-1
@@ -121,4 +121,4 @@ run(`
  assert.equal(data.last.score,0);assert.equal(data.best,35)
  assert.equal(parkXP(),425)
 `)
-console.log('Passed all Security+ units, three depths, 81 scenarios, five lab solutions, XP, resume, timeout, review, isolation and 94 teach-back prompts')
+console.log('Passed all Security+ units, three depths, 135 scenarios, five lab solutions, XP, resume, timeout, review, isolation and 94 teach-back prompts')

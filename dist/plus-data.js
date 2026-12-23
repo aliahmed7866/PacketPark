@@ -122,7 +122,7 @@ const plusBank=`1.1|A door sensor sends an alert after an unauthorised entry. Wh
 5.6|Which metric most directly tests whether staff report suspicious messages sooner after training?|Median time to report|Total training slides|Number of enrolled devices|Average mailbox storage per employee|Elapsed time measures speed of reporting. Compare like-for-like exercises and also check reporting rates to avoid overlooking unreported messages.
 5.6|A staff member admits opening a suspicious attachment. What response best supports early reporting and containment?|Thank them and initiate response|Wait until a symptom confirms infection|Ask them to delete the original evidence|Name them publicly|Rapid reporting lets responders assess exposure while evidence is fresh. Blame discourages disclosure and deletion can hinder investigation.`.split('\n').map((line,i)=>{
  const [id,q,...parts]=line.split('|'),why=parts.pop()
- return {i,id,q,options:parts,why,u:plusUnits.findIndex(u=>u.id===id)}
+ return {i,id,q,check:i%3===0,options:parts,why,u:plusUnits.findIndex(u=>u.id===id)}
 })
 
 // Short distinctions for terms that are easy to confuse during a case.
@@ -154,4 +154,7 @@ const plusTerms={
  '5.4':[['Minimisation','Collect only what the task needs.'],['Retention','How long information is kept.'],['Legal hold','A requirement to preserve relevant records despite normal deletion dates.']],
  '5.5':[['Scope','What services, locations and time period the review covers.'],['Evidence','Records or observations that support a conclusion.'],['Finding','What the reviewer concludes by comparing evidence with requirements.']],
  '5.6':[['Report rate','The share of recipients who raised the alarm.'],['Time to report','How quickly the warning reached defenders.'],['Simulation','A controlled rehearsal that lets people practise safely.']]
+}
+for(const q of securityCases){
+ plusBank.push({...q,i:plusBank.length,check:false,u:plusUnits.findIndex(u=>u.id===q.id)})
 }

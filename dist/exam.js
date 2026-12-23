@@ -36,17 +36,54 @@ const tickets=[
 ].map(([id,t,q,intro,...parts],j)=>({id,t,q,intro,parts,i:items.length+j}))
 const allItems=items.concat(tickets),examState=state.exam
 examState.correct??=examState.seen.filter(i=>!examState.miss.includes(i))
-const examPromo=()=>'<div class=edgehead><div class=tag>Network+ · N10-009</div><h2>Exam room</h2><p>30 scenario questions and 4 practical tickets. Review every option after you submit.</p>'+btn(examState.active?'Resume session':'Choose a challenge','examHub()')+'</div>'
-function progressEdge(){return edgeRow()+'<div class=card><h2>Exam practice</h2>'+track(examState.seen.length,allItems.length)+'<p>'+examState.seen.length+' / 34 attempted · '+examState.miss.length+' to revisit</p>'+examState.runs.slice(0,4).map(x=>'<p>'+x.date+' · '+x.name+' · <b>'+x.score+'/'+x.total+'</b></p>').join('')+soft('Open exam room','examHub()')+'</div>'}
-function examHub(){if(examState.active?.end&&Date.now()>=examState.active.end)return submitExam(true);page(2,'Exam room',back('Practice','practice()')+(examState.last?soft('Last review','resultsExam()'):'')+(examState.active?'<div class=card><h2>'+examState.active.name+'</h2><p>Question '+Math.min(examState.active.at+1,examState.active.rows.length)+' of '+examState.active.rows.length+'. Your choices are saved on this device. A running timer continues when you leave.</p>'+btn('Resume','renderExam()')+'</div>':'<div class=edgehead><div class=tag>Timed mini exam</div><h2>12 tasks · 15 minutes</h2><p>Ten scenarios and two practical tickets. Flag uncertain answers, then review before time runs out. The clock continues if you leave.</p>'+btn('Begin timed exam','beginExam(-1)')+'</div><h2 class=section>Untimed practice</h2>'+(examState.miss.length?row(5,'Retry missed items',examState.miss.length+' to revisit','beginExam(-2)'):'')+row(0,'Practical tickets','4 multi-step tasks','beginExam(-3)')+['DNS','TLS','Cache','Policy','Core'].map((t,i)=>row([1,4,3,5,2][i],['Domains and DNS','TLS and certificates','CDN and caching','Security decisions','Network fundamentals'][i],items.filter(x=>x.t===t).length+' scenarios','beginExam('+i+')')).join(''))+'<p class=muted>Original study questions. Akamai examples extend the vendor-neutral syllabus. This mini exam uses one point per fully correct item. It does not predict a CompTIA scaled score.</p>')}
+Catalogue.init(examState,examState.seen)
+const scenarios=items.concat(networkCases.map((q,k)=>({...q,i:allItems.length+k})))
+allItems.push(...scenarios.slice(items.length))
+const topicNames=['DNS','TLS','Cache','Policy','Core']
+function progressEdge(){
+ return edgeRow()+'<div class=card><h2>Network+ exam practice</h2>'+Catalogue.summary(examState,allItems)+
+  '<p>'+examState.miss.length+' to revisit · includes '+tickets.length+' practical tickets</p>'+
+  examState.runs.slice(0,4).map(x=>'<p>'+x.date+' · '+x.name+' · <b>'+x.score+'/'+x.total+'</b></p>').join('')+soft('Open exam room','examHub()')+'</div>'
+}
+function examHub(){
+ clearInterval(tick)
+ const a=examState.active
+ if(a?.end&&Date.now()>=a.end)return submitExam(true)
+ const intro=back('Practice','Layout.go(3)')+(examState.last?soft('Last review','resultsExam()'):'')
+ if(a)return page(2,'Exam room',intro+'<div class=card><h2>'+a.name+'</h2><p>Question '+Math.min(a.at+1,a.rows.length)+' of '+a.rows.length+'. Your choices are saved on this device.'+(a.end?' The clock continues when you leave.':'')+'</p>'+btn('Resume','renderExam()')+'</div>')
+ page(2,'Exam room',intro+
+  '<div class=edgehead><div class=tag>Network+ · N10-009</div><h2>12 tasks · 15 minutes</h2><p>Two scenarios per domain and two practical tickets. The clock continues if you leave.</p>'+btn('Begin timed exam','beginExam(-1)')+'</div>'+
+  Catalogue.summary(examState,scenarios)+
+  '<div class=tidyRows>'+row(0,'Five quick questions','One per domain · untimed','beginExam(-4)')+
+  (examState.miss.length?row(5,'Retry missed items',examState.miss.length+' to revisit','beginExam(-2)'):'')+
+  row(1,'Practical tickets',tickets.length+' multi-step tasks','beginExam(-3)')+'</div>'+
+  Layout.fold('Practise by domain or topic',Catalogue.browse(examState,scenarios,false))+
+  Layout.fold('Original topic sets',topicNames.map((t,i)=>row([1,4,3,5,2][i],['Domains and DNS','TLS and certificates','CDN and caching','Security decisions','Network fundamentals'][i],items.filter(x=>x.t===t).length+' scenarios','beginExam('+i+')')).join(''))+
+  '<p class=muted>Original study material. Akamai examples extend the syllabus. Each fully correct task earns one point. Check every option after submission.</p>')
+}
 let tick
-function beginExam(n){if(examState.active)return renderExam();let a=n===-1?shuffle(items).slice(0,10).concat(shuffle(tickets).slice(0,2)):n===-2?shuffle(examState.miss.map(i=>allItems[i])):n===-3?shuffle(tickets):shuffle(items.filter(x=>x.t===['DNS','TLS','Cache','Policy','Core'][n]))
-if(!a.length)return examHub()
-examState.active={name:n===-1?'Timed mini exam':n===-2?'Review':n===-3?'Practical tickets':a[0].t+' practice',end:n===-1?Date.now()+900000:0,at:0,rows:a.map(q=>({id:q.i,picks:q.parts?[-1,-1,-1]:[],order:q.parts?q.parts.map(()=>shuffle([0,1,2])):shuffle(q.a.map((_,j)=>j)),flag:false}))};save();renderExam()}
+function beginExam(n,unit){
+ if(examState.active)return renderExam()
+ let a,name
+ const draw=(pool,k)=>Catalogue.pick(examState,pool,k)
+ if(n===-1||n===-4){
+  name=n===-1?'Timed mini exam':'Quick five'
+  a=shuffle(domains.flatMap((_,i)=>draw(scenarios.filter(q=>+q.id[0]===i+1),n===-1?2:1)))
+  if(n===-1)a.push(...draw(tickets,2))
+ }else if(n===-2){name='Review';a=shuffle(examState.miss.map(i=>allItems[i]))}
+ else if(n===-3){name='Practical tickets';a=shuffle(tickets)}
+ else if(n===20&&lessons[unit]){
+  const l=lessons[unit];name=l.id+' · '+l.title;a=shuffle(scenarios.filter(q=>q.id===l.id))
+ }else if(n>=10&&n<15){name=domains[n-10];a=shuffle(scenarios.filter(q=>+q.id[0]===n-9))}
+ else {name=topicNames[n]+' practice';a=shuffle(items.filter(x=>x.t===topicNames[n]))}
+ if(!a.length)return examHub()
+ examState.active={name,end:n===-1?Date.now()+900000:0,at:0,rows:a.map(q=>({id:q.i,picks:q.parts?[-1,-1,-1]:[],order:q.parts?q.parts.map(()=>shuffle([0,1,2])):shuffle(q.a.map((_,j)=>j)),flag:false}))}
+ save();renderExam()
+}
 function complete(r){let q=allItems[r.id];return q.parts?r.picks.every(n=>n>=0):r.picks.length===q.n}
 function passed(r){let q=allItems[r.id];return complete(r)&&(q.parts?r.picks.every(n=>n===0):r.picks.every(n=>n<q.n))}
 function clock(){let a=examState.active,el=$('#timer');if(!a||!el||!a.end){clearInterval(tick);return}let remain=Math.ceil((a.end-Date.now())/1000);if(remain<=0){submitExam(true);return}el.textContent='⏱ '+Math.floor(remain/60)+':'+String(remain%60).padStart(2,'0')}
-function renderExam(j){clearInterval(tick);let a=examState.active;if(!a)return examHub();if(j!=null)a.at=j;save();let i=a.at,r=a.rows[i],q=allItems[r?.id],numDone=a.rows.filter(complete).length,review=i===a.rows.length
+function renderExam(j){clearInterval(tick);let a=examState.active;if(!a)return examHub();if(examLocked())return;if(j!=null)a.at=j;save();let i=a.at,r=a.rows[i],q=allItems[r?.id],numDone=a.rows.filter(complete).length,review=i===a.rows.length
 let nav='<div class=ribbon>'+a.rows.map((x,k)=>btn(''+(k+1),'renderExam('+k+')','jump '+(x.flag?'flag ':'')+(k===i?'current ':'')+(complete(x)?'filled':''))).join('')+'</div><small>✓ Answered · Gold means flagged</small>'
 let body=review?'<h2>Ready to submit?</h2><p>'+numDone+' of '+i+' answered · '+a.rows.filter(x=>x.flag).length+' flagged. Unanswered items score zero. Tap a number to return.</p>'+nav+btn('Submit answers','submitExam(false)'):'<div class=tag>Question '+(i+1)+' / '+a.rows.length+' · '+(q.parts?'Practical ticket':q.n===2?'Select TWO':'Select ONE')+'</div><div class=case><h3>'+q.q+'</h3></div>'+(q.parts?ptext(q.intro)+q.parts.map((x,k)=>'<label>'+x[0]+'<select onchange="choosePart('+k+',this.value)"><option value="-1">Choose an action</option>'+r.order[k].map(v=>'<option value="'+v+'" '+(v===r.picks[k]?'selected':'')+'>'+x[v+1]+'</option>').join('')+'</select></label>').join(''):r.order.map((n,k)=>btn('<span class=letters>'+'ABCDE'[k]+'</span><span>'+q.a[n][0]+'</span>','chooseAnswer('+n+')','option answer '+(r.picks.includes(n)?'pick':''))).join(''))+'<div class=ribbon>'+(i?soft('Back','renderExam('+(i-1)+')'):'')+soft(r.flag?'★ Flagged':'☆ Flag','flagExam()')+btn(i===a.rows.length-1?'Review':'Next →','renderExam('+(i+1)+')')+'</div>'+soft('Review & submit','renderExam('+a.rows.length+')')+'<details><summary>Question navigator</summary>'+nav+'</details>'
 page(2,a.name,'<div class="flex wrap">'+back('Exam room','examHub()')+'<b class=push id=timer>'+(a.end?'':'Untimed')+'</b></div><div class=card>'+body+'</div>');if(a.end){tick=setInterval(clock,500);clock()}}
@@ -57,9 +94,16 @@ function examLocked(){
  return false
 }
 function choosePart(k,v){if(examLocked())return;let a=examState.active;a.rows[a.at].picks[k]=+v;save();$(".jump.current")?.classList.toggle("filled",complete(a.rows[a.at]))}
-function flagExam(){if(examLocked())return;let a=examState.active,r=a.rows[a.at];r.flag=!r.flag;renderExam()}
+function flagExam(){
+ if(examLocked())return
+ const a=examState.active,r=a.rows[a.at]
+ r.flag=!r.flag;save()
+ const flag=$('button[onclick="flagExam()"]')
+ if(flag){flag.textContent=r.flag?'★ Flagged':'☆ Flag';flag.setAttribute('aria-pressed',String(r.flag))}
+ $('.jump.current')?.classList.toggle('flag',r.flag)
+}
 function chooseAnswer(n){if(examLocked())return;let a=examState.active,r=a.rows[a.at],q=allItems[r.id];if(r.picks.includes(n))r.picks=r.picks.filter(x=>x!==n);else{if(r.picks.length===q.n)r.picks.shift();r.picks.push(n)}save();document.querySelectorAll('.answer').forEach((b,j)=>{let y=r.picks.includes(r.order[j]);b.classList.toggle('pick',y);b.setAttribute('aria-pressed',y)});let jump=$('.jump.current');if(jump)jump.classList.toggle('filled',complete(r))}
-function submitExam(expired){clearInterval(tick);let a=examState.active;if(!a)return;expired=expired||Boolean(a.end&&Date.now()>=a.end);let yes=a.rows.filter(passed).length;a.rows.forEach(r=>{if(passed(r)&&!examState.correct.includes(r.id))examState.correct.push(r.id);if(!examState.seen.includes(r.id))examState.seen.push(r.id);examState.miss=examState.miss.filter(i=>i!==r.id);if(!passed(r))examState.miss.push(r.id)})
+function submitExam(expired){clearInterval(tick);let a=examState.active;if(!a)return;expired=expired||Boolean(a.end&&Date.now()>=a.end);let yes=a.rows.filter(passed).length;a.rows.forEach(r=>{if(complete(r))Catalogue.record(examState,r.id);if(passed(r)&&!examState.correct.includes(r.id))examState.correct.push(r.id);if(complete(r)&&!examState.seen.includes(r.id))examState.seen.push(r.id);examState.miss=examState.miss.filter(i=>i!==r.id);if(!passed(r))examState.miss.push(r.id)})
 examState.runs.unshift({date:new Date().toLocaleDateString('en-GB'),name:a.name,score:yes,total:a.rows.length});examState.runs=examState.runs.slice(0,10);examState.last=a;delete examState.active;save();resultsExam(expired)}
 function resultsExam(expired=false){let a=examState.last,yes=a.rows.filter(passed).length
-page(2,'Exam review','<div class=card><div class=tag>'+(expired?'Time up · ':'')+a.name+'</div><h2>'+yes+' / '+a.rows.length+' correct · '+Math.round(100*yes/a.rows.length)+'%</h2>'+track(yes,a.rows.length)+Coach.revision(a.rows)+'<p>Expand a question to see the reasoning. Missed items stay in your review list until you answer correctly.</p>'+btn('Back to exam room','examHub()')+'</div>'+a.rows.map((r,i)=>{let q=allItems[r.id];return '<details><summary>'+(passed(r)?'✓':'Review')+' · '+(i+1)+'. '+q.q+'</summary><p class=tag>Objective '+q.id+'</p>'+(q.parts?ptext(q.intro)+q.parts.map((x,k)=>notice(r.picks[k]===0,'<b>'+x[0]+'</b><br>Your choice · '+(r.picks[k]<0?'Skipped':x[r.picks[k]+1])+'<br>Correct · '+x[1]+'<br>'+x[4])).join(''):(r.picks.length?'':'<p>Skipped</p>')+r.order.map(n=>'<div class="'+(n<q.n?'good':r.picks.includes(n)?'bad':'note')+'"><b>'+(n<q.n?'✓ Correct · ':'')+(r.picks.includes(n)?'Your choice · ':'')+q.a[n][0]+'</b><br>'+q.a[n][1]+'</div>').join(''))+soft('Study '+q.id,'lesson('+lessons.findIndex(l=>l.id===q.id)+')')+'</details>'}).join(''))}
+page(2,'Exam review','<div class=card><div class=tag>'+(expired?'Time up · ':'')+a.name+'</div><h2>'+yes+' / '+a.rows.length+' correct · '+Math.round(100*yes/a.rows.length)+'%</h2>'+track(yes,a.rows.length)+Coach.revision(a.rows)+'<p>Expand a question to see the reasoning. Missed items stay in your review list until you answer correctly.</p>'+btn('Back to exam room','examHub()')+'</div>'+a.rows.map((r,i)=>{let q=allItems[r.id];return '<details><summary>'+(passed(r)?'✓':'Review')+(r.flag?' ⚑':'')+' · '+(i+1)+'. '+q.q+'</summary><p class=tag>Objective '+q.id+'</p>'+(q.parts?ptext(q.intro)+q.parts.map((x,k)=>notice(r.picks[k]===0,'<b>'+x[0]+'</b><br>Your choice · '+(r.picks[k]<0?'Skipped':x[r.picks[k]+1])+'<br>Correct · '+x[1]+'<br>'+x[4])).join(''):(r.picks.length?'':'<p>Skipped</p>')+r.order.map(n=>'<div class="'+(n<q.n?'good':r.picks.includes(n)?'bad':'note')+'"><b>'+(n<q.n?'✓ Correct · ':'')+(r.picks.includes(n)?'Your choice · ':'')+q.a[n][0]+'</b><br>'+q.a[n][1]+'</div>').join(''))+soft('Study '+q.id,'lesson('+lessons.findIndex(l=>l.id===q.id)+')')+'</details>'}).join(''))}

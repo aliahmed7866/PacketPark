@@ -13,7 +13,7 @@ const env={
   colors:Array(7).fill('blue'),pixel:()=>'',page:(_,title,body)=>{lastPage=body},$:()=>mock,
   shuffle:arr=>arr.slice().sort(()=>Math.random()-.5)
 }
-const scripts=['data','terraform','clarity','cases','desk','training','plus-data','cards'].map(n=>fs.readFileSync('dist/'+n+'.js','utf8')).join('\n')
+const scripts=['data','terraform','clarity','cases','desk','training','catalogue','plus-data','cards'].map(n=>fs.readFileSync('dist/'+n+'.js','utf8')).join('\n')
 vm.runInNewContext(scripts+`
 const B=state.flash
 Cards.hub()

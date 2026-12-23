@@ -6,7 +6,15 @@ An interactive study lab for Network+ N10-009, Security+ SY0-801, Terraform Asso
 
 [Start Security+](https://packetpark.pages.dev/#secplus) for 27 introductory lessons across all five SY0-801 domains. Each has three depths, key terms, a teach-back prompt, a check and links to related material. The track has its own map and leaves the original 92 level IDs intact. Progress belongs to each profile on the current browser.
 
-[Five simulations](https://packetpark.pages.dev/#secplus/labs) cover change control, AI, recovery, edge log analysis and risk. [Practice](https://packetpark.pages.dev/#secplus/practice) draws on 54 original cases separate from the 27 checks. A 37-minute mini mock draws 37 items, distributed 6, 9, 7, 10 and 5 by domain. Its timer continues after you leave. Revisit missed or flagged questions after submission. Scores are for study only. Consult the [official objectives](https://assets.ctfassets.net/82ripq7fjls2/6TYWUym0Nudqa8nGEnegjG/efe4d00ab0b7980a594b83edf67db802/CompTIA_Security__SY0-801_Exam_Objectives__2.0_.pdf) for full scope.
+[Five simulations](https://packetpark.pages.dev/#secplus/labs) cover change control, AI, recovery, edge log analysis and risk. [Practice](https://packetpark.pages.dev/#secplus/practice) draws on 108 original cases separate from the 27 checks. A 37-minute mini mock draws 37 items, distributed 6, 9, 7, 10 and 5 by domain. Its timer continues after you leave. Revisit missed or flagged questions after submission. Scores are for study only. Consult the [official objectives](https://assets.ctfassets.net/82ripq7fjls2/6TYWUym0Nudqa8nGEnegjG/efe4d00ab0b7980a594b83edf67db802/CompTIA_Security__SY0-801_Exam_Objectives__2.0_.pdf) for full scope.
+
+## Practice catalogue
+
+[Network+ exam room](https://packetpark.pages.dev/#exam) includes 80 scenarios across 25 objectives and four multi-step tickets. The 15-minute set samples two scenarios per domain and two tickets. The [Security+ practice room](https://packetpark.pages.dev/#secplus/practice) has four practice cases per objective. Each room has an untimed five-question mix and a **Practise by domain or topic** menu.
+
+Timed and short sets prioritise fewer previous answers within each domain. Topic and domain sessions include the full selected set. A submitted blank counts against the score and enters review but stays fresh for selection. Counts belong to each browser profile. Older Network+ profiles retain their recorded attempts. Earlier Security+ builds kept individual choices only for the last submission, so earlier aggregate scores stay visible but cannot reconstruct a complete per-question history.
+
+The [CertBase directory](https://github.com/certbasepro/comptia-certification-questions) was a reference for comparing catalogue scope. The additions are original exercises mapped to Packet Park’s N10-009 and SY0-801 lessons. No CertBase questions or external requests are needed. Run `node tests/catalogue.cjs` for coverage, ID stability, sampling, scoring and profile tests.
 
 ## Private access
 
@@ -82,7 +90,7 @@ Use the search in Chapters to jump straight to a topic. From a guided activity, 
 
 Start in **Plain English**. Read the everyday example, change a value where a slider is available and predict the result. Tell a friend why the alternative fails. Network+ and Terraform topics also have one-at-a-time key ideas. Switch to Guided to practise the exam wording or Technical to go straight to the detailed material. Reading an example earns no automatic pass.
 
-[Can you apply it?](https://packetpark.pages.dev/#apply-it) is under Exam practice. Its 25 Network+ and 16 Terraform scenarios are separate from the lesson checks and flashcards. Each correct answer scores one point. A guess marked unsure goes back into review even when correct. A shorter retry leaves the first and latest full-test results intact. Questions and answer order shuffle, but retakes reuse the same scenarios.
+[Can you apply it?](https://packetpark.pages.dev/#apply-it) is under More exam practice. Its 25 Network+ and 16 Terraform scenarios are separate from the lesson checks and flashcards. Each correct answer scores one point. A guess marked unsure goes back into review even when correct. A shorter retry leaves the first and latest full-test results intact. Questions and answer order shuffle, but retakes reuse the same scenarios.
 
 Use these untimed checks to find weak topics, then try a timed session on another day. The existing Network+ mini exam and Terraform timed self-test now recommend up to three levels after submission. The tests use original practice items. Their scores do not predict certification results or imply coverage of every exam task.
 
