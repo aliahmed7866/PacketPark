@@ -27,7 +27,35 @@ const Cinema=(()=>{
   library[key]={key,chapter:level?.chapter.i??5,title:level?.title||(key==='e4'?'Staging and production':'Where did the 403 come from?'),actors:actors.split('~').map(s=>[s[0],s.slice(2)]),scenes}
  }
  const films=Object.values(library).sort((a,b)=>a.chapter-b.chapter||(levels[a.key]?.id??500)-(levels[b.key]?.id??500))
- const art=(f,i,still=false)=>lessonPicture(f,i,still,glyph)
+ const art=(f,i,still=false,story=false)=>(story&&illustratedScene(f,i,still))||lessonPicture(f,i,still,glyph,story)
+ let captions=[],page=-1,position=0
+ const inStory=()=>!prefs.diagram&&f&&index<f.scenes.length
+ function pages(f,i){
+  const words=f.scenes[i].text.split(/\s+/), [, ...cuts]=storyBeats[f.key+'-'+i]
+  let start=0
+  return cuts.map(([count,end])=>{
+   const text=words.slice(start,count).join(' ')
+   start=count
+   return {text,end}
+  })
+ }
+ function draw(){
+  const story=inStory(),c=f.scenes[index]
+  const heading=story?'<div class="storyHead"><small>'+(index===0?"First":index===f.scenes.length-1?"Finally":"Next")+'</small><h2>'+esc(c.title.replace(/12\.(\d\d)/g,'12:$1'))+'</h2></div>':''
+  $('#filmStage').innerHTML=heading+art(f,index,still(),story)
+  $('#filmPaper').textContent=story?'Study diagram':'Watch story'
+  captions=story&&!still()&&(usesTrack()||prefs.muted||quiet)?pages(f,index):[]
+  $('#filmLines').classList.toggle('shortLines',!!captions.length)
+  page=-1
+  if(usesTrack()||prefs.muted||quiet||!playing||held)$('.filmArt')?.pauseAnimations?.()
+  fraction(position)
+ }
+ function paper(){
+  if(!f||index>=f.scenes.length)return
+  prefs.diagram=!prefs.diagram;save()
+  if(!track&&playing&&!usesTrack()&&!prefs.muted&&!quiet)return scene(index)
+  draw()
+ }
  const sound=window.speechSynthesis,canSpeak=!!sound&&!!window.SpeechSynthesisUtterance
  const still=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
  const voices=()=>canSpeak?sound.getVoices().filter(v=>/^en([-_]|$)/i.test(v.lang)).sort((a,b)=>(b.lang==='en-GB')-(a.lang==='en-GB')||Number(b.localService)-Number(a.localService)):[]
@@ -45,6 +73,11 @@ const Cinema=(()=>{
  let track=null, frame
  function fraction(p){
   p=Math.min(1,Math.max(0,p))
+  position=p
+  if(captions.length){
+   const n=captions.findIndex(c=>p<c.end||c.end===1)
+   if(n!==page){page=n;$('#storyCaption').textContent=captions[n].text}
+  }
   const fill=$('#filmElapsed')
   if(fill?.style)fill.style.transform='scaleX('+p+')'
   if(!still())$('.filmArt')?.setCurrentTime?.(p*6)
@@ -98,6 +131,8 @@ const Cinema=(()=>{
    $('#filmTime').textContent=''
    for(const part of document.querySelectorAll('.filmPhrase'))part.classList.remove('saying')
    $('#filmStatus').textContent='Using the device voice for this line.'
+   captions=[]
+   $('#filmLines').classList.toggle('shortLines',false)
    $('.filmArt')?.setCurrentTime?.(0)
    $('.filmArt')?.unpauseAnimations?.()
    listen(line,done)
@@ -121,7 +156,7 @@ const Cinema=(()=>{
    if(!current()||!playing)return
    $('#filmTime').textContent=''
    fraction(1);clearTimeout(watchdog);clearTrack()
-   clock=setTimeout(()=>{if(ticket===generation)done()},350)
+   clock=setTimeout(()=>{if(ticket===generation)done()},inStory()?530:350)
   }
   $('.filmArt')?.pauseAnimations?.()
   fraction(0)
@@ -168,7 +203,18 @@ const Cinema=(()=>{
    tools()
    advance(duration)
   }
-  if(prefs.muted||quiet)return advance(duration)
+  if(prefs.muted||quiet){
+   const timing=f.scenes[index]&&storyBeats[f.key+'-'+index]
+   if(!timing)return advance(duration)
+   const wait=timing[0]*1000/prefs.rate,start=Date.now()
+   const tick=()=>{
+    if(ticket!==generation||!playing)return
+    fraction((Date.now()-start)/wait)
+    if(position<1)frame=window.requestAnimationFrame?.(tick)
+   }
+   tick()
+   return advance(wait+400)
+  }
   if(!canSpeak)return silent()
   try{
    const u=utterance=new window.SpeechSynthesisUtterance(spoken(line))
@@ -207,17 +253,19 @@ const Cinema=(()=>{
  }
  function search(s){
   filter=s;const term=s.trim().toLowerCase()
-  let html=''
+  let html=term?'':'<div class="storyPick">'+action('<small>ILLUSTRATED STORY · 33 SEC</small><b>Why is the menu still £4?</b><span>▶ &nbsp; Watch edge caching</span>',"open(\'e3\',true,true)")+'</div>'
+  const featured=html
   for(const ch of Trail.chapters){
    const rows=films.filter(v=>v.chapter===ch.i&&[ch.title,v.title,...v.scenes.flatMap(c=>[c.title,c.text])].join(' ').toLowerCase().includes(term))
    if(!rows.length)continue
-   html+='<details '+(term||!html?'open':'')+'><summary>'+esc(ch.title)+' · '+rows.length+'</summary>'+rows.map(v=>action('<i>'+(prefs.seen[v.key]?'✓':'▶')+'</i><span>'+esc(v.title)+'</span><small>'+v.scenes.length+' scenes</small>',"open('"+v.key+"',true)",'filmRow')).join('')+'</details>'
+   html+='<details '+(term||html===featured?'open':'')+'><summary>'+esc(ch.title)+' · '+rows.length+'</summary>'+rows.map(v=>action('<i>'+(prefs.seen[v.key]?'✓':'▶')+'</i><span>'+esc(v.title)+'</span><small>'+v.scenes.length+' scenes</small>',"open('"+v.key+"',true)",'filmRow')).join('')+'</details>'
   }
   $('#filmResults').innerHTML=html||'<p>No matching animations. Try a shorter word.</p>'
  }
- function open(k,shelf=false){
+ function open(k,shelf=false,story=false){
+  if(story)prefs.diagram=false
   stop();f=library[k];fromList=shelf;quiet=false
-  show(bar(f.title,shelf)+'<div class="filmView"><div id="filmStage"></div><div id="filmLines"></div><div class="filmTransport">'+action('‹','skip(-1)','filmPrev')+'<button type="button" id="filmPlay" onclick="Cinema.toggle()"></button>'+action('›','skip(1)','filmNext')+'</div><div id="filmSteps"></div><div class="filmPrefs"><button id="filmAudio" type="button" onclick="Cinema.mute()"></button><select aria-label="Narration speed" onchange="Cinema.speed(this.value)">'+[.75,1,1.25,1.5].map(n=>'<option value="'+n+'" '+(prefs.rate===n?'selected':'')+'>'+n+'×</option>').join('')+'</select><select id="filmVoice" aria-label="Narrator" onchange="Cinema.voice(this.value)"></select></div><small role="status" id="filmStatus"></small><div id="filmQuiz"></div></div>')
+  show(bar(f.title,shelf)+'<div class="filmView"><button id="filmPaper" type="button" onclick="Cinema.paper()"></button><div id="filmStage"></div><div id="filmLines"></div><div class="filmTransport">'+action('‹','skip(-1)','filmPrev')+'<button type="button" id="filmPlay" onclick="Cinema.toggle()"></button>'+action('›','skip(1)','filmNext')+'</div><div id="filmSteps"></div><div class="filmPrefs"><button id="filmAudio" type="button" onclick="Cinema.mute()"></button><select aria-label="Narration speed" onchange="Cinema.speed(this.value)">'+[.75,1,1.25,1.5].map(n=>'<option value="'+n+'" '+(prefs.rate===n?'selected':'')+'>'+n+'×</option>').join('')+'</select><select id="filmVoice" aria-label="Narrator" onchange="Cinema.voice(this.value)"></select></div><small role="status" id="filmStatus"></small><div id="filmQuiz"></div></div>')
   $('.filmPrev').setAttribute('aria-label','Previous scene');$('.filmNext').setAttribute('aria-label','Next scene')
   fillVoices();scene(0)
  }
@@ -230,6 +278,7 @@ const Cinema=(()=>{
  function tools(){
   const mode=$('#filmMode')
   mode.hidden=index===f.scenes.length
+  $('#filmPaper').hidden=mode.hidden
   mode.textContent=prefs.step?'Step by step ✓':'Pause each step'
   mode.setAttribute('aria-pressed',String(!!prefs.step))
   mode.setAttribute('aria-label',prefs.step?'Step by step. Switch to auto play':'Pause each step')
@@ -243,31 +292,32 @@ const Cinema=(()=>{
   if(!f||n<0||n>f.scenes.length)return
   stop();held=false;index=n;playing=run;feedback=''
   const test=n===f.scenes.length,c=f.scenes[n],line=test?examples[f.key][1]:c.text
-  $('#filmStage').innerHTML=test?'':art(f,n,still())
-  if(!test&&!still()&&!usesTrack()){
-   const seconds=Math.max(5.3,line.split(/\s+/).length*.403/prefs.rate)
-   const svg=$('.filmArt')
-   if(svg?.setCurrentTime&&window.requestAnimationFrame){
-    const start=Date.now()
-    svg.pauseAnimations()
+  captions=[];position=0
+  $('#filmStage').innerHTML=''
+  $('#filmLines').classList.toggle('shortLines',false)
+  root().scrollTop=0
+  $('#filmLines').innerHTML='<div class="filmCue"><small>'+(test?'YOUR TURN':('SCENE '+(n+1)+' / '+f.scenes.length))+'</small><button type="button" id="filmMode" onclick="Cinema.mode()"></button><small id="filmTime"></small></div><p>'+phrases(line)+'</p><div id="storyCaption" aria-hidden="true"></div>'
+  if(!test){
+   draw()
+   if(!still()&&!usesTrack()&&!prefs.muted&&!quiet&&run){
+    const start=Date.now(),duration=storyBeats[f.key+'-'+index][0]*1000/prefs.rate
+    const svg=$('.filmArt')
+    svg?.pauseAnimations?.()
     const tick=()=>{
      if(!playing||svg!==$('.filmArt'))return
-     const p=Math.min(1,(Date.now()-start)/(seconds*1000))
-     svg.setCurrentTime(p*6)
-     if(p<1)frame=window.requestAnimationFrame(tick)
+     fraction((Date.now()-start)/duration)
+     if(position<1)frame=window.requestAnimationFrame?.(tick)
     }
     tick()
    }
   }
-  root().scrollTop=0
-  $('#filmLines').innerHTML='<div class="filmCue"><small>'+(test?'YOUR TURN':('SCENE '+(n+1)+' / '+f.scenes.length))+'</small><button type="button" id="filmMode" onclick="Cinema.mode()"></button><small id="filmTime"></small></div><p>'+phrases(line)+'</p>'
   $('#filmSteps').innerHTML=[...f.scenes,null].map((_,i)=>'<button type="button" aria-label="'+(_?'Scene '+(i+1):'Quick check')+'" aria-pressed="'+(i===n)+'" onclick="Cinema.scene('+i+')"><i class="'+(i<=n?'lit':'')+'">'+(i===n&&usesTrack()?'<b id="filmElapsed"></b>':'')+'</i></button>').join('')
   $('#filmStatus').textContent=quiet?'Captions only. Check your English speech settings, then retry.':''
   $('#filmQuiz').innerHTML=test?question():''
   tools()
   if(!run){$('.filmArt')?.pauseAnimations?.();return}
   narrate(test&&!usesTrack()?line+' First option. '+answers[0]+'. Second option. '+answers[1]+'.':line,()=>{
-   if(!test&&!still())$('.filmArt')?.setCurrentTime?.(6)
+   if(!test)fraction(1)
    if(!test&&prefs.step){
     playing=false;held=true
     $('.filmArt')?.pauseAnimations?.()
@@ -301,7 +351,7 @@ const Cinema=(()=>{
  function mute(){
   prefs.muted=quiet?false:!prefs.muted;quiet=false;save()
   tools()
-  if(held)return
+  if(held){draw();return}
   if(playing||!prefs.muted)replay()
   else if(track){stop();tools()}
  }
@@ -336,6 +386,6 @@ const Cinema=(()=>{
  document.addEventListener?.('visibilitychange',()=>{if(document.hidden&&playing)toggle()})
  window.addEventListener?.('pagehide',stop)
  window.addEventListener?.('hashchange',()=>{if(root()?.open)close()})
- return {entry,list,search,open,close,scene,mode,skip,toggle,speed,mute,voice,answer,films,art,spoken}
+ return {entry,list,search,open,close,scene,paper,pages,mode,skip,toggle,speed,mute,voice,answer,films,art,spoken}
 })()
 

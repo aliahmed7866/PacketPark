@@ -47,6 +47,14 @@ function test(withSpeech){
   for(const [i,cue] of f.scenes.entries()){
    assert.match(cue.move,/^[012]{1,2}[!+]?$/)
    assert.ok(cue.title.length&&cue.text.length>10,f.key)
+   const parts=Cinema.pages(f,i)
+   assert.equal(parts.map(p=>p.text).join(' '),cue.text)
+   assert.equal(parts.at(-1).end,1)
+   assert.ok(parts.every((p,j)=>p.text&&p.end>(parts[j-1]?.end||0)))
+   const picture=Cinema.art(f,i,true,true)
+   assert.doesNotMatch(picture,/animate|undefined|NaN|<set /)
+   assert.ok(picture.includes(htmlSafe(cue.text)))
+   assert.doesNotMatch(Cinema.art(f,i,false,true),/NaN|undefined/)
    const still=Cinema.art(f,i,true)
    assert.doesNotMatch(still,/animate|undefined|NaN|<set /)
    assert.ok(still.includes('data-frame="'+f.key+'-'+i+'"'))
@@ -118,6 +126,32 @@ test(false)
   assert.ok(cuts.every((x,i)=>x>(cuts[i-1]||0)&&x<1))
  }
 
+ assert.equal(Object.keys(storyBeats).length,295)
+ open('e3',true)
+ const firstPage=$('#storyCaption').textContent
+ assert.ok(firstPage.includes('noon'))
+ assert.match($('#filmStage').innerHTML,/storyHead/)
+ assert.match($('#filmStage').innerHTML,/£4/)
+ media.currentTime=4
+ toggle()
+ const count=filmClipCount
+ Cinema.paper()
+ assert.doesNotMatch($('#filmStage').innerHTML,/storyHead/)
+ assert.equal($('#filmPaper').textContent,'Watch story')
+ Cinema.paper()
+ assert.equal(media.currentTime,4)
+ assert.equal(filmClipCount,count)
+ toggle()
+ assert.notEqual($('#storyCaption').textContent,firstPage)
+ assert.equal(media.paused,false)
+ scene(3)
+ assert.match($('#filmStage').innerHTML,/£5/)
+ assert.match($('#filmStage').innerHTML,/120s/)
+ Cinema.mute()
+ assert.equal(state.cinema.muted,true)
+ assert.ok($('#storyCaption').textContent.includes('visitor'))
+ Cinema.mute()
+ close();idle()
  open('n6')
  const oldEnd=media.onended,oldError=media.onerror
  media.currentTime=2

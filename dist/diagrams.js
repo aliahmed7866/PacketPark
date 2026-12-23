@@ -1,5 +1,5 @@
 // Six units of diagram time per scene. A pause in the voice track anchors the next visual.
-function lessonPicture(f,i,still,glyph){
+function lessonPicture(f,i,still,glyph,story=false){
  const k=f.key, cue=f.scenes[i], cuts=typeof studioCuts==='undefined'?[]:studioCuts[k+'-'+i]||[]
  const second=Math.min(4.4,(cuts[0]??.43)*6),third=Math.min(4.95,(cuts[1]??.72)*6)
  const white='#f6f9ff',blue='#83ceff',mint='#65efd3',red='#ff9a96',yellow='#ffdb77',lilac='#c8b2ff',ink='#0d1b36',pad='#243962',muted='#c2d2f2'
@@ -24,6 +24,15 @@ function lessonPicture(f,i,still,glyph){
  function finish(body,point,accent=mint,t=third){
   const title=cue.title.replace(/12\.(\d\d)/g,'12:$1')
   const desc=title+'. '+cue.text+' '+point
+  if(story){
+   // Keep the precise lesson-specific diagram, with the title in the player.
+   const illustration=body+appear(txt(180,232,point,16,accent,334),t)
+   const warm=illustration.replaceAll('#243962','#443843').replaceAll('#1c3259','#3e3139')
+     .replaceAll('#304a74','#5e4750').replaceAll('#c2d2f2','#ded2c7').replaceAll('#ffdb77','#f5bf6c')
+     .replaceAll('#83ceff','#9ed6de').replaceAll('#65efd3','#82dec7').replaceAll('#f6f9ff','#fff4dd')
+   return '<svg xmlns="http://www.w3.org/2000/svg" class="filmArt" data-frame="'+k+'-'+i+'" viewBox="0 0 360 248" role="img" aria-label="'+htmlSafe(desc)+'" font-family="system-ui,sans-serif">'+
+     at(0,-15,warm)+'</svg>'
+  }
   return '<svg xmlns="http://www.w3.org/2000/svg" class="filmArt" data-frame="'+k+'-'+i+'" viewBox="0 0 360 248" role="img" aria-label="'+htmlSafe(desc)+'" font-family="system-ui,sans-serif">'+
     rect(0,0,360,248,'#112347',0)+rect(0,0,360,45,'#1d345e',0)+
     txt(180,29,title,19,white,330)+body+
@@ -163,7 +172,7 @@ function lessonPicture(f,i,still,glyph){
  }
  if(k==='n6'){
   const bits=i<2
-  let s=txt(180,65,bits?'One IPv4 address':'One /27 block',16,muted)
+  let s=txt(180,62,bits?'One IPv4 address':'One /27 block',16,muted)
   for(let j=0;j<32;j++){
    const x=33+j%8*42,y=90+(j>>3)*28,edge=j===0||j===31
    const color=bits?(i===1&&j>=27?yellow:blue):(i===3&&edge?red:mint)

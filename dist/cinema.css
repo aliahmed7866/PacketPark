@@ -76,3 +76,65 @@ article .filmEntry:hover{border-color:#766bf3}
 #filmRoom #filmLines p{margin:4px 0 7px}
 #filmRoom .filmArt text{letter-spacing:0}
 @media(max-width:360px){#filmRoom #filmPlay{font-size:14px}}
+
+/* Portrait story player. Keep the diagram and quiz views independent. */
+#filmRoom .storyPick button{
+ display:grid;gap:7px;width:100%;margin:4px 0 12px;padding:20px;text-align:left;
+ background:radial-gradient(circle at 85% 88%,#683f3a,transparent 56%),#241925;color:#ffefd4;border-radius:18px
+}
+#filmRoom .storyPick b{font:normal 23px/1.14 Georgia,serif}
+#filmRoom .storyPick small,.storyHead small{font-size:11px;letter-spacing:.09em;color:#f3c27c;font-weight:700}
+#filmRoom .storyPick span{color:#ffd699;font-size:14px}
+#filmRoom .filmView{display:flex;flex-direction:column}
+#filmRoom #filmPaper{order:8;min-height:38px;font-size:14px;margin-top:8px}
+#filmRoom #filmPaper[hidden],#storyCaption{display:none}
+#filmRoom:has(.storyHead){
+ background:radial-gradient(ellipse at 50% 39%,#492d32 0%,#291d25 48%,#17141d 90%);color:#fff3e0
+}
+#filmRoom:has(.storyHead) .filmTop{background:#1e1820;border:0}
+#filmRoom:has(.storyHead) .filmTop b{color:#dccbc5;font-size:13px;font-weight:500;text-align:center}
+#filmRoom:has(.storyHead) :is(.filmTop button,.filmTransport button,.filmPrefs button,.filmPrefs select,#filmMode,#filmPaper){
+ color:#f6e4ce;background:#3b2b33;border:1px solid #5a4044;box-shadow:none
+}
+#filmRoom:has(.storyHead) :focus-visible{outline-color:#ffdb8a}
+#filmRoom:has(.storyHead) #filmPlay{background:#ffd398;color:#28191f;border:0}
+#filmRoom:has(.storyHead) :is(#filmMode,#filmAudio)[aria-pressed=true]{background:#24403f;color:#c1f6d9;border-color:#40635b}
+#filmRoom:has(.storyHead) .filmPrefs #filmVoice{background:#3b2b33;color:#f6e4ce}
+#filmRoom:has(.storyHead) :is(#filmLines small,#filmStatus){color:#ffcf92}
+#filmRoom:has(.storyHead) #filmSteps i{background:#584048}
+#filmRoom:has(.storyHead) #filmSteps i.lit{background:#ffcf93}
+#filmRoom:has(.storyHead) #filmSteps button[aria-pressed=true] i{background:#865745}
+#filmRoom:has(.storyHead) #filmElapsed{background:#ffce8d}
+#filmRoom:has(.storyHead) .filmArt{background:none;max-height:36dvh;margin:auto}
+#filmStage:has(.storyHead){position:relative;isolation:isolate}
+#filmStage:has(.storyHead):before{
+ content:"";position:absolute;inset:0;z-index:-1;opacity:.38;pointer-events:none;
+ background:radial-gradient(circle at 9% 34%,#eab97a 1px,transparent 1.5px) 0 0/83px 87px,
+ radial-gradient(circle at 89% 14%,#f1ae69 1px,transparent 1.4px) 0 0/107px 113px;
+ mask-image:linear-gradient(90deg,#000,transparent 32%,transparent 68%,#000)
+}
+.storyHead{text-align:center;padding:clamp(4px,1.7dvh,18px) 0 8px}
+.storyHead h2{font:normal clamp(22px,6.5vw,28px)/1.18 Georgia,serif;color:#ffefd8;margin:4px 0 10px;overflow-wrap:anywhere;letter-spacing:0}
+.storyHead:after{content:"";display:block;background:#c0915b;width:60px;height:1px;margin:auto}
+#filmRoom .filmView:has(.storyHead) #filmLines{min-height:0;display:flex;flex-direction:column-reverse;text-align:center}
+#filmRoom #filmLines.shortLines p{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+#filmRoom .shortLines #storyCaption{
+ display:grid;align-items:center;text-wrap:balance;overflow-wrap:anywhere;
+ min-height:3.75em;font:normal clamp(19px,5.55vw,23px)/1.22 Georgia,serif;
+ margin:0 auto clamp(4px,1.5dvh,14px);max-width:18em;color:#fff3df
+}
+#filmRoom:has(.storyHead) .filmCue{margin:0 0 6px}
+#filmRoom:has(.storyHead) .filmView{padding-top:0}
+#filmRoom:has(.storyHead) #filmPaper{background:transparent;color:#f7cea6}
+@media(prefers-reduced-motion:no-preference){
+ #filmStage:has(.storyHead) .filmArt,.storyHead{animation:storyEnter .42s both ease-out}
+ @keyframes storyEnter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+}
+@media(max-height:740px){
+ #filmRoom:has(.storyHead) .filmArt{max-height:32dvh}
+ #filmRoom:has(.storyHead) .filmTop{padding:4px 10px}
+ #filmRoom:has(.storyHead) .storyHead{padding:4px 0 5px}
+ #filmRoom:has(.storyHead) .storyHead h2{font-size:21px;margin:2px 0 7px}
+ #filmRoom .shortLines #storyCaption{min-height:2.65em;font-size:19px;margin:4px auto 10px}
+ #filmRoom:has(.storyHead) #filmPaper{min-height:32px;padding:6px;margin-top:5px}
+}

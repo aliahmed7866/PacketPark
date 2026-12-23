@@ -36,6 +36,10 @@ After unlocking in Chrome, tap **Install app** and follow Chrome’s prompts. A 
 
 Open **Today → Animated lessons** or use **Watch the animation** inside a lesson. The [catalogue](https://packetpark.pages.dev/#films) covers all 92 guided levels plus two Akamai workshops. Try **The customer journey**, **DNS and domains**, **Certificates and trust** and **Edge caching** in that order.
 
+Start with **Why is the menu still £4?** to see a cache hit after a price change. Story view uses short timed captions with the studio voice or muted playback. **Study diagram** shows the full explanation and technical diagram. **Watch story** returns to the illustrated view. Device speech and reduced motion keep the full explanation visible.
+
+The player uses dedicated scenes from `dist/stories.js` for the OSI model, IP addresses and ports, the Akamai customer journey, DNS, certificate checks, edge caching, two TLS troubleshooting lessons and the Terraform workflow. The other stories use the existing topic diagrams with a consistent story layout. The caption builder estimates phrase boundaries from the audio and the text, so timing within a sentence is approximate.
+
 Select **Pause each step** to hold the final diagram after each spoken scene. Use **Next scene** to advance or tap a segment to replay it. The profile remembers the setting. Select **Step by step ✓** to return to continuous playback. With reduced motion enabled, each diagram shows its final state immediately.
 
 The 295 diagrams in `dist/diagrams.js` use a shared timeline for the narration and visual cues. Values like the £4 menu price, IP addresses, timings and sample resource IDs illustrate fictional examples. They are independent of live infrastructure.
