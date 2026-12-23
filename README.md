@@ -32,6 +32,14 @@ The 79 original scenarios include one for each of the 25 numbered [Network+ N10-
 
 After unlocking in Chrome, tap **Install app** and follow Chrome’s prompts. A connection is required. Choose 30 minutes, 1 day (default) or 7 days when unlocking. This browser remembers the duration. Only use long sessions on a locked personal device. The server enforces the selected limit, and activity does not automatically extend it. The service worker removes older public lesson caches on update.
 
+## Animated lessons
+
+Open **Today → Animated lessons** or use **Watch the animation** inside a lesson. The [catalogue](https://packetpark.pages.dev/#films) covers all 92 guided levels plus two Akamai workshops. Try **The customer journey**, **DNS and domains**, **Certificates and trust** and **Edge caching** in that order.
+
+Each lesson combines a moving SVG diagram with short captions. Your browser reads the script using an available English speech voice. You can select the voice, mute it or adjust the speed. If speech is unavailable the captions advance automatically. Tap a segment to replay it. The player respects reduced motion and pauses when the tab is hidden. Answer the final question to record a check mark for this profile. These marks stay separate from level completion, XP and mock results.
+
+Run `node tests/cinema.cjs` to check all 295 scenes with simulated browser speech events and with captions only.
+
 ## Daily learning
 
 [Today](https://packetpark.pages.dev/) opens on the first unfinished level. **Learn** asks for one new level, **Review** asks for five different flashcards, and **Stretch** combines them. Tap **Daily goal** to change the target. Your preference carries over. A day ends at local midnight. Missing a day resets your streak and preserves completed work.

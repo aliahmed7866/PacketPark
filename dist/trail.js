@@ -105,7 +105,7 @@ const Trail=(()=>{
   let hero='<div class="pathHero '+(s.complete?'pathWon':'')+'"><div class=pathSky>'+art(s.complete?6:review?1:l.chapter.art,s.complete)+'<div><div class=tag>'+tag+'</div><h2>'+title+'</h2><div class=pathCounters>'+counter+'</div></div></div><div class=pathLaunch><p>'+task+'</p>'+btn(action,'Trail.go()')+'</div></div>'
   const goal=['5 flashcards','1 level','1 level + 5 cards'][s.mode]
   const prefs='<details class="groupBox goalPicker"><summary><span>Daily goal</span><b>'+goal+'</b><span class=changeGoal>Change</span>'+icon(4)+'</summary><div>'+choices+'<small>Pick a goal for today. We’ll remember it for tomorrow. Changing your goal keeps any star you’ve earned.</small></div></details>'
-  return '<div id=todayPath>'+hero+prefs+'<div class=todayLinks>'+(l?rail(l):Checkpoint.entry())+
+  return '<div id=todayPath>'+hero+Cinema.entry(null,true)+prefs+'<div class=todayLinks>'+(l?rail(l):Checkpoint.entry())+
     btn('<span class=smallBadge>'+pixel(6,32)+'</span><span class=grow><strong>'+(streak()?streak()+' day'+(streak()===1?'':'s')+' in a row':'Start a streak')+'</strong><small>'+(streak()?'View weekly progress':'Meet your daily goal to earn a star')+'</small></span>'+icon(4),'Layout.go(4)','todayLink')+'</div></div>'
  }
  function rail(l){
