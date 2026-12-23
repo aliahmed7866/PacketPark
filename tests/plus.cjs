@@ -96,7 +96,7 @@ run(`
  assert.equal(parkXP(),0)
 `,'Learner2')
 run(`
- assert.equal(Trail.snapshot().earned,27)
+ assert.equal(Trail.snapshot().earned,32)
  Plus.to('test')
  assert.equal(data.run.at,2)
  assert.equal(data.run.rows[0].flag,true)

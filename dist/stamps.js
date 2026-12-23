@@ -113,11 +113,11 @@ b16|A new version serves only 1% of visits. The overall error rate looks fine. W
   return btn(medal(r)+'<span class=grow><strong>Stamp Trail</strong><small>'+count()+'/16 stamps · '+action(r)+' '+r.title+'</small></span>'+icon(4),'StampBook.open()','tileLink stampLink')
  }
  function pass(){
-  const cleared=Trail.levels.filter(l=>l.done()).length
+  const cleared=Study.total()
   const n=Trail.streak()
   const featured=routes.filter(has).slice(-3)
   for(const r of routes)if(featured.length<3&&!has(r))featured.push(r)
-  return '<div class=passStats>'+[[parkXP(),'XP'],[cleared+'/92','Levels'],[n,n===1?'Day streak':'Days in a row']].map(([v,t])=>'<span><b>'+v+'</b><small>'+t+'</small></span>').join('')+'</div>'+
+  return '<div class=passStats>'+[[parkXP(),'XP'],[cleared+'/'+Study.byKey.size,'Steps'],[n,n===1?'Day streak':'Days in a row']].map(([v,t])=>'<span><b>'+v+'</b><small>'+t+'</small></span>').join('')+'</div>'+
    '<button id="openStamps" type=button><span><strong>Stamp Trail · '+count()+'/16</strong><small>'+action(next())+' '+next().title+' →</small></span><span class=mailStack>'+featured.map(medal).join('')+'</span></button>'
  }
  function show(body){
@@ -192,7 +192,7 @@ b16|A new version serves only 1% of visits. The overall error rate looks fine. W
  }
  function awards(){
   const items=[
-   ['Explorer','Finish one level',Trail.levels.some(l=>l.done()),0],
+   ['Explorer','Finish one step',Study.total()>0,0],
    ['Builder','Pass a Network+ lab',state.labs.length,1],
    ['Sleuth','Solve a security case',cleared(),2],
    ['Courier','Clear an edge mission',state.edge.length,3],

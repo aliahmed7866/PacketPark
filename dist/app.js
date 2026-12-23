@@ -29,10 +29,12 @@ function parkXP(){return xpTotals().reduce((n,t)=>n+t[1],0)}
 function refreshXP(){let el=$('header .chip');if(el)el.innerHTML=Cards.badgeIcon()+' '+parkXP()+' XP'}
 function page(n,h,body,section=null){
 Plus.stop()
+if(section!=null||['Free play','Automation lab','Exam room'].includes(h))Trail.leave()
+if(/^#(?:course|route)\//.test(location.hash)&&!Study.current()&&!body.startsWith('<section class=coursePage'))history.replaceState(null,'',location.pathname+(location.search||''))
+if(location.hash==='#routes'&&section!==1)history.replaceState(null,'',location.pathname+(location.search||''))
 if(location.hash.startsWith('#secplus')&&!body.startsWith('<section class="sp '))history.replaceState(null,'',location.pathname+(location.search||''))
 if(location.hash==='#apply-it'&&!['Can you apply it?','Application test','Test review'].includes(h))history.replaceState(null,'',location.pathname+location.search)
-if(['#free','#chapters'].includes(location.hash)&&!['Free play','Chapters'].includes(h))history.replaceState(null,'',location.pathname+location.search)
-if(section!=null||['Free play','Automation lab','Exam room'].includes(h))Trail.leave()
+if(['#free','#chapters'].includes(location.hash)&&!['Free play','Chapters','Courses','Work scenarios'].includes(h))history.replaceState(null,'',location.pathname+location.search)
 if(location.hash==='#rescue'&&!body.startsWith('<div class=rescue>'))history.replaceState(null,'',location.pathname+location.search)
 if(location.hash==='#islands'&&!body.startsWith('<div class="voyage">'))history.replaceState(null,'',location.pathname+location.search)
 if((n!==6&&location.hash.startsWith('#security'))||(['#cards','#switch'].includes(location.hash)&&!body.startsWith('<div class=fc>')))history.replaceState(null,'',location.pathname+location.search)
@@ -52,7 +54,7 @@ function lesson(i){
  const l=lessons[i],guided=Trail.isLesson(i),left=l.qs.filter(q=>!state.done.includes(q.key)).length
  const label=guided&&left?(left===1?'Finish last check':'Start '+left+' checks'):'Check understanding'
  const explanation=lessonGuide(i)+'<details class=note><summary>Work it out · '+cases[i][0]+'</summary><p>'+cases[i][1]+'</p></details>'
- const more=StampBook.brief('n'+i)+btn('Try 3 flashcards',"Cards.start('l"+i+"')",'fcLink')+related(l.id)+row(0,labs[l.lab],descs[l.lab],'lab('+l.lab+','+i+')')
+ const more=btn(examState.active?'Resume Network+ practice':'Exam cases for '+l.id,'Trail.leave();beginExam(20,'+i+')','spLink')+Study.related('n'+i)+StampBook.brief('n'+i)+btn('Try 3 flashcards',"Cards.start('l"+i+"')",'fcLink')+related(l.id)+row(0,labs[l.lab],descs[l.lab],'lab('+l.lab+','+i+')')
  page(0,l.title,(guided?'':back(domains[l.d],'showDomain('+l.d+')'))+
   Coach.block('n'+i)+'<div class=lessonDetail>'+Layout.fold('Explore the example',explanation,state.depth===2)+'</div><div class=lessonSteps>'+btn(label+' '+icon(5),'quizFor('+i+')')+'</div>'+
   '<div class=lessonExtra>'+Layout.fold('More ways to practise',more)+'</div>')

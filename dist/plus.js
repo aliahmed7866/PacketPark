@@ -42,7 +42,7 @@ const Plus=(()=>{
   const action=u?link((data.needs.includes(u.i)?'Try again':data.done.length?'Continue':'Start lesson')+' →',u.id,'primary'):link('Try a mixed test →','practice','primary')
   render('Security+',tab('')+hero('SY0-801 · '+levels()+' passed',u?esc(u.title):'All lessons passed',u?'Learn one idea, then make a decision.':'Apply what you know to a new case.',action)+
    (data.run?link('Resume Security+ practice →','test'):'')+
-   heading('Your route','5 domains')+domainMap()+
+   btn('View the course with all five labs →',"Study.open('security')",'spLink')+heading('Your route','5 domains')+domainMap()+
    Layout.fold('Study guide & references','<p>Start in any domain. Pass a lesson check for 10 XP or a lab for 30 XP, once each. Lesson checks count towards today’s learning goal. Progress stays with this profile in this browser.</p><p>Independent study material for SY0-801. Each lesson covers a numbered objective at an introductory level. Use the official outline for the full list of skills.</p>'+refs.map(([t,url])=>'<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+t+' ↗</a>').join('')),0)
  }
  function render(title,body,n=0,read=false){
@@ -60,23 +60,24 @@ const Plus=(()=>{
  function lesson(i,reset=true){
   const u=U[i],q=Q[i*3]
   if(reset){current=i;order=fresh();checked=null}
+  const guided=!!Study.current()
   const lab=L.findIndex(l=>l.unit===i),after=U[i+1]
   const links=u.links.map(k=>Trail.levels.find(l=>l.key===k)).filter(Boolean)
   const film=links.find(l=>l.key[0]==='s'||l.key[0]==='e')||links[0]
-  const extra=Layout.fold('See it in Packet Park', (film?'<small>Related animation · '+esc(film.title)+'</small>'+Cinema.entry(film.key):'')+links.map(l=>btn(esc(l.title)+' →','Trail.launch('+l.id+')','spLink')).join(''))
+  const extra=Layout.fold('See it in Packet Park',Study.related('p'+i)+ (film?'<small>Related animation · '+esc(film.title)+'</small>'+Cinema.entry(film.key):'')+links.map(l=>btn(esc(l.title)+' →','Trail.launch('+l.id+')','spLink')).join(''))
   const show=checked!==null
   const takeaway='<details class=spHint><summary>Explain it back</summary><b>'+esc(u.ask)+'</b><details><summary>Check your explanation</summary><p>'+esc(u.answer)+'</p></details></details>'
 
   const feedback=show?'<div class="spFeedback '+(checked?'spAttention':'')+'" tabindex="-1" role="status"><b>'+(checked?'Follow the clue':'✓ Correct')+'</b><p>'+esc(q.why)+'</p></div>'+
-   (checked?btn('Try again','Plus.lesson('+i+')'):lab>=0&&!data.labs.includes(lab)?link('Try the lab →','lab/'+lab,'primary'):after?link('Next · '+esc(after.title)+' →',after.id,'primary'):link('Review the track →','','primary')):''
-  render(esc(u.title),'<div class=spCrumb>'+link('‹ Security+','')+'<small>SY0-801 · '+u.id+(solved(u)?' ✓':'')+'</small></div>'+
+   (checked?btn('Try again','Plus.lesson('+i+')'):guided?'':lab>=0&&!data.labs.includes(lab)?link('Try the lab →','lab/'+lab,'primary'):after?link('Next · '+esc(after.title)+' →',after.id,'primary'):link('Review the track →','','primary')):''
+  render(esc(u.title),'<div class=spCrumb>'+(guided?'':link('‹ Security+',''))+'<small>SY0-801 · '+u.id+(solved(u)?' ✓':'')+'</small></div>'+
    '<div class=spNote>'+symbol(u.d)+'<div><strong>'+plusDomains[u.d][2]+'</strong><p>'+dText(...u.depths)+'</p>'+
     '<details class=spTerms><summary>Key terms</summary><dl>'+plusTerms[u.id].map(([t,m])=>'<dt>'+esc(t)+'</dt><dd>'+esc(m)+'</dd>').join('')+'</dl></details></div></div>'+
    takeaway+
    '<div id=spCheck>'+heading('Your call',solved(u)?'Passed':'10 XP')+'<h2>'+esc(q.q)+'</h2>'+options(q,order,'Plus.check',checked,show)+feedback+'</div>'+
    (show&&!checked&&!data.run?btn('Practise this topic · 4 cases','Plus.start(8,'+i+')','spLink'):'')+
-   (lab>=0&&(!show||checked||data.labs.includes(lab))?link('Lab · '+L[lab].title,'lab/'+lab):'')+extra+
-   (show&&!checked&&lab>=0&&after?link('Next lesson →',after.id):''),0,true)
+   (!guided&&lab>=0&&(!show||checked||data.labs.includes(lab))?link('Lab · '+L[lab].title,'lab/'+lab):'')+extra+
+   (!guided&&show&&!checked&&lab>=0&&after?link('Next lesson →',after.id):''),0,true)
   if(show){$('.spFeedback')?.focus?.({preventScroll:true});$('#spCheck')?.scrollIntoView?.({block:'nearest'})}
  }
  function check(a){
@@ -107,10 +108,10 @@ const Plus=(()=>{
   if(win&&!data.labs.includes(i)){data.labs.push(i);save()}
   const actions=l.labels.map((t,j)=>'<label>'+esc(t)+'<select onchange="Plus.change('+j+',this.value)"><option value="-1">Choose…</option>'+l.choices[j].map((v,k)=>'<option value="'+k+'" '+(values[j]===k?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select></label>').join('')
   const feedback=run?'<div class="spFeedback '+(win?'':'spAttention')+'" role="status" tabindex="-1"><strong>'+(win?'✓ Lab passed':'Check the outcome')+'</strong>'+result.map(([ok,title,why])=>'<div class=spResult><b>'+(ok?'✓ ':'× ')+esc(title)+'</b>'+(ok?'':'<p>'+esc(why)+'</p>')+'</div>').join('')+(win?'<p>'+esc(l.explain)+'</p>':'')+'</div>':''
-  render(l.title,'<div class=spCrumb>'+link('‹ Security+ labs','labs')+'<small>Simulation · '+(i+1)+'/5</small></div><p>'+esc(l.goal)+'</p>'+
+  render(l.title,'<div class=spCrumb>'+(Study.current()?'':link('‹ Security+ labs','labs'))+'<small>Simulation · '+(i+1)+'/5</small></div><p>'+esc(l.goal)+'</p>'+
    (l.evidence?'<div class=spLogs>'+l.evidence.map(s=>'<div>'+esc(s)+'</div>').join('')+'</div>':'')+
    '<div class=spForm>'+actions+'</div>'+(i===2?'<div id=spMeters aria-live="polite">'+gauges(values)+'</div>':'')+'<button id=spRun class=primary '+(values.includes(-1)?'disabled':'')+' onclick="Plus.runLab()">Test my choices</button><div id=spOutcome>'+feedback+
-   (win?link('Continue learning →',U[l.unit+1]?.id||'')+btn('Reset simulation','Plus.resetLab()','spLink'):'')+'</div>'+link('Review '+esc(U[l.unit].title),U[l.unit].id),1)
+   (win?(Study.current()?'':link('Continue learning →',U[l.unit+1]?.id||''))+btn('Reset simulation','Plus.resetLab()','spLink'):'')+'</div>'+link('Review '+esc(U[l.unit].title),U[l.unit].id),1)
   if(run){$('.spFeedback')?.focus?.({preventScroll:true});$('#spOutcome')?.scrollIntoView?.({block:'nearest'})}
  }
  function change(j,v){
@@ -254,5 +255,5 @@ const Plus=(()=>{
   const u=U.find(u=>u.links.includes(k))
   return u?link('Security+ '+u.id+' · '+esc(u.title)+' →',u.id):''
  }
- return {to,route,stop,tile,lesson,check,change,resetLab,runLab,start,test,pick:modify,flag:()=>modify(),submit,progress,bridge}
+ return {to,route,stop,tile,lab,lesson,check,change,resetLab,runLab,start,test,pick:modify,flag:()=>modify(),submit,progress,bridge}
 })()

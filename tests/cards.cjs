@@ -17,7 +17,7 @@ const scripts=['data','terraform','clarity','cases','desk','training','catalogue
 vm.runInNewContext(scripts+`
 const B=state.flash
 Cards.hub()
-assert.ok(last().includes('256 recalled'))
+assert.ok(last().includes('268 recalled'))
 assert.equal(contrastPairs.length,12)
 assert.ok(contrastPairs.every(p=>p.length===7 && p.every(Boolean)))
 assert.ok(fieldCards.every(c=>c.length===4 && c.every(Boolean)))
@@ -73,5 +73,5 @@ for(let j=0;j<10;j++){
 }
 assert.equal(Object.keys(B.pairs).length,48)
 assert.equal(Cards.xp(),25+48*2)
-console.log('Validated six decks, lesson and chapter links, retry scoring, review dates, XP and all 48 game prompts')
+console.log('Validated eight decks, lesson and chapter links, retry scoring, review dates, XP and all 48 game prompts')
 `,env)

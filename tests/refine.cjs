@@ -336,7 +336,7 @@ session(`
 
 saved.packetpark='{}'
 session(`
- const pages=['Today','Chapters','Labs','Practice','Progress']
+ const pages=['Today','Courses','Labs','Practice','Progress']
  for(const [i,hash] of ['','#chapters','#labs','#practice','#progress'].entries()){
   location.hash=hash
   assert.equal(Layout.route(),true)
@@ -376,7 +376,7 @@ session(`
  assert.match(main.innerHTML,/class=tabs/)
  const t=Trail.levels.find(l=>l.key==='t4')
  Trail.launch(t.id)
- assert.ok($('#bodywork').innerHTML.includes('Reusable modules'))
+ assert.ok(main.innerHTML.includes("<h1>Reusable modules</h1>"))
  assert.ok($('#bodywork').innerHTML.includes('Check this topic'))
  assert.match(main.innerHTML,/Explanation style/)
  Layout.go(3)

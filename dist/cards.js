@@ -1,12 +1,28 @@
 const Cards=(()=>{
  const book=state.flash??={record:{},pins:[],rounds:{},pairs:{},size:5}
- const names=['Network+','Akamai edge','Terraform','Security desk','Key terms','Security+']
- const titles=['Network+ · 25 topics','Akamai · DNS, TLS & caching','Terraform · Associate 004','Security · Incident decisions','Glossary · Explain a term','Security+ · 27 objectives']
+ const names=['Network+','Akamai edge','Terraform','Security desk','Key terms','Security+','Delivery Manager','Testing & release']
+ const titles=['Network+ · 25 topics','Akamai · DNS, TLS & caching','Terraform · Associate 004','Security · Incident decisions','Glossary · Explain a term','Security+ · 27 objectives','Delivery Manager · Shop rollout','Testing & release · Review changes']
  const repairs={10:'Which UDP port does NTP normally use on a time server?',19:'Which is the private IPv4 example among 172.30.4.1, 172.32.4.1 and 169.254.4.1?',25:'Which installed route wins for 10.1.2.3 when 10.0.0.0/8 and 10.1.2.0/24 both match?'}
+ const tickets=[3,6,6,5,6,4,0,2,7,8]
+ const checks=[
+  [13,'In the shop lab, where would you look to see what the browser sent and what the shop returned?','Find the matching request and response in HTTP history.','Use the hostname, path and time to find the right exchange. A single page can load dozens of files.'],
+  [13,'Why change only one thing when comparing two simulated requests?','So you can tell which change might explain the difference.','Keep the original as a baseline. If the response varies even on a repeat, investigate that variation first.'],
+  [13,'A fictional shop returns 200, but the page says the basket is unavailable. Did checkout work?','The page loaded, but the business task failed.','Check the response content and the expected basket state as well as the status code.'],
+  [14,'A new shop rule should keep images for five minutes. What would you compare?','Compare the same image before and after the change, including its lifetime and cache behaviour.','Five minutes is 300 seconds. Check repeat requests under the same conditions and confirm which version served them.'],
+  [14,'The public image test passes. What else could a broad cache rule affect?','Check that private pages such as receipts stay out of the shared cache.','Include an example the rule must leave alone. A working image cannot prove that customer information stays private.'],
+  [14,'A check fails on both the old and new versions. Can you blame the new version?','You need more evidence.','Check the test setup and the old behaviour. A pre-existing fault can still be serious enough to stop a release.'],
+  [15,'An AI report claims that the demo leaked data but includes no supporting response. How should you label it?','Unverified. Ask for evidence before treating it as confirmed.','A convincing description alone cannot show who saw what. Compare the expected and observed behaviour in the simulation.'],
+  [15,'An AI summary disagrees with the original lab event. What should you check first?','Match the event identifier and inspect the original record.','A summary can merge separate events. Check the time, source and context before deciding what happened.'],
+  [15,'An AI tool gives a finding a high confidence score. Does that tell you how bad the impact is?','No. Check what could be affected and how seriously.','Confidence describes certainty about a claim. Impact depends on the possible harm to people, data and services.'],
+  [16,'Before releasing the shop, how can you tell which version passed testing?','Record the tested version identifiers and compare them with the proposed release.','A label like latest can point to a different build later. A changed candidate needs another check.'],
+  [16,'When should the team agree how to stop a rollout?','Before starting, agree on a measurable stop condition and who will act.','For example, decide what checkout error rate over what time window would trigger a pause.'],
+  [16,'The previous version is active again. How do you know the rollback worked for shoppers?','Repeat the affected journey and check whether errors have returned to normal.','The deployment record confirms a version change. A successful checkout and healthy service signals help confirm recovery.']
+ ]
  const all=[
   ...bank.map(q=>({id:'n'+q.key,d:0,label:'Network+ '+lessons[q.i].id,ask:repairs[q.key]||q.ask,a:q.a[0],why:q.why,go:'lesson('+q.i+')',lesson:q.i})),
   ...tfChecks.map(q=>({id:'t'+q.i,d:2,chapter:q.d,label:'Terraform '+q.id,ask:q.q,a:q.choices[0],why:q.why,go:'workshop(0,'+q.d+')'})),
-  ...fieldCards.map(([ask,a,why,j],i)=>({id:'f'+i,d:i<24?1:3,label:i<24?'Akamai':'Security',ask,a,why,go:i>=24?'deskGo('+j+')':i>=12&&i<=21?'releaseDM('+([3,6,6,5,6,4,0,2,7,8][i-12])+')':'edge('+j+')'})),
+  ...fieldCards.map(([ask,a,why,j],i)=>({id:'f'+i,d:tickets[i-12]!=null?6:i<24?1:3,label:tickets[i-12]!=null?'Delivery Manager':i<24?'Akamai':'Security',ask,a,why,go:i>=24?'deskGo('+j+')':i>=12&&i<=21?'releaseDM('+tickets[i-12]+')':'edge('+j+')'})),
+  ...checks.map(([workshop,ask,a,why],i)=>({id:'v'+i,d:7,label:'Testing & release',ask,a,why,go:"Study.start('testing','b"+workshop+"')"})),
   ...plusUnits.map(u=>({id:'p'+u.i,d:5,label:'Security+ '+u.id,ask:u.ask,a:u.answer,why:u.depths[0],go:"Plus.to('"+u.id+"')"})),
   ...lex.map(([term,...defs],i)=>({id:'w'+i,d:4,label:'Explain it',ask:'What does “'+term+'” mean here?',a:defs[0],defs,why:defs[1]}))
  ]
@@ -15,7 +31,7 @@ const Cards=(()=>{
  const dateLabel=n=>new Date(n*86400000).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})
  const known=id=>!!book.record[id]?.known
  const due=id=>book.record[id]?.due<=today()
- const weak=id=>id[0]==='p'?!!(state.plus?.needs.includes(+id.slice(1))||state.plus?.review.some(q=>Math.floor(q/3)===+id.slice(1))):id[0]==='n'?state.miss.includes(+id.slice(1)):id[0]==='t'&&learn.review.includes(+id.slice(1))
+ const weak=id=>id[0]==='p'?!!(state.plus?.needs.includes(+id.slice(1))||state.plus?.review.some(q=>plusBank[q]?.u===+id.slice(1))):id[0]==='n'?state.miss.includes(+id.slice(1)):id[0]==='t'&&learn.review.includes(+id.slice(1))
  const countDue=()=>all.filter(c=>due(c.id)).length
  const earned=()=>Object.values(book.record).filter(x=>x.known).length
  const xp=()=>earned()*5+Object.keys(book.pairs).length*2
@@ -56,7 +72,7 @@ const Cards=(()=>{
   let game=btn(spriteArt(5,46)+'<span class=grow><strong>Which switch?</strong><small>Pick between two lookalikes · 6 turns</small></span>'+icon(4),'Cards.play()','row fcGame')
   let quick=[['due','Due',dueN],['miss','Quiz misses',miss],['saved','Saved',book.pins.length]].map(([k,t,n])=>'<button '+(k==='saved'?'id=fcSaved ':'')+(n||book.rounds[k]?'':'disabled')+' onclick="Cards.start(\''+k+'\')">'+n+' '+t+'</button>').join('')
   let decks=titles.map((t,i)=>{let a=all.filter(c=>c.d===i),n=a.filter(c=>known(c.id)).length,d=a.filter(c=>due(c.id)).length
-    return row([1,0,2,4,3,5][i],t,n+' / '+a.length+' recalled'+(d?' · '+d+' due':''),"Cards.start('d"+i+"')",'<span class=fcMini>'+track(n,a.length)+'</span>')}).join('')
+    return row([1,0,2,4,3,5,6,2][i],t,n+' / '+a.length+' recalled'+(d?' · '+d+' due':''),"Cards.start('d"+i+"')",'<span class=fcMini>'+track(n,a.length)+'</span>')}).join('')
   let stickers=stamps().map(([name,id,n,max])=>'<button data-id="'+id+'" class="'+(n>=max?'won':'')+'" '+(n>=max?'':'disabled')+' aria-pressed="'+(book.wear===id)+'" onclick="Cards.wear('+id+')">'+pixel(id,40)+'<strong>'+name+'</strong><small>'+Math.min(n,max)+' / '+max+'</small></button>').join('')
   let size=[5,10,15].map(n=>'<button aria-pressed="'+(book.size===n)+'" onclick="Cards.size('+n+',this)">'+n+'</button>').join('')
   nav('Flashcards',back('Practice','practice()')+resume+hero+game+'<div class=fcHeading><h2>Choose a deck</h2><small>'+earned()+' / '+all.length+' recalled</small></div><div class=fcTools>'+quick+'</div><div class=fcSize><small>New deck round · up to</small>'+size+'<small>cards</small></div>'+decks+
@@ -68,7 +84,7 @@ const Cards=(()=>{
  function select(k){
   if(k==='daily'){
    const focus=Trail.topics(),pool=all.filter(c=>book.record[c.id]?.last!==today())
-   const priority=c=>due(c.id)?0:weak(c.id)?1:focus.includes(c.id)?2:c.d===0&&c.lesson<2?3:4
+   const priority=c=>due(c.id)?0:weak(c.id)?1:focus.includes(c.id)?2:typeof Study!=='undefined'&&Study.focus()?c.d===Study.focus().deck?3:4:c.d===0&&c.lesson<2?3:4
    return shuffle(pool).sort((a,b)=>priority(a)-priority(b)).slice(0,Math.max(0,5-daily())).map(c=>c.id)
   }
   let pool=all.filter(c=>k==='mix'||(k==='due'&&due(c.id))||(k==='miss'&&weak(c.id))||(k==='saved'&&book.pins.includes(c.id))||k==='d'+c.d||k==='l'+c.lesson||k==='t'+c.chapter)
@@ -198,5 +214,10 @@ const Cards=(()=>{
   $('.fcBadge').textContent=game.hit+' correct';$('#fcExplain').scrollIntoView({block:'nearest'})
  }
  function next(){if(game.lock){game.at++;drawGame()}}
- return {togglePin,glossaryButton,wear,badgeIcon,open,hub,start,resume,grade,flip,pin,entry,play,choose,next,size,xp}
+ function practiceIds(key){
+  if(key.startsWith('d'))return tickets.flatMap((t,i)=>'d'+t===key?['f'+(12+i)]:[])
+  if(key.startsWith('b'))return checks.flatMap(([n],i)=>'b'+n===key?['v'+i]:[])
+  return []
+ }
+ return {practiceIds,togglePin,glossaryButton,wear,badgeIcon,open,hub,start,resume,grade,flip,pin,entry,play,choose,next,size,xp}
 })()

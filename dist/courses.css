@@ -1,0 +1,73 @@
+/* The course library uses the same artwork and touch targets as Today. */
+.studyHome,.coursePage,.courseInfo,.courseStep,.courseCrumb,.routeWhy,.courseCard,.courseHero{min-width:0;overflow-wrap:anywhere}
+.studyTabs{display:flex;gap:4px;border-radius:16px;background:#e5edf3;padding:4px;margin:0 0 14px}
+.studyTabs button{flex:1;line-height:1.25;min-height:44px;color:#43576c;font-size:15px;padding:8px 4px}
+.studyTabs button[aria-pressed=true]{background:#fff;color:#00685f;box-shadow:0 2px 5px #233b5315}
+.courseGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.courseCard,.courseStep,.courseBlock>summary,.courseCrumb,.courseMeter,.courseTotal{display:flex;align-items:center;gap:12px}
+.courseCard{width:100%;background:#fff;border:1px solid #dbe5ec;border-radius:18px;text-align:left;padding:15px;line-height:1.35;box-shadow:0 2px 0 #dce4ec80}
+.courseCard.studying{border-color:#0b897b;background:#f3fffb}
+.courseCard:hover,.courseStep:hover{background:#f0faf9;border-color:#77bcb6}
+.courseArt{border-radius:15px;width:68px;flex:none;display:grid;place-items:center;padding:7px 2px;background:#ddf2fc}
+.courseArt .isSprite{width:100%;height:auto;image-rendering:pixelated}
+.tone1{background:#f9ebc8}.tone2{background:#e1e7fd}.tone3{background:#dcf6ed}.tone4{background:#eee6fb}.tone5{background:#fce6d8}.tone6{background:#e9f1d8}
+.courseInfo,.courseStep>span,.courseBlock>summary>span{flex:1;min-width:0}
+.courseInfo :is(small,strong,span),.courseStep :is(small,strong,span){display:block}
+.courseInfo strong,.courseStep strong{font-size:17px;color:#142b47;line-height:1.3;letter-spacing:-.02em;margin:2px 0}
+.courseInfo small,.courseStep small,.courseCrumb b,.courseBlock>summary small{font-weight:670;font-size:13px;line-height:1.4;color:#166861}
+.courseInfo>span:not(.courseMeter),.courseStep>span>span,.courseIntro{font-size:14px;line-height:1.48;color:#496177;font-weight:480;margin:5px 0}
+.courseIntro{font-size:15px;margin:12px 0 17px}
+.courseInfo .courseMeter{display:flex;gap:10px;align-items:center;font-size:12px;font-weight:600;color:#45617a;margin-top:5px}
+.courseMeter b,.courseCrumb b,.courseBlock>summary small{font-variant-numeric:tabular-nums;flex:none;white-space:nowrap}
+.courseMeter .track,.courseHero .track,.courseTotal .track{flex:1;height:6px;background:#e6edf3;margin:0;box-shadow:none}
+.courseMeter .track i,.courseTotal .track i{background:#0b857a;display:block}
+.courseCard>svg,.courseBlock>summary svg,.courseStep>svg{width:17px;height:17px;color:#4c647d;flex:none}
+.courseBlock[open]>summary svg{transform:rotate(90deg)}
+.coursePage .back{margin:0 0 12px;padding:4px 2px;min-height:42px}
+.courseHero,.courseTotal{padding:18px 20px;border-radius:20px;background:linear-gradient(112deg,#0b283c,#125b6c);color:white}
+.courseHero>div:first-child{display:flow-root}
+.courseHero small,.courseTotal small{display:block;font-weight:650;font-size:14px;color:#a2f5dc}
+.courseHero p{margin:8px 0 0;color:#f2faff;font-size:16px;line-height:1.5}
+.courseHero .courseArt{float:right;width:23%;max-width:118px;background:none;margin:0 0 4px 10px}
+.courseHero .track,.courseTotal .track{background:#ffffff30;margin:15px 0}
+.courseHero .track i,.courseTotal .track i{background:#80ebcf}
+article.activity .courseHero button.primary:not(:disabled){background:#97f1d8;color:#0c3846;width:100%;line-height:1.4;text-align:left;padding:13px 15px}
+.coursePage .groupTitle{margin:23px 0 12px;font-size:19px}
+.courseBlock{border:1px solid #d6e2ee;border-radius:17px;overflow:hidden;margin:12px 0;background:white;padding:0;box-shadow:0 2px 0 #dce4ec70}
+.courseBlock>summary{cursor:pointer;padding:16px;min-height:58px;font-size:16px;line-height:1.35;list-style:none;font-weight:740;gap:9px}
+.courseBlock>summary::-webkit-details-marker{display:none}
+.courseStep{width:100%;background:#fff;border-radius:0;border-top:1px solid #e5ecf1;padding:14px 16px;text-align:left;scroll-margin-block:90px}
+.courseStep strong{font-size:16px}
+.courseStep>b{display:grid;place-items:center;border-radius:12px;background:#eaf1f8;color:#305375;width:35px;height:35px;flex:none;font-size:15px}
+.courseStep.nextStep{background:#edf9f7}
+.courseStep.nextStep>b{background:#06746e;color:white}
+.courseStep:focus-visible{outline-offset:-4px}
+.courseCrumb{justify-content:space-between;line-height:1.3;margin:0 0 12px;border-bottom:1px solid #d7e3ea}
+.courseCrumb .pathText{color:#075f5a;text-align:left;min-height:46px}
+.routeWhy{color:#21445b;background:#e5f1fa;border-left:4px solid #4c8dbe;border-radius:4px 12px 12px 4px;margin:0 0 14px;padding:12px 14px;font-size:15px;line-height:1.45}
+.courseTotal{flex-wrap:wrap;justify-content:space-between;gap:6px}
+.courseTotal strong{font-size:21px}.courseTotal .track{flex-basis:100%;margin:8px 0 0}
+.groupBox .courseCard{margin:9px 0 0}
+#todayPath>.courseCard{margin:0 0 13px}
+#todayPath>.spLink{margin:-9px 0 10px;font-size:15px}
+article.activity:has(.coursePage){max-width:800px}
+article:has(.courseCrumb) :is(pre,.codepad,.dmcode,.case,.card,.ccPage,.briefing,.topicLead,.slot>div){min-width:0;max-width:100%}
+article:has(.courseCrumb) :is(h1,h2,h3,p,small,summary,button,label,.rdLog,.minor,.slot){overflow-wrap:anywhere}
+article:has(.courseCrumb) :is(select,textarea,input){max-width:100%;min-width:0}
+article:has(.courseCrumb) pre{overflow:auto;white-space:pre}
+article:has(.courseCrumb) .topicLead{padding-top:0;margin-top:0}
+article:has(.courseCrumb) :is(.pathFinish,#runoutput,#feedback,#result,#explain){scroll-margin-bottom:calc(100px + env(safe-area-inset-bottom))}
+@media(max-width:935px){.courseGrid{grid-template-columns:minmax(0,1fr);gap:10px}}
+@media(max-width:520px){
+ .courseCard{padding:12px;gap:10px}.courseArt{width:58px}.courseHero{padding:16px}
+ .courseInfo strong{font-size:16px}
+ .courseBlock>summary,.courseStep{padding:13px 12px;gap:9px}
+ .courseHero p{font-size:15px}.courseCrumb .pathText{font-size:14px}.courseStep>span>span{font-size:14px}
+ .groupBox .courseArt{width:44px}.groupBox .courseCard{padding:10px}
+ article:has(.courseCrumb) header h1,article:has(.coursePage) header h1{font-size:clamp(20px,5.7vw,26px);line-height:1.23}
+}
+@media(max-width:360px){
+ .courseArt{width:49px}.courseCard{gap:8px;padding:10px}.studyTabs button{font-size:14px}
+ .courseStep>svg,.groupBox .courseCard>svg{display:none}.courseBlock>summary{font-size:15px}
+ .courseHero .courseArt{width:20%}.courseStep>b{width:29px;height:29px}
+}

@@ -76,11 +76,13 @@ The audio build uses [Kokoro ONNX](https://github.com/thewh1teagle/kokoro-onnx) 
 
 ## Daily learning
 
-[Today](https://packetpark.pages.dev/) opens on the first unfinished level. **Learn** asks for one new level, **Review** asks for five different flashcards, and **Stretch** combines them. Tap **Daily goal** to change the target. Your preference carries over. A day ends at local midnight. Missing a day resets your streak and preserves completed work.
+[Today](https://packetpark.pages.dev/) starts in the original chapter order. Start a step in a course or work scenario and Today will remember your choice for that profile in this browser. Browsing another outline keeps your place. Finish a step to move forward, then return to earlier gaps. To reset the order, go to **Courses → Original chapter map → Follow the original order**.
 
-[Chapters](https://packetpark.pages.dev/#chapters) groups 92 levels into ten chapters. The five Network+ domains mix lessons and labs. Then come Akamai at the edge, security investigations, Terraform foundations, Akamai Delivery Manager, and testing and release. Correct answers carry over in guided Network+ and Terraform topic checks. Finishing a level anywhere counts towards the path. Replaying one does not earn a second completion.
+[Courses](https://packetpark.pages.dev/#chapters) groups 124 steps into seven courses. There are three certification courses ([Network+](https://packetpark.pages.dev/#course/network), [Security+](https://packetpark.pages.dev/#course/security) and [Terraform Associate](https://packetpark.pages.dev/#course/terraform)) and four practical courses ([Akamai edge](https://packetpark.pages.dev/#course/edge), [Delivery Manager](https://packetpark.pages.dev/#course/delivery), [Security investigations](https://packetpark.pages.dev/#course/desk) and [Testing & release](https://packetpark.pages.dev/#course/testing)). Search across courses, lessons and labs, or open an outline for related animations and practice.
 
-Use the search in Chapters to jump straight to a topic. From a guided activity, tap **‹ Chapters** to return to its place on the map.
+[Work scenarios](https://packetpark.pages.dev/#routes) connect the same activities across subjects. Investigate a [checkout failure](https://packetpark.pages.dev/#route/checkout), [release a cache rule](https://packetpark.pages.dev/#route/release), or practise incident recovery, identity and automation. Each step explains what to look for. Completing a shared activity counts everywhere it appears and awards completion credit once.
+
+Under **Daily goal**, choose **Learn** for one new step, **Review** for five different flashcards, or **Stretch** for both. Security+ lessons and field labs count too. Your preference carries over. A day ends at local midnight. Missing a day resets your streak and preserves completed work.
 
 [**Labs**](https://packetpark.pages.dev/#labs) groups Akamai edge, Terraform and automation, Security desk and the ten Network+ simulations. [Free play](https://packetpark.pages.dev/#free) includes Packet Express, Packet Islands and Trace Rescue.
 
@@ -122,7 +124,7 @@ Sound is opt-in. Progress and outfits are saved locally. Run `node tests/islands
 
 ## Recall practice
 
-[Play the daily mix](https://packetpark.pages.dev/#cards) or try [Which switch?](https://packetpark.pages.dev/#switch). The six decks contain 256 cards covering 75 Network+ checks, 37 Terraform prompts, 24 edge scenarios, 12 security scenarios, 27 Security+ prompts and 81 glossary terms. Save any term from the glossary. Practice answers are self-graded. The app saves ratings and deck progress locally, without storing the typed guess.
+[Play the daily mix](https://packetpark.pages.dev/#cards) or try [Which switch?](https://packetpark.pages.dev/#switch). The eight decks contain 268 cards covering 75 Network+ checks, 37 Terraform prompts, 14 edge scenarios, 10 Delivery Manager prompts, 12 testing and release decisions, 12 security scenarios, 27 Security+ prompts and 81 glossary terms. Save any term from the glossary. Practice answers are self-graded. The app saves ratings and deck progress locally, without storing the typed guess.
 
 Misses return once per round and again the next day. Correct recalls on scheduled days progress through 1, 3, 7, 14 and 30 days. These are product defaults, not a proven optimal schedule. The day changes at local midnight. Early practice cannot extend the interval. The game contrasts similar concepts in six untimed turns. Review the difference after each decision.
 

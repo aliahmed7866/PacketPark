@@ -51,10 +51,10 @@ function tfLearn(d=0){
  const questions=a.map(q=>info(q.id+' · '+Coach.ask('t'+q.i,q.q),(learn.correct.includes(q.i)?'✓ ':'')+Coach.why('t'+q.i,q.why))).join('')
  const example=chapterView(d)+'<div class=ccFurther>'+box(t,s)+'</div>'+info('Explore the code',code(c))
  const menu='<div class=buildhead><div class=tag>Associate 004 · Terraform 1.12</div><h2>'+learn.correct.length+' / 37 concepts passed</h2>'+track(learn.correct.length,37)+'</div>'+makeTabs(tfTopics.map((_,i)=>''+(i+1)),d,'tfLearn')
- work((guided?'':menu)+'<div class=topicLead><h2>'+tfTopics[d]+'</h2><small>'+completed+' of '+a.length+' checks passed</small></div>'+
+ work((guided?'':menu)+'<div class=topicLead>'+(guided?'':'<h2>'+tfTopics[d]+'</h2>')+'<small>'+completed+' of '+a.length+' checks passed</small></div>'+
   Coach.block('t'+d)+'<div class=lessonDetail>'+Layout.fold('Explore the example',example,state.depth===2)+'</div>'+
   '<div class=lessonSteps>'+btn('Check this topic →','tfStart('+d+')')+'</div>'+
-  Layout.fold('Review each question',questions)+Layout.fold('Akamai example',dmChapter(d))+
+  Layout.fold('Review each question',questions)+Layout.fold('Akamai example',dmChapter(d)+Study.related('t'+d)+btn('Apply it · '+htmlSafe(shopPath[[0,1,6,3,2,7,7,8][d]][1]),"Study.start('delivery','d"+[0,1,6,3,2,7,7,8][d]+"')",'spLink'))+
   Layout.fold('More ways to practise',StampBook.brief('t'+d)+soft('Topic flashcards',"Cards.start('t"+d+"')")+studyRow([1,3,1,2,3,4,5,6][d]))+
   (guided?'':soft('Next topic →','tfLearn('+((d+1)%8)+')')))
 }
