@@ -35,6 +35,14 @@ const Coach=(()=>{
  }
  function view(k,stage,index=0){
   const [story,question,a,b,why]=examples[k]
+  if(stage===3){
+   const [problem,left,ans1,why1,right,ans2,why2,rule]=cluePairs[k]
+   return '<h3>Teach a teammate</h3><p>'+htmlSafe(problem)+'</p><div class=ccTeach><b>Case A</b><p>'+htmlSafe(left)+'</p><b>Case B</b><p>'+htmlSafe(right)+'</p>'+
+    '<label>Which detail changes your answer?<textarea rows="2" maxlength="400" autocomplete="off" placeholder="I would choose … because …"></textarea></label>'+
+    '<small>Optional notes stay on this screen.</small><details><summary>Compare your reasoning</summary>'+
+    '<b>A · '+htmlSafe(ans1)+'</b><p>'+htmlSafe(why1)+'</p><b>B · '+htmlSafe(ans2)+'</b><p>'+htmlSafe(why2)+'</p><strong>What to remember</strong><p>'+htmlSafe(rule)+'</p>'+
+    Plus.bridge(k)+'</details></div>'+btn('Back to the example','Coach.move(this,0)','spLink')
+  }
   if(stage===0)return '<p>'+htmlSafe(story)+'</p>'+slider(k)+btn('What happens next? →','Coach.move(this,1)','ccNext')
   if(stage===1)return '<h3>'+htmlSafe(question)+'</h3>'+shuffle([0,1]).map(i=>btn(htmlSafe(i?b:a),'Coach.answer(this,'+i+')','ccOption')).join('')+'<div class=ccExplain aria-live=polite></div>'
   const list=notes(k),[term,text]=list[index]
@@ -52,7 +60,8 @@ const Coach=(()=>{
   if(el.disabled)return
   book[k]=true;save()
   root.querySelectorAll('.ccOption').forEach(v=>{v.disabled=true;v.classList.add(v.textContent===a?'ccYes':'ccNo')})
-  box.innerHTML='<div class=ccWhy><b>'+(i?'Good try. Here’s the clue.':'You got it. Here’s why.')+'</b><p>'+htmlSafe(why)+'</p><p>Imagine a friend chose “'+htmlSafe(b)+'”. Which detail would you point out?</p><details><summary>Compare your explanation</summary><strong>'+htmlSafe(a)+'</strong><p>'+htmlSafe(examples[k][0])+'</p></details></div>'+(notes(k).length?btn('Explore the key ideas →','Coach.move(this,2)','ccNext'):btn('Try again','Coach.move(this,1)','ccNext'))
+  box.innerHTML='<div class=ccWhy><b>'+(i?'Look for the deciding detail':'✓ You got it')+'</b><p>'+htmlSafe(why)+'</p></div>'+
+   btn('Explain it back →','Coach.move(this,3)','ccNext')+(notes(k).length?btn('Key ideas','Coach.move(this,2)','spLink'):'')
   box.scrollIntoView({block:'nearest'})
  }
  function why(id,full){

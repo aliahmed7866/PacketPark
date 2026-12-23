@@ -16,7 +16,7 @@ const done=i=>lessons[i].qs.every(q=>state.done.includes(q.key)),count=()=>lesso
 $('#brand').innerHTML=pixel(0)+'Packet Park'
 function xpTotals(){
  return [
-  ['Network+ checks and labs',state.done.length*10+state.labs.length*30],
+  ['Security+ lessons and labs',state.plus?state.plus.done.length*10+state.plus.labs.length*30:0],['Network+ checks and labs',state.done.length*10+state.labs.length*30],
   ['Exam practice',examState.correct.length*10],
   ['Akamai missions',state.edge.length*30],
   ['Delivery Manager tickets',dmState.passed*30],
@@ -28,6 +28,8 @@ function xpTotals(){
 function parkXP(){return xpTotals().reduce((n,t)=>n+t[1],0)}
 function refreshXP(){let el=$('header .chip');if(el)el.innerHTML=Cards.badgeIcon()+' '+parkXP()+' XP'}
 function page(n,h,body,section=null){
+Plus.stop()
+if(location.hash.startsWith('#secplus')&&!body.startsWith('<section class="sp '))history.replaceState(null,'',location.pathname+(location.search||''))
 if(location.hash==='#apply-it'&&!['Can you apply it?','Application test','Test review'].includes(h))history.replaceState(null,'',location.pathname+location.search)
 if(['#free','#chapters'].includes(location.hash)&&!['Free play','Chapters'].includes(h))history.replaceState(null,'',location.pathname+location.search)
 if(section!=null||['Free play','Automation lab','Exam room'].includes(h))Trail.leave()

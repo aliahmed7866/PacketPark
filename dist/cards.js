@@ -1,12 +1,13 @@
 const Cards=(()=>{
  const book=state.flash??={record:{},pins:[],rounds:{},pairs:{},size:5}
- const names=['Network+','Akamai edge','Terraform','Security desk','Key terms']
- const titles=['Network+ · 25 topics','Akamai · DNS, TLS & caching','Terraform · Associate 004','Security · Incident decisions','Glossary · Explain a term']
+ const names=['Network+','Akamai edge','Terraform','Security desk','Key terms','Security+']
+ const titles=['Network+ · 25 topics','Akamai · DNS, TLS & caching','Terraform · Associate 004','Security · Incident decisions','Glossary · Explain a term','Security+ · 27 objectives']
  const repairs={10:'Which UDP port does NTP normally use on a time server?',19:'Which is the private IPv4 example among 172.30.4.1, 172.32.4.1 and 169.254.4.1?',25:'Which installed route wins for 10.1.2.3 when 10.0.0.0/8 and 10.1.2.0/24 both match?'}
  const all=[
   ...bank.map(q=>({id:'n'+q.key,d:0,label:'Network+ '+lessons[q.i].id,ask:repairs[q.key]||q.ask,a:q.a[0],why:q.why,go:'lesson('+q.i+')',lesson:q.i})),
   ...tfChecks.map(q=>({id:'t'+q.i,d:2,chapter:q.d,label:'Terraform '+q.id,ask:q.q,a:q.choices[0],why:q.why,go:'workshop(0,'+q.d+')'})),
   ...fieldCards.map(([ask,a,why,j],i)=>({id:'f'+i,d:i<24?1:3,label:i<24?'Akamai':'Security',ask,a,why,go:i>=24?'deskGo('+j+')':i>=12&&i<=21?'releaseDM('+([3,6,6,5,6,4,0,2,7,8][i-12])+')':'edge('+j+')'})),
+  ...plusUnits.map(u=>({id:'p'+u.i,d:5,label:'Security+ '+u.id,ask:u.ask,a:u.answer,why:u.depths[0],go:"Plus.to('"+u.id+"')"})),
   ...lex.map(([term,...defs],i)=>({id:'w'+i,d:4,label:'Explain it',ask:'What does “'+term+'” mean here?',a:defs[0],defs,why:defs[1]}))
  ]
  const index=Object.fromEntries(all.map(v=>[v.id,v]))
@@ -14,7 +15,7 @@ const Cards=(()=>{
  const dateLabel=n=>new Date(n*86400000).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})
  const known=id=>!!book.record[id]?.known
  const due=id=>book.record[id]?.due<=today()
- const weak=id=>id[0]==='n'?state.miss.includes(+id.slice(1)):id[0]==='t'&&learn.review.includes(+id.slice(1))
+ const weak=id=>id[0]==='p'?!!(state.plus?.needs.includes(+id.slice(1))||state.plus?.review.some(q=>Math.floor(q/3)===+id.slice(1))):id[0]==='n'?state.miss.includes(+id.slice(1)):id[0]==='t'&&learn.review.includes(+id.slice(1))
  const countDue=()=>all.filter(c=>due(c.id)).length
  const earned=()=>Object.values(book.record).filter(x=>x.known).length
  const xp=()=>earned()*5+Object.keys(book.pairs).length*2
@@ -55,7 +56,7 @@ const Cards=(()=>{
   let game=btn(spriteArt(5,46)+'<span class=grow><strong>Which switch?</strong><small>Pick between two lookalikes · 6 turns</small></span>'+icon(4),'Cards.play()','row fcGame')
   let quick=[['due','Due',dueN],['miss','Quiz misses',miss],['saved','Saved',book.pins.length]].map(([k,t,n])=>'<button '+(k==='saved'?'id=fcSaved ':'')+(n||book.rounds[k]?'':'disabled')+' onclick="Cards.start(\''+k+'\')">'+n+' '+t+'</button>').join('')
   let decks=titles.map((t,i)=>{let a=all.filter(c=>c.d===i),n=a.filter(c=>known(c.id)).length,d=a.filter(c=>due(c.id)).length
-    return row([1,0,2,4,3][i],t,n+' / '+a.length+' recalled'+(d?' · '+d+' due':''),"Cards.start('d"+i+"')",'<span class=fcMini>'+track(n,a.length)+'</span>')}).join('')
+    return row([1,0,2,4,3,5][i],t,n+' / '+a.length+' recalled'+(d?' · '+d+' due':''),"Cards.start('d"+i+"')",'<span class=fcMini>'+track(n,a.length)+'</span>')}).join('')
   let stickers=stamps().map(([name,id,n,max])=>'<button data-id="'+id+'" class="'+(n>=max?'won':'')+'" '+(n>=max?'':'disabled')+' aria-pressed="'+(book.wear===id)+'" onclick="Cards.wear('+id+')">'+pixel(id,40)+'<strong>'+name+'</strong><small>'+Math.min(n,max)+' / '+max+'</small></button>').join('')
   let size=[5,10,15].map(n=>'<button aria-pressed="'+(book.size===n)+'" onclick="Cards.size('+n+',this)">'+n+'</button>').join('')
   nav('Flashcards',back('Practice','practice()')+resume+hero+game+'<div class=fcHeading><h2>Choose a deck</h2><small>'+earned()+' / '+all.length+' recalled</small></div><div class=fcTools>'+quick+'</div><div class=fcSize><small>New deck round · up to</small>'+size+'<small>cards</small></div>'+decks+

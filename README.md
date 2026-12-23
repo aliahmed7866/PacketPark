@@ -1,6 +1,12 @@
 # Packet Park
 
-An interactive study lab for Network+ N10-009, Terraform Associate 004 and Akamai Delivery Manager. Switch between Plain English, Guided and Technical explanations as you study.
+An interactive study lab for Network+ N10-009, Security+ SY0-801, Terraform Associate 004 and Akamai Delivery Manager. Switch between Plain English, Guided and Technical explanations as you study.
+
+## Security+
+
+[Start Security+](https://packetpark.pages.dev/#secplus) for 27 introductory lessons across all five SY0-801 domains. Each has three depths, key terms, a teach-back prompt, a check and links to related material. The track has its own map and leaves the original 92 level IDs intact. Progress belongs to each profile on the current browser.
+
+[Five simulations](https://packetpark.pages.dev/#secplus/labs) cover change control, AI, recovery, edge log analysis and risk. [Practice](https://packetpark.pages.dev/#secplus/practice) draws on 54 original cases separate from the 27 checks. A 37-minute mini mock draws 37 items, distributed 6, 9, 7, 10 and 5 by domain. Its timer continues after you leave. Revisit missed or flagged questions after submission. Scores are for study only. Consult the [official objectives](https://assets.ctfassets.net/82ripq7fjls2/6TYWUym0Nudqa8nGEnegjG/efe4d00ab0b7980a594b83edf67db802/CompTIA_Security__SY0-801_Exam_Objectives__2.0_.pdf) for full scope.
 
 ## Private access
 
@@ -108,7 +114,7 @@ Sound is opt-in. Progress and outfits are saved locally. Run `node tests/islands
 
 ## Recall practice
 
-[Play the daily mix](https://packetpark.pages.dev/#cards) or try [Which switch?](https://packetpark.pages.dev/#switch). The five decks combine 75 Network+ checks, 37 Terraform prompts, 24 edge and 12 security scenarios, and 54 glossary terms. Save any term from the glossary. Practice answers are self-graded. The app saves ratings and deck progress locally, without storing the typed guess.
+[Play the daily mix](https://packetpark.pages.dev/#cards) or try [Which switch?](https://packetpark.pages.dev/#switch). The six decks contain 256 cards covering 75 Network+ checks, 37 Terraform prompts, 24 edge scenarios, 12 security scenarios, 27 Security+ prompts and 81 glossary terms. Save any term from the glossary. Practice answers are self-graded. The app saves ratings and deck progress locally, without storing the typed guess.
 
 Misses return once per round and again the next day. Correct recalls on scheduled days progress through 1, 3, 7, 14 and 30 days. These are product defaults, not a proven optimal schedule. The day changes at local midnight. Early practice cannot extend the interval. The game contrasts similar concepts in six untimed turns. Review the difference after each decision.
 

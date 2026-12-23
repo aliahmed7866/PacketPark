@@ -56,9 +56,9 @@ const Trail=(()=>{
  const number=l=>l.chapter.i+1+'.'+l.n
  const cards=()=>Object.values(state.flash.record).filter(r=>r.last===day()).length
  let active=null,selected=-1,renderedDay
- let last=new Set(marks())
+ let last=new Set(marks()),knownPlus=new Set(state.plus?.done||[])
  function snapshot(){
-  const log=journal.days[day()],earned=log?.keys.length||0,n=cards(),l=next()
+  const log=journal.days[day()],earned=(log?.keys.length||0)+(log?.plus?.length||0),n=cards(),l=next()
   const mode=(!l&&!earned)?0:journal.mode
   const needCards=mode!==1&&n<5,needLevel=mode!==0&&!earned&&!!l
   return {mode,earned,n,l,needCards,needLevel,complete:!needCards&&!needLevel}
@@ -67,6 +67,10 @@ const Trail=(()=>{
   const d=day(),keys=marks(),newKeys=keys.filter(k=>!last.has(k))
   last=new Set(keys)
   const log=journal.days[d]??={keys:[],cards:0}
+  if(state.plus){
+   const added=state.plus.done.filter(i=>!knownPlus.has(i))
+   for(const i of added){knownPlus.add(i);(log.plus??=[]).push(i)}
+  }
   for(const k of newKeys)if(!log.keys.includes(k))log.keys.push(k)
   log.cards=Math.max(log.cards,cards())
   const s=snapshot()
@@ -105,7 +109,7 @@ const Trail=(()=>{
   let hero='<div class="pathHero '+(s.complete?'pathWon':'')+'"><div class=pathSky>'+art(s.complete?6:review?1:l.chapter.art,s.complete)+'<div><div class=tag>'+tag+'</div><h2>'+title+'</h2><div class=pathCounters>'+counter+'</div></div></div><div class=pathLaunch><p>'+task+'</p>'+btn(action,'Trail.go()')+'</div></div>'
   const goal=['5 flashcards','1 level','1 level + 5 cards'][s.mode]
   const prefs='<details class="groupBox goalPicker"><summary><span>Daily goal</span><b>'+goal+'</b><span class=changeGoal>Change</span>'+icon(4)+'</summary><div>'+choices+'<small>Pick a goal for today. We’ll remember it for tomorrow. Changing your goal keeps any star you’ve earned.</small></div></details>'
-  return '<div id=todayPath>'+hero+Cinema.entry(null,true)+prefs+'<div class=todayLinks>'+(l?rail(l):Checkpoint.entry())+
+  return '<div id=todayPath>'+hero+Cinema.entry(null,true)+Plus.tile()+prefs+'<div class=todayLinks>'+(l?rail(l):Checkpoint.entry())+
     btn('<span class=smallBadge>'+pixel(6,32)+'</span><span class=grow><strong>'+(streak()?streak()+' day'+(streak()===1?'':'s')+' in a row':'Start a streak')+'</strong><small>'+(streak()?'View weekly progress':'Meet your daily goal to earn a star')+'</small></span>'+icon(4),'Layout.go(4)','todayLink')+'</div></div>'
  }
  function rail(l){
@@ -114,7 +118,7 @@ const Trail=(()=>{
  }
  function chapterMap(){
   const n=last.size
-  return Layout.quickSearch()+'<div class="pathLine pathSummary"><b>'+chapters.filter(c=>count(c)===c.levels.length).length+' / '+chapters.length+' chapters</b><small>'+n+' / '+levels.length+' levels</small></div>'+track(n,levels.length)+'<p class=pathIntro>Choose a chapter to see its levels.</p>'+chapters.map(c=>{
+  return Layout.quickSearch()+Plus.tile()+'<div class="pathLine pathSummary"><b>'+chapters.filter(c=>count(c)===c.levels.length).length+' / '+chapters.length+' chapters</b><small>'+n+' / '+levels.length+' levels</small></div>'+track(n,levels.length)+'<p class=pathIntro>Choose a chapter to see its levels.</p>'+chapters.map(c=>{
    const completed=count(c),passed=completed===c.levels.length
    return '<details name="chapters" id="chapter'+c.i+'" class="pathChapter '+(next()?.chapter===c?'currentChapter':'')+'" '+(c.i===selected?'open':'')+'><summary>'+islandArt(c.art,passed)+'<span><small>Chapter '+(c.i+1)+' · '+completed+'/'+c.levels.length+(passed?' ✓':next()?.chapter===c?' · Up next':'')+'</small><strong>'+c.title+'</strong>'+track(completed,c.levels.length)+'</span>'+icon(4)+'</summary><p>'+c.goal+'</p>'+c.levels.map(l=>'<button id="way'+l.id+'" class="pathLevel '+(l.done()?'cleared':next()===l?'current':'')+'" onclick="Trail.launch('+l.id+')"><b>'+(l.done()?'✓':l.n)+'</b><span><strong>'+htmlSafe(l.title)+'</strong><small>'+(l.done()?'Level '+l.n+' · Replay':next()===l?'Up next':l.partial()?'Resume':l.kind)+'</small></span>'+icon(4)+'</button>').join('')+'</details>'
   }).join('')+'<small>You can revisit any level. Replaying a level keeps your original XP.</small>'
@@ -125,7 +129,8 @@ const Trail=(()=>{
   renderedDay=day();save()
   if(i===2)return page(1,'Free play',playground())
   if(i===1)return page(0,'Chapters',chapterMap(),1)
-  const hot=(examState.active?btn('Resume Network+ exam →','examHub()','pathAlert'):'')+
+  const hot=(state.plus?.run?btn('Resume Security+ practice →',"Plus.to('test')",'pathAlert'):'')+
+   (examState.active?btn('Resume Network+ exam →','examHub()','pathAlert'):'')+
    (learn.trial?btn('Resume Terraform test →','workshop(7)','pathAlert'):'')+
    (state.checkpoints?.run?btn('Resume practice test →','Checkpoint.open()','pathAlert'):'')
   page(0,'Today',pinUpgrade()+hot+today(),0)
@@ -177,6 +182,8 @@ const Trail=(()=>{
  }
  function topics(){
   let keys=journal.days[day()]?.keys||[]
+  const recent=journal.days[day()]?.plus
+  if(recent?.length)return recent.map(i=>'p'+i)
   const k=keys.at(-1)||next()?.key||''
   if(k.startsWith('n'))return lessons[+k.slice(1)].qs.map(q=>'n'+q.key)
   if(k.startsWith('t'))return tfChecks.filter(q=>q.d===+k.slice(1)).map(q=>'t'+q.i)

@@ -13,11 +13,11 @@ const env={
   colors:Array(7).fill('blue'),pixel:()=>'',page:(_,title,body)=>{lastPage=body},$:()=>mock,
   shuffle:arr=>arr.slice().sort(()=>Math.random()-.5)
 }
-const scripts=['data','terraform','clarity','cases','desk','training','cards'].map(n=>fs.readFileSync('dist/'+n+'.js','utf8')).join('\n')
+const scripts=['data','terraform','clarity','cases','desk','training','plus-data','cards'].map(n=>fs.readFileSync('dist/'+n+'.js','utf8')).join('\n')
 vm.runInNewContext(scripts+`
 const B=state.flash
 Cards.hub()
-assert.ok(last().includes('202 recalled'))
+assert.ok(last().includes('256 recalled'))
 assert.equal(contrastPairs.length,12)
 assert.ok(contrastPairs.every(p=>p.length===7 && p.every(Boolean)))
 assert.ok(fieldCards.every(c=>c.length===4 && c.every(Boolean)))
@@ -73,5 +73,5 @@ for(let j=0;j<10;j++){
 }
 assert.equal(Object.keys(B.pairs).length,48)
 assert.equal(Cards.xp(),25+48*2)
-console.log('Validated five decks, lesson and chapter links, retry scoring, review dates, XP and all 48 game prompts')
+console.log('Validated six decks, lesson and chapter links, retry scoring, review dates, XP and all 48 game prompts')
 `,env)

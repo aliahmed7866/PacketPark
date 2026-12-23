@@ -30,7 +30,7 @@ const Layout=(()=>{
   if(!root&&['#labs','#progress','#practice'].includes(location.hash))history.replaceState(null,'',location.pathname+(location.search||''))
   $('nav').innerHTML=sections.map(([label,,glyph],i)=>'<button '+(i===place?'class=active aria-current=page ':'')+'onclick="Layout.go('+i+')">'+icon(glyph)+'<span>'+label+'</span></button>').join('')
   main.className=root?'hub hub'+section:'activity'
-  const tools=root||['Stamp Trail','Read the clues','Case results','Application test','Can you apply it?','Test review','Exam room','Round complete'].includes(h)||body.includes('id=timer>')?'':readingTools()
+  const tools=root||body.startsWith('<section class="sp spPanel')||['Stamp Trail','Read the clues','Case results','Application test','Can you apply it?','Test review','Exam room','Round complete'].includes(h)||body.includes('id=timer>')?'':readingTools()
   return '<header><h1>'+h+'</h1><button class="chip push" title="See progress" onclick="Layout.go(4)">'+Cards.badgeIcon()+' '+parkXP()+' XP</button></header>'+tools
  }
  function readingTools(){
@@ -48,13 +48,14 @@ const Layout=(()=>{
  function find(text,all=false){
   const s=text.toLowerCase().trim(),box=$('#matches')
   if(!s){box.innerHTML='';return}
+  const extra=plusUnits.map(u=>({l:{title:u.title,plus:u.id},rank:u.title.toLowerCase().includes(s)||s===u.id?1:('security+ sy0-801 '+plusDomains[u.d][0]+' '+u.depths.join(' ')+' '+u.ask+' '+plusTerms[u.id].flat().join(' ')).toLowerCase().includes(s)?3:0}))
   const matches=Trail.levels.map(l=>{
    const a=l.title.toLowerCase(),b=(l.kind+' '+l.chapter.title+' '+l.goal).toLowerCase()
    const related=l.key[0]==='n'?JSON.stringify(lessons[+l.key.slice(1)]):JSON.stringify(examples[l.key])
    const rank=a.startsWith(s)?1:a.includes(s)?2:b.includes(s)?3:related?.toLowerCase().includes(s)?4:cluePairs[l.key]?.some(t=>t.toLowerCase().includes(s))?5:Object.values(StampBook.cards).some(c=>c.level===l&&[c.id,c.why,c.q,...c.options].some(t=>t.toLowerCase().includes(s)))?6:0
    return {l,rank}
-  }).filter(v=>v.rank).sort((a,b)=>a.rank-b.rank)
-  box.innerHTML=matches.length?'<small>'+matches.length+' match'+(matches.length===1?'':'es')+(matches.length>8&&!all?' · Showing the first 8':'')+'</small>'+matches.slice(0,all?matches.length:8).map(({l})=>btn('<span class=grow>'+htmlSafe(l.title)+'<small>Chapter '+(l.chapter.i+1)+' · Level '+l.n+'</small></span>'+icon(4),'Trail.launch('+l.id+')','found')).join('')+(matches.length>8&&!all?btn('Show all '+matches.length+' results',"Layout.find(document.querySelector('.finder input').value,true)",'ccNext'):''):'<p>No levels found. Try a shorter name.</p>'
+  }).concat(extra).filter(v=>v.rank).sort((a,b)=>a.rank-b.rank)
+  box.innerHTML=matches.length?'<small>'+matches.length+' match'+(matches.length===1?'':'es')+(matches.length>8&&!all?' · Showing the first 8':'')+'</small>'+matches.slice(0,all?matches.length:8).map(({l})=>l.plus?btn('<span class=grow>'+htmlSafe(l.title)+'<small>Security+ · '+l.plus+'</small></span>'+icon(4),"Plus.to('"+l.plus+"')",'found'):btn('<span class=grow>'+htmlSafe(l.title)+'<small>Chapter '+(l.chapter.i+1)+' · Level '+l.n+'</small></span>'+icon(4),'Trail.launch('+l.id+')','found')).join('')+(matches.length>8&&!all?btn('Show all '+matches.length+' results',"Layout.find(document.querySelector('.finder input').value,true)",'ccNext'):''):'<p>No levels found. Try a shorter name.</p>'
  }
  function labHub(){
   const sims=labs.map((t,i)=>row([0,1,2,3,1,2,4,2,5,3][i],t,(state.labs.includes(i)?'✓ Passed · ':'')+descs[i],'lab('+i+')')).join('')
@@ -62,7 +63,7 @@ const Layout=(()=>{
    tileLink(4,'Terraform & automation','Delivery Manager, APIs and testing','studio()')+
    tileLink(2,'Security desk',cleared()+' of '+incidents.length+' cases solved','deskGo()')+
    tileLink(1,'Free play','Packet Express, games and mysteries','Trail.show(2)')+'</div>'+
-   fold('Network+ labs · '+state.labs.length+'/'+labs.length,sims)
+   Plus.tile('labs')+fold('Network+ labs · '+state.labs.length+'/'+labs.length,sims)
  }
  function practiceHub(){
   const d=new Date(),today=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000
@@ -73,7 +74,7 @@ const Layout=(()=>{
   return '<h2 class=groupTitle>Quick practice</h2>'+retries+'<div class=tileGrid>'+
    tileLink(1,'Flashcards',Object.keys(state.flash.rounds).length?'Resume a round':due?due+' due for review':'Review a deck or play a game','Cards.open()')+
    tileLink(0,'Mixed quiz','10 Network+ questions with feedback','quiz(shuffle(bank).slice(0,10))')+'</div>'+
-   fold('Exam practice',
+   Plus.tile('test')+fold('Exam practice',
    row(6,'Can you apply it?',status,'Checkpoint.open()')+
    row(4,'Network+ exam room',examState.active?'Resume your session':'Timed mini exam and hands-on tasks','examHub()')+
    row(3,'Terraform Associate',learn.trial?'Resume your timed test':'Timed test and topic review','workshop(7)'))+
@@ -84,7 +85,7 @@ const Layout=(()=>{
  }
  function progress(){
   const network='<p>'+state.done.length+' of 75 checks passed · '+state.miss.length+' to review</p>'+track(state.done.length,75)+domains.map((_,i)=>domainRow(i)).join('')
-  return Trail.summary()+
+  return Trail.summary()+Plus.progress()+
    fold('Tests & review',Checkpoint.entry()+progressEdge()+tfRow())+
    fold('Network+ · '+count()+' of 25 lessons',network)+
    fold('Stamps, XP & rewards',StampBook.entry()+parkStrip()+Rescue.report()+Islands.banner()+Cards.entry()+'<small>Each first correct answer earns 10 XP, each first Network+ lab pass earns 30 XP and a first card recall earns 5 XP. Replays help you practise.</small>')+
