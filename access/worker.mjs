@@ -44,7 +44,7 @@ function protect(r,app=false){
  h.set('X-Frame-Options','DENY')
  h.set('Cross-Origin-Resource-Policy','same-origin')
  h.set('Permissions-Policy','camera=(), microphone=(), geolocation=()')
- h.set('Content-Security-Policy',"default-src 'self'; script-src 'self'"+(app?" 'unsafe-inline'":"")+"; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'")
+ h.set('Content-Security-Policy',"default-src 'self'; script-src 'self'"+(app?" 'unsafe-inline'":"")+"; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'"+(app?" blob:":"")+"; connect-src 'self'; frame-ancestors 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'")
  return new Response(r.body,{status:r.status,headers:h})
 }
 // Empty Web Push messages. No guest details, access codes or links leave Packet Park.

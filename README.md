@@ -46,11 +46,13 @@ The demonstrations use simplified, fictional records. The activation and configu
 
 The caption builder estimates phrase boundaries from the audio and the text, so timing within a sentence is approximate.
 
-Select **Pause each step** to hold the final diagram after each spoken scene. Use **Next scene** to advance or tap a segment to replay it. The profile remembers the setting. Select **Step by step ✓** to return to continuous playback. With reduced motion enabled, each diagram shows its final state immediately.
+In **Settings**, select **Pause after each scene** to hold the final diagram after each spoken scene. Use **Next scene** to advance or tap a segment to replay it. The profile remembers the setting. Clear that checkbox to return to continuous playback. With reduced motion enabled, each diagram shows its final state immediately.
 
 The 295 diagrams in `dist/diagrams.js` use a shared timeline for the narration and visual cues. Values like the £4 menu price, IP addresses, timings and sample resource IDs illustrate fictional examples. They are independent of live infrastructure.
 
 **Studio voice** plays short MP3s generated with Kokoro and the af_heart voice. The audio clock controls movement, the countdown and sentence highlighting. Select a scene to replay it. Pause and resume keep your place in the recording. The player respects reduced motion and pauses when the tab is hidden. If a recording is unavailable the app tries browser speech and then captions. Device speech can restart a line on resume. The studio narrator reads the question, leaves the two choices visible and explains the answer after you choose. Check marks stay separate from level completion, XP and mock results.
+
+The player requests the next studio clip during playback using the signed-in session. It holds one upcoming clip in memory and discards it on close, mute or navigation away. If a clip is not ready, the normal audio request takes over. Brief waits leave the controls unchanged. After one second, a buffering message appears inside the pause button.
 
 ### Rebuild narration
 

@@ -27,10 +27,6 @@ article .filmEntry{display:flex;align-items:center;gap:12px;width:100%;margin:12
 .shortLines #storyCaption{display:grid;align-items:center;margin:auto;text-align:center;font-size:clamp(18px,5.1vw,22px);line-height:1.32;min-height:3.96em;letter-spacing:-.015em;font-weight:600;text-wrap:balance}
 .filmPhrase{border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .filmPhrase.saying{background:#b6f6e8;color:#123e43;box-shadow:0 0 0 2px #b6f6e8}
-@media(prefers-reduced-motion:no-preference){
- .storyHead{animation:arrive .3s ease-out}
- @keyframes arrive{from{opacity:0;transform:translateY(3px)}}
-}
 /* Transport and secondary controls stay in the same order at every width. */
 .filmRail,.filmTransport,.filmPrefs{display:flex;align-items:center;gap:10px;margin:0 16px}
 .filmRail small{font-size:13px;font-weight:650;font-variant-numeric:tabular-nums;color:#486174;white-space:nowrap}
@@ -46,7 +42,11 @@ article .filmEntry{display:flex;align-items:center;gap:12px;width:100%;margin:12
 #filmRoom .filmTransport button{min-height:48px}
 #filmRoom :is(.filmPrev,.filmNext){width:56px;font:500 29px/1 system-ui;padding:4px 0 8px}
 #filmRoom :is(#filmPlay,.filmDone,.seeGuess){background:var(--sea);color:#fff}
-#filmRoom #filmPlay{flex:1;font-size:16px}
+.filmMain{position:relative;flex:1;min-width:0}
+#filmRoom #filmPlay{width:100%;font-size:16px}
+#filmBuffer{position:absolute;pointer-events:none;bottom:3px;left:0;right:0;text-align:center;color:white;font-size:12px;line-height:1.15}
+#filmRoom .filmMain:has(#filmBuffer:not(:empty)) #filmPlay{padding-block:4px 19px}
+#filmRoom:has(.filmResult) #filmBuffer{color:var(--ink)}
 #filmRoom .filmPrefs{justify-content:space-evenly;margin:8px 10px;gap:1px}
 #filmRoom .filmPrefs button{background:transparent;color:#38586e;font-size:14px;padding:6px;flex:auto}
 #filmRoom #filmAudio[aria-pressed=true]{color:var(--sea)}

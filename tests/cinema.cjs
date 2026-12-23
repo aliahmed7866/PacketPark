@@ -99,9 +99,10 @@ test(false)
  const ctx=vm.createContext({
   assert,console,localStorage:{},scrollTo(){},location:{hash:''},history:{pushState(){},replaceState(){}},
   document:{addEventListener:(k,v)=>events[k]=v,documentElement:{dataset:{}},createElement:el,querySelectorAll:()=>[],querySelector:k=>elements[k]??=el()},
-  setTimeout(f){next.set(++serial,f);return serial},clearTimeout(n){next.delete(n)},setInterval(){},clearInterval(){},
+  setTimeout(f,delay){next.set(++serial,{f,delay});return serial},clearTimeout(n){next.delete(n)},setInterval(){},clearInterval(){},
   window:{Audio},get media(){return player},get filmClipCount(){return clipCount},events,
-  go(){assert.equal(next.size,1);const [key,fn]=next.entries().next().value;next.delete(key);fn()},
+  go(){assert.equal(next.size,1);const [key,{f}]=next.entries().next().value;next.delete(key);f()},
+  fireDelay(ms){const [key,{f}]=Array.from(next).find(([,t])=>t.delay===ms);next.delete(key);f()},
   idle(){assert.equal(next.size,0)}
  })
  vm.runInContext(src+`
@@ -164,17 +165,31 @@ test(false)
  assert.equal(media.paused,false);assert.equal(media.currentTime,1)
  assert.equal(media.playbackRate,1.5);assert.equal(state.cinema.predict,true)
  assert.equal($('#filmSettings').hidden,true);assert.equal($('.filmView').hidden,false)
+ const lateWait=media.onwaiting
+ media.onwaiting();media.onwaiting()
+ assert.equal($('#filmBuffer').textContent,'')
+ assert.equal($('#filmStatus').textContent,'')
+ media.onplaying();idle()
+ media.onwaiting();fireDelay(1000)
+ assert.equal($('#filmBuffer').textContent,'Buffering audio')
+ assert.equal($('#filmStatus').textContent,'')
+ media.onwaiting();media.onplaying();idle()
+ assert.equal($('#filmBuffer').textContent,'')
+ media.onwaiting()
  const oldEnd=media.onended,oldError=media.onerror
  media.currentTime=2
  toggle();assert.ok(media.paused);idle()
  Cinema.settings();$('#filmAsk').checked=false;$('#filmSpeed').value='1.25';Cinema.applySettings()
  assert.ok(media.paused);assert.equal(state.cinema.predict,false);assert.equal(media.playbackRate,1.25)
  toggle();assert.equal(media.currentTime,2);assert.equal(media.paused,false)
- scene(3);oldEnd();oldError()
+ scene(3);oldEnd();oldError();lateWait();idle()
  assert.equal(media.file,'/voice-n6-3.mp3')
  document.hidden=true;events.visibilitychange();assert.ok(media.paused);idle()
  document.hidden=false;toggle()
- media.onerror();assert.match($('#filmStatus').textContent,/Captions/);go()
+ media.onwaiting();fireDelay(1000);media.onwaiting();fireDelay(6500)
+ assert.equal($('#filmBuffer').textContent,'')
+ assert.match($('#filmStatus').textContent,/Captions/);go()
+ close();idle();open('n6');media.onerror();assert.match($('#filmStatus').textContent,/Captions/);go()
  close();idle()
  open('e3')
  Cinema.mode()
@@ -261,4 +276,62 @@ test(false)
  console.log('Verified 188 prediction branches, skip, replay, delayed events, score isolation and',drawings,'dedicated scenes in',illustrated,'lessons')
  console.log('Verified 483 neural clip routes, pause, position, speed, error fallback and cancellation')
  }`,ctx,{timeout:10000})
+
+ // Exercise the authenticated one-clip buffer independently of the direct media path.
+ const pending=[],live=new Set()
+ Object.assign(ctx.window,{
+  AbortController,
+  fetch(path,options){
+   assert.equal(options.credentials,'same-origin')
+   assert.equal(options.cache,'no-store')
+   return new Promise(resolve=>pending.push({path,options,resolve}))
+  },
+  URL:{
+   createObjectURL(blob){const url='blob:'+blob.path;live.add(url);return url},
+   revokeObjectURL(url){assert.ok(live.delete(url))}
+  }
+ })
+ async function bufferedPlayback(){
+  const C=vm.runInContext('Cinema',ctx)
+  const run=async(req,type='audio/mpeg')=>{
+   req.resolve({ok:true,headers:{get:()=>type},blob:async()=>({size:4096,path:req.path})})
+   await new Promise(resolve=>setImmediate(resolve))
+  }
+  const open=()=>C.open('e3',true,true)
+  open();C.mode();C.predict()
+  assert.equal(player.file,'/voice-e3-0.mp3')
+  player.onwaiting();player.onplaying()
+  assert.equal(pending.length,1)
+  for(const id of [1,2,3,4,'q','why']){
+   const req=pending.shift()
+   assert.equal(req.path,'/voice-e3-'+id+'.mp3')
+   await run(req)
+   if(id==='why')C.answer(0)
+   else {player.onended();ctx.go()}
+   assert.equal(player.file,'blob:'+req.path)
+   assert.equal(live.size,1)
+  }
+  assert.equal(pending.length,0)
+  C.close();ctx.idle();assert.equal(live.size,0)
+  open()
+  const abandoned=pending.shift()
+  C.scene(3)
+  assert.ok(abandoned.options.signal.aborted)
+  assert.equal(player.file,'/voice-e3-3.mp3')
+  await run(abandoned)
+  await run(pending.shift(),'text/html')
+  C.scene(4)
+  assert.equal(player.file,'/voice-e3-4.mp3')
+  const closed=pending.shift()
+  C.close()
+  assert.ok(closed.options.signal.aborted)
+  await run(closed)
+  open()
+  C.mute()
+  assert.ok(pending.shift().options.signal.aborted)
+  C.close();ctx.idle()
+  assert.equal(live.size,0)
+  console.log('Verified next-clip playback, short waits, prolonged stalls, skips, stale downloads and cleanup')
+ }
+ bufferedPlayback().catch(e=>{console.error(e);process.exitCode=1})
 }

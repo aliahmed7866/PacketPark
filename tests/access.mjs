@@ -25,6 +25,9 @@ function client(){
   const r=await worker.fetch(request,env,{waitUntil:x=>tasks.push(x)})
   await Promise.all(tasks)
   assert.equal(r.headers.get('Cache-Control').includes('no-store'),true)
+  const policy=r.headers.get('Content-Security-Policy')
+  assert.ok(policy.includes("media-src 'self' blob:;") === (r.headers.get('X-Park-View')==='member'))
+  assert.ok(policy.includes("connect-src 'self';"))
   const text=await r.text()
   if(code)assert.equal(r.status,code,path+' '+r.status+' '+text.slice(0,120))
   for(const raw of r.headers.getSetCookie()){

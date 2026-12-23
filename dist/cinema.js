@@ -71,7 +71,54 @@ const Cinema=(()=>{
  // One audio element stays unlocked across scene changes on mobile browsers.
  const studio=typeof window.Audio==='function'?new window.Audio():null
  const usesTrack=()=>!!studio&&!prefs.voice&&!prefs.muted&&!quiet
- let track=null, frame
+ let track=null, frame, ahead=null, waitNotice=null
+ const clipPath=id=>'/voice-'+f.key+'-'+id+'.mp3'
+ // Keep one private clip ahead in memory. Never write lesson audio to browser storage.
+ function dropAhead(){
+  if(!ahead)return
+  ahead.controller.abort()
+  ahead=null
+ }
+ async function prepareNext(id){
+  if(id==='why'||!usesTrack()||!window.fetch||!window.AbortController||!window.URL?.createObjectURL)return
+  const next=id==='q'?'why':id+1===f.scenes.length?'q':id+1
+  const path=clipPath(next)
+  if(ahead?.path===path)return
+  dropAhead()
+  const slot=ahead={path,controller:new window.AbortController()}
+  try{
+   const response=await window.fetch(path,{signal:slot.controller.signal,cache:'no-store',credentials:'same-origin',priority:'low'})
+   if(!response.ok||!/^audio\/mpeg\b/i.test(response.headers.get('content-type')||''))throw Error('No audio')
+   const blob=await response.blob()
+   if(ahead===slot&&blob.size)slot.blob=blob
+  }catch{
+   // A normal media request can still succeed when this scene is reached.
+   if(ahead===slot)ahead=null
+  }
+ }
+ function sourceFor(id){
+  const path=clipPath(id)
+  const blob=ahead?.path===path&&ahead.blob
+  dropAhead()
+  if(blob){
+   try{return track.url=window.URL.createObjectURL(blob)}catch{}
+  }
+  return path
+ }
+ // Browsers emit waiting even for a locally buffered source swap.
+ // Keep brief waits invisible and bound the total time until voice fallback.
+ function endWait(){
+  clearTimeout(watchdog);clearTimeout(waitNotice);waitNotice=null
+  const notice=$('#filmBuffer')
+  if(notice)notice.textContent=''
+ }
+ function beginWait(active){
+  if(waitNotice!==null)return
+  waitNotice=setTimeout(()=>{
+   if(playing&&track===active)$('#filmBuffer').textContent='Buffering audio'
+  },1000)
+  watchdog=setTimeout(active.fallback,6500)
+ }
  function fraction(p){
   p=Math.min(1,Math.max(0,p))
   position=p
@@ -89,6 +136,8 @@ const Cinema=(()=>{
   if(frame)window.cancelAnimationFrame?.(frame)
   frame=null
   if(!track)return
+  endWait()
+  if(track.url)window.URL.revokeObjectURL(track.url)
   track=null
   studio.onended=studio.onerror=studio.onplaying=studio.onwaiting=null
   studio.pause()
@@ -110,8 +159,7 @@ const Cinema=(()=>{
   const active=track
   if(!active)return
   const attempt=active.attempt=(active.attempt||0)+1
-  clearTimeout(watchdog)
-  watchdog=setTimeout(active.fallback,6500)
+  beginWait(active)
   try{
    studio.playbackRate=prefs.rate
    studio.play().catch(e=>{
@@ -128,7 +176,7 @@ const Cinema=(()=>{
   const current=()=>track?.ticket===ticket&&ticket===generation
   function fallback(){
    if(!current()||!playing)return
-   clearTimeout(watchdog);clearTrack()
+   clearTrack()
    $('#filmTime').textContent=''
    for(const part of document.querySelectorAll('.filmPhrase'))part.classList.remove('saying')
    $('#filmStatus').textContent='Using the device voice for this line.'
@@ -142,26 +190,26 @@ const Cinema=(()=>{
   $('#filmTime').textContent=''
   studio.onplaying=()=>{
    if(!current()||!playing)return
-   clearTimeout(watchdog)
+   endWait()
+   prepareNext(id)
    $('#filmStatus').textContent=''
    if(frame)window.cancelAnimationFrame?.(frame)
    spin()
   }
   studio.onwaiting=()=>{
    if(!current()||!playing)return
-   $('#filmStatus').textContent='Loading narration…'
-   clearTimeout(watchdog);watchdog=setTimeout(fallback,6500)
+   beginWait(track)
   }
   studio.onerror=fallback
   studio.onended=()=>{
    if(!current()||!playing)return
    $('#filmTime').textContent=''
-   fraction(1);clearTimeout(watchdog);clearTrack()
-   clock=setTimeout(()=>{if(ticket===generation)done()},inStory()?530:350)
+   fraction(1);clearTrack()
+   clock=setTimeout(()=>{if(ticket===generation)done()},inStory()?260:350)
   }
   $('.filmArt')?.pauseAnimations?.()
   fraction(0)
-  studio.src='/voice-'+f.key+'-'+id+'.mp3'
+  studio.src=sourceFor(id)
   studio.preservesPitch=true
   startAudio()
  }
@@ -186,7 +234,7 @@ const Cinema=(()=>{
   $('.filmArt')?.pauseAnimations?.()
  }
  function close(){
-  stop();prompt=null;if(studio){studio.removeAttribute('src');studio.load()}f=null;root().close();root().innerHTML='';if(location.hash==='#films')history.replaceState(null,'',location.pathname+(location.search||''))
+  dropAhead();stop();prompt=null;if(studio){studio.removeAttribute('src');studio.load()}f=null;root().close();root().innerHTML='';if(location.hash==='#films')history.replaceState(null,'',location.pathname+(location.search||''))
  }
  function listen(line,done){
   const ticket=++generation
@@ -248,7 +296,7 @@ const Cinema=(()=>{
   d.oncancel=e=>{e.preventDefault();close()}
  }
  function list(){
-  stop();f=null;prompt=null
+  dropAhead();stop();f=null;prompt=null
   show(bar('Animated lessons')+'<div class="filmShelf"><input aria-label="Find an animation" type="search" placeholder="Search DNS, caching, subnetting…" oninput="Cinema.search(this.value)"><div id="filmResults"></div></div>')
   $('.filmShelf input').value=filter;search(filter)
  }
@@ -266,12 +314,12 @@ const Cinema=(()=>{
  function open(k,shelf=false,story=false){
   prompt=null;attempted=false
   if(story)prefs.diagram=false
-  stop();f=library[k];fromList=shelf;quiet=false
+  dropAhead();stop();f=library[k];fromList=shelf;quiet=false
   show(bar(f.title,shelf)+
    '<div class="filmView"><div class="filmCanvas"><div id="filmStage"></div><div id="filmLines"></div></div>'+
    '<div id="filmGuess"></div><div id="filmQuiz"></div>'+
    '<div class="filmRail"><small id="filmCount"></small><div id="filmSteps"></div><small id="filmTime"></small></div>'+
-   '<div class="filmTransport">'+action('‹','skip(-1)','filmPrev')+'<button type="button" id="filmPlay" onclick="Cinema.toggle()"></button>'+action('›','skip(1)','filmNext')+'</div>'+
+   '<div class="filmTransport">'+action('‹','skip(-1)','filmPrev')+'<div class="filmMain"><button type="button" id="filmPlay" onclick="Cinema.toggle()"></button><small role="status" id="filmBuffer"></small></div>'+action('›','skip(1)','filmNext')+'</div>'+
    '<div class="filmPrefs"><button id="filmPaper" type="button" onclick="Cinema.paper()"></button><button id="filmAudio" type="button" onclick="Cinema.mute()"></button>'+
    '<button id="filmMore" type="button" aria-controls="filmSettings" aria-expanded="false" onclick="Cinema.settings()">Settings</button></div><small role="status" id="filmStatus"></small></div>'+
    '<div id="filmSettings" hidden><h2>Playback settings</h2>'+
@@ -311,6 +359,7 @@ const Cinema=(()=>{
   $('#filmMore').focus({preventScroll:true})
   speed($('#filmSpeed').value)
   if(changed){
+   dropAhead()
    prefs.voice=narrator;quiet=false;save()
    if(track)stop()
    if(!resumeAfterSettings&&!held&&index<f.scenes.length)scene(index,false)
@@ -429,7 +478,7 @@ const Cinema=(()=>{
    playing=!playing
    if(playing)startAudio()
    else{
-    clearTimeout(watchdog);studio.pause()
+    endWait();studio.pause()
     if(frame)window.cancelAnimationFrame?.(frame)
     frame=null
    }
@@ -439,6 +488,7 @@ const Cinema=(()=>{
   stop();tools()
  }
  function mute(){
+  dropAhead()
   prefs.muted=quiet?false:!prefs.muted;quiet=false;save()
   tools()
   if(held){draw();return}
@@ -446,7 +496,7 @@ const Cinema=(()=>{
   if(playing||!prefs.muted)replay()
   else if(track){stop();tools()}
  }
- function voice(v){prefs.voice=v;prefs.muted=false;quiet=false;save();replay()}
+ function voice(v){dropAhead();prefs.voice=v;prefs.muted=false;quiet=false;save();replay()}
  function speed(v){if(![.75,1,1.25,1.5].includes(+v))return;prefs.rate=+v;save();if(track)studio.playbackRate=prefs.rate;else if(playing)replay()}
  function mode(){
   prefs.step=!prefs.step;save()
@@ -484,7 +534,7 @@ const Cinema=(()=>{
  }
  if(canSpeak)sound.addEventListener?.('voiceschanged',fillVoices)
  document.addEventListener?.('visibilitychange',()=>{if(document.hidden&&playing)toggle()})
- window.addEventListener?.('pagehide',stop)
+ window.addEventListener?.('pagehide',()=>{dropAhead();stop()})
  window.addEventListener?.('hashchange',()=>{if(root()?.open)close()})
  return {entry,list,search,settings,applySettings,open,close,scene,paper,pages,mode,predict,guess,reveal,skip,toggle,speed,mute,voice,answer,films,art,spoken}
 })()
