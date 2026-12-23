@@ -105,12 +105,15 @@ function claim(){
 async function gate(){
  if(location.hash.startsWith('#join=')){token=location.hash.slice(6);named=token.startsWith('pass.');if(named)token=token.slice(5);cleanHash()}
  const s=await api('status')
- if(s.state==='open'){history.replaceState(null,'','/'+location.hash);location.reload();return}
+ if(s.state==='open'){history.replaceState(null,'','/'+(reviewLink?'?requests=1':'')+location.hash);location.reload();return}
  if(s.state==='pending'){
-  draw('<div class="iconface">'+faces[s.badge]+'</div><h1>Waiting for approval</h1><p>Tell the owner this request number privately so they can match your device.</p><code>'+s.id.slice(-8).toUpperCase()+'</code><p>Approval window · <b id="countdown"></b></p>'+button('check','Check approval')+'<small>Keep this page open. It checks automatically.</small>')
-  countdown(s.until-s.now,()=>location.reload())
-  action('check',()=>location.reload())
-  refresh=setInterval(async()=>{if(document.hidden)return;try{if((await api('status')).state!=='pending')location.reload()}catch(e){error(e)}},6000)
+  draw('<div class="iconface">'+faces[s.badge]+'</div><h1>Waiting for approval</h1><p>Tell the owner this request number privately so they can match your device.</p><code>'+s.id.slice(-8).toUpperCase()+'</code>'+button('copyNumber','Copy request number')+'<p>Ask them to open their avatar → Guests. Never send your PIN.</p><p>Approval window · <b id="countdown"></b></p>'+button('check','Check approval')+'<small>Keep this page open. It checks automatically.</small>')
+  action('copyNumber',async()=>{await navigator.clipboard.writeText(s.id.slice(-8).toUpperCase());$('copyNumber').textContent='Number copied'})
+  const ended=()=>{clearInterval(refresh);clearInterval(timer);draw('<h1>Request closed</h1><p>The five-minute approval window ended or the request was declined. Ask the owner for a fresh invitation.</p>'+button('again','Check my pass'));action('again',()=>location.reload())}
+  const checkRequest=async()=>{const result=await api('status');if(result.state==='new')ended();else if(result.state!=='pending')location.reload()}
+  countdown(s.until-s.now,()=>checkRequest().catch(error))
+  action('check',checkRequest)
+  refresh=setInterval(async()=>{if(document.hidden)return;try{await checkRequest()}catch(e){error(e)}},6000)
   return
  }
  if(s.state==='locked'){
@@ -121,7 +124,7 @@ async function gate(){
    const value=$('unlock').value;$('unlock').value='';wirePins()
    const stay=$('stay').value
    await api('unlock',{pin:value,stay});remember(stay)
-   history.replaceState(null,'','/'+location.hash);location.reload()
+   history.replaceState(null,'','/'+(reviewLink?'?requests=1':'')+location.hash);location.reload()
   })
   return
  }
@@ -148,7 +151,7 @@ function countdown(ms,done){
 }
 function lose(){
  document.documentElement.style.visibility='hidden'
- history.replaceState(null,'','/')
+ history.replaceState(null,'',reviewLink?'/?requests=1':'/')
  location.reload()
 }
 function showExpiry(deadline){
@@ -171,6 +174,89 @@ function identity(s){
   $('myFace').innerHTML=faces[user.badge]
  }
 }
+let waiting=0, revision=0
+let reviewLink=location.search==='?requests=1'
+function updateCount(n){
+ if(user?.role!=='owner')return
+ waiting=n
+ const label=n===1?'1 access request':n+' access requests'
+ for(const el of [$('passport'),$('tabclub')]){
+  if(!el)continue
+  if(n)el.dataset.requests=String(n)
+  else delete el.dataset.requests
+  el.setAttribute('aria-label',(el.id==='passport'?'My profile and access':'Guests')+(n?', '+label:''))
+ }
+ const notice=$('reviewNow')
+ if(notice){
+  notice.hidden=!n
+  const copy=label+' · Review →'
+  if(n&&notice.textContent!==copy)notice.textContent=copy
+ }
+}
+function review(){
+ if(user.role!=='owner')return
+ if(!$('passDialog').open)profile()
+ $('tabclub').click()
+}
+function listenForRequests(){
+ const notice=document.createElement('button')
+ notice.type='button';notice.id='reviewNow';notice.hidden=true
+ notice.setAttribute('aria-live','polite');notice.onclick=review
+ document.querySelector('main').prepend(notice)
+ updateCount(waiting)
+ if(reviewLink){
+  history.replaceState(null,'',location.pathname+location.hash)
+  review()
+ }
+}
+function wireAlerts(){
+ const box=$('phoneAlerts'),panel=$('pushControls')
+ if(!box)return
+ const load=async()=>{
+  panel.textContent='Checking phone alerts…'
+  try{
+   const info=await api('alerts',{mode:'status'})
+   if(!panel.isConnected)return
+   const supported='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window
+   const blocked=supported&&Notification.permission==='denied'
+   const active=info.enabled&&supported&&Notification.permission==='granted'
+   panel.innerHTML='<p>'+(blocked?'Notifications are blocked. Allow them in Chrome’s site settings, then reopen Guests.':!supported?'Use Chrome on Android to enable phone alerts.':active?'Enabled. Send a test to check delivery on this phone.':'Receive a private alert when someone requests access, even with the app closed. Guest names and codes stay out of notifications.')+'</p>'+
+    (active?button('tryAlert','Send test alert'):supported&&!blocked?button('allowAlert','Enable phone alerts','major'):'')+
+    (info.enabled?button('stopAlert','Turn off alerts'):'')+'<small id="pushResult" role="status"></small>'
+   const handle=(id,fn)=>{
+    if(!$(id))return
+    action(id,async()=>{
+     const result=$('pushResult')
+     try{await fn(result)}catch(e){result.textContent=e.message||'Could not update notifications. Try again.'}
+    })
+   }
+   handle('allowAlert',async()=>{
+    if(await Notification.requestPermission()!=='granted')return load()
+    const reg=await navigator.serviceWorker.ready
+    const key=Uint8Array.from(atob(info.key.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))
+    let sub=await reg.pushManager.getSubscription()
+    if(sub){
+     const old=new Uint8Array(sub.options.applicationServerKey)
+     if(old.length!==key.length||old.some((v,i)=>key[i]!==v)){await sub.unsubscribe();sub=null}
+    }
+    sub??=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key})
+    await api('alerts',{mode:'on',key:info.key,endpoint:sub.endpoint})
+    await load()
+   })
+   handle('stopAlert',async()=>{
+    await api('alerts',{mode:'off'})
+    if(supported)try{await (await (await navigator.serviceWorker.ready).pushManager.getSubscription())?.unsubscribe()}catch{}
+    await load()
+   })
+   handle('tryAlert',async result=>{
+    result.textContent='Sending…'
+    await api('alerts',{mode:'test'})
+    result.textContent='Test accepted. Look for a Packet Park notification on this phone.'
+   })
+  }catch(e){panel.textContent=e.message}
+ }
+ box.ontoggle=()=>{if(box.open)load()}
+}
 function profile(security=false){
  const dialog=$('passDialog'),book=window.parkBook
  if(!dialog.open)dialog.showModal()
@@ -185,6 +271,7 @@ function profile(security=false){
  const settings='<section id="settings" hidden><form id="edit">'+badgeForm+submit('Save changes')+'</form>'+pinForm+'<p>Progress is saved separately in this browser. Clearing site data removes it. To change how long you stay signed in, lock and choose a duration when you return.</p></section>'
  dialog.innerHTML='<div class="pad">'+banner+nav+warn+overview+(owner?'<section id="club" hidden></section>':'')+settings+'<div class="stayRow"><small id="sessionEnd"></small>'+button('signout','Lock now')+'</div></div>'
  $('myName').textContent=user.name
+ updateCount(waiting)
  showExpiry(user.deadline)
  $('close').onclick=()=>dialog.close()
  $('close').setAttribute('aria-label','Close profile')
@@ -233,7 +320,7 @@ function profile(security=false){
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 function ownerCheck(){
  issued.clear();invite=null
- $('club').innerHTML='<hr><details id="adminCheck" open><summary>Manage guest profiles</summary><p>Confirm your owner PIN to change access. You can keep studying without doing this.</p><form id="adminAuth">'+pin('ownerPin','Owner PIN','current-password',user.legacy)+submit('Manage profiles')+'</form></details>'
+ $('club').innerHTML='<hr><details id="adminCheck" open><summary>Manage guest profiles</summary><p>'+(waiting?'You have a pending request. ':'')+'Confirm your owner PIN to review requests and manage access.</p><form id="adminAuth">'+pin('ownerPin','Owner PIN','current-password',user.legacy)+submit('Manage profiles')+'</form></details>'
  wirePins()
  $('adminAuth').onsubmit=act(async()=>{
   const value=$('ownerPin').value
@@ -324,8 +411,11 @@ async function manage(quiet=false){
  const ticket=++sequence
  const data=await api('manage')
  if(ticket!==sequence||!$('club')||$('club').hidden||!$('passDialog').open)return
+ if(!data.confirm){
+  revision++;updateCount(data.members.filter(g=>g.state==='pending').length)
+ }
  const passes=data.passes||[]
- const next=JSON.stringify([data.confirm,data.members,data.live,passes])
+ const next=JSON.stringify([data.confirm,data.members,data.live,passes,data.missed])
  if(quiet&&next===stamp)return
  if(quiet&&!data.confirm&&$('club').querySelector('.guestTile[open]')&&data.members.some(g=>$('person'+g.id)?.open)&&!passes.length&&!issued.size&&!data.live&&!invite&&!data.members.some(g=>g.state==='pending'))return
  stamp=next;clearInterval(timer)
@@ -335,18 +425,28 @@ async function manage(quiet=false){
  if(invite?.id!==live?.id)invite=null
  const draft=$('guestName')?.value,selected=$('guestBadge')?.value,editing=$('guestForm')?.open
  const filter=$('guestFilter')?.value||''
- let html=guestCards(passes,!passes.length&&!guests.length&&!pending.length&&!live)+'<details '+(live?'open':'')+'><summary>Invite with manual approval</summary>'
+ const pendingInputs=new Map(pending.map(g=>[g.id,$('check'+g.id)?.value||'']))
+ const focus=document.activeElement?.id
+ const alertsOpen=$('phoneAlerts')?.open
+ let html='<section class="inbox"><div class="queueHead"><h3>Access requests · '+pending.length+'</h3>'+button('reloadInbox','Refresh')+'</div>'
+ if(!pending.length)html+='<small role="status">No requests waiting. This list updates automatically.</small>'
+ if(data.missed)html+='<p>'+data.missed+' expired in the last day. Send a new invitation to try again.</p>'
+ for(const g of pending)html+='<div class="note"><strong>'+faces[g.badge]+esc(g.name)+'</strong><small>Approve within <b id="due'+g.id+'"></b></small><label>Ask for the 8 characters on their waiting screen<input id="check'+g.id+'" maxlength="8" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Request number"></label><small>They should never send you their PIN.</small><div class="pair">'+button('yes'+g.id,'Approve','major')+button('no'+g.id,'Deny','danger')+'</div></div>'
+ html+='</section><details id="phoneAlerts" '+(alertsOpen?'open':'')+'><summary>Phone alerts</summary><div id="pushControls"></div></details>'
+ html+=guestCards(passes,!passes.length&&!guests.length&&!pending.length&&!live)+'<details '+(live?'open':'')+'><summary>Invite with manual approval</summary>'
  if(live){
-  html+='<div class="note">One use · <b id="countdown"></b> remaining</div>'
+  html+='<div class="note">One use · <b id="countdown"></b> remaining<br>Requests appear at the top of Guests. Ask for the request number privately.</div>'
   if(invite)html+=linkActions('')
   else html+='<p>Link already issued. Cancel it to create another.</p>'
   html+=button('cancel','Cancel link','danger')
- }else html+='<p>Send a three-minute link. Check the guest’s request number privately before approving.</p>'+button('issue','Create invitation')
+ }else html+='<p>Send the link while they’re ready. They have three minutes to request access. Check the eight characters on their waiting screen, then approve at the top of Guests within five minutes.</p>'+button('issue','Create invitation')
  html+='</details>'
- if(pending.length)html+='<h3>Waiting for you</h3>'
- for(const g of pending)html+='<div class="note"><b>'+faces[g.badge]+' '+esc(g.name)+'</b> · '+Math.ceil((g.until_ms-data.now)/60000)+' min left<label>Enter their 8-character request number<input id="check'+g.id+'" maxlength="8" autocapitalize="characters" autocomplete="off"></label><div class="pair">'+button('yes'+g.id,'Approve','major')+button('no'+g.id,'Deny','danger')+'</div></div>'
  html+=roster(guests)
  $('club').innerHTML=html
+ wireAlerts()
+ action('reloadInbox',async()=>{await manage();if($('reloadInbox'))$('reloadInbox').textContent='Updated ✓'})
+ for(const [id,value] of pendingInputs)$('check'+id).value=value
+ if(focus&&pendingInputs.has(focus.slice(5))&&focus.startsWith('check'))$(focus).focus()
  wireGuests(passes)
  wireRoster(guests,filter)
  if(quiet&&editing&&draft){$('guestForm').open=true;$('guestName').value=draft;$('guestBadge').parentElement.querySelectorAll('button')[+selected].click()}
@@ -354,7 +454,7 @@ async function manage(quiet=false){
   action('cancel',async()=>{await api('cancel',{id:live.id});invite=null;await manage()})
   if(invite)shareLink('',location.origin+'/#join='+invite.token)
  }else action('issue',async()=>{invite=await api('invite');await manage()})
- if(passes.length||live){
+ if(passes.length||live||pending.length){
   const offset=data.now-Date.now()
   const tick=()=>{
    const clock=(id,expires)=>{
@@ -363,6 +463,7 @@ async function manage(quiet=false){
     if(el)el.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')
     if(!s){clearInterval(timer);manage().catch(error)}
    }
+   for(const g of pending)clock('due'+g.id,g.until_ms)
    if(live)clock('countdown',live.expires)
    for(const g of passes)clock('left'+g.id,g.expires)
   }
@@ -371,18 +472,24 @@ async function manage(quiet=false){
  for(const g of data.members){
   if(g.state==='pending')action('yes'+g.id,async()=>{
    if($('check'+g.id).value.trim().toLowerCase()!==g.id.slice(-8))throw Error('Check their request number before approving.')
-   await api('approve',{id:g.id});await manage()
+   await api('approve',{id:g.id,number:$('check'+g.id).value.trim()});await manage()
+   if($('reloadInbox'))$('reloadInbox').closest('section').insertAdjacentHTML('afterbegin','<p role="status">✓ '+esc(g.name)+' approved. They can now unlock with their PIN.</p>')
   })
-  action('no'+g.id,async()=>{if(confirm('Remove access for '+g.name+' (pass '+g.id.slice(-6).toUpperCase()+')? This ends their session. A new pass starts with new progress.')){await api('revoke',{id:g.id});await manage()}})
+  action('no'+g.id,async()=>{if(confirm(g.state==='pending'?'Decline the request from '+g.name+'?':'Remove access for '+g.name+' (pass '+g.id.slice(-6).toUpperCase()+')? This ends their session. A new pass starts with new progress.')){await api('revoke',{id:g.id});await manage()}})
  }
 }
 if(!user){
+ navigator.serviceWorker?.addEventListener('message',e=>{if(e.data==='review-requests')reviewLink=true})
  if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).catch(()=>{})
  gate().catch(e=>{draw('<h1>Unable to check your pass</h1>'+button('retry','Retry'));action('retry',gate);error(e)})
 }else{
  if(location.hash.startsWith('#join='))cleanHash()
  identity(user)
- $('passport').onclick=()=>profile()
+ $('passport').onclick=()=>{profile();if(waiting)$('tabclub').click()}
+ if(user.role==='owner'){
+  document.addEventListener('DOMContentLoaded',listenForRequests,{once:true})
+  navigator.serviceWorker?.addEventListener('message',e=>{if(e.data==='review-requests'){reviewLink=true;review()}})
+ }
  try{
   if(sessionStorage.getItem('pp-pin-updated')==='1'){
    sessionStorage.removeItem('pp-pin-updated')
@@ -393,14 +500,20 @@ if(!user){
   }
  }catch{}
  window.editParkPin=()=>profile(true)
- $('passDialog').onclose=()=>{clearInterval(timer);clearInterval(refresh);sequence++;issued.clear();invite=null;$('passDialog').innerHTML=''}
+ $('passDialog').onclose=()=>{clearInterval(timer);clearInterval(refresh);sequence++;reviewLink=false;issued.clear();invite=null;$('passDialog').innerHTML=''}
  let deadline=0
  async function check(){
   try{
+   const before=revision
    const s=await api('status')
    if(s.state!=='open'||s.id!==user.id)return lose()
    if(user.name!==s.name||user.badge!==s.badge)identity(s)
    showExpiry(s.deadline)
+   if(user.role==='owner'&&before===revision){
+    const changed=waiting!==s.requests
+    updateCount(s.requests||0)
+    if(changed&&!busy&&$('club')&&!$('club').hidden)manage(true).catch(error)
+   }
    clearTimeout(deadline);deadline=setTimeout(check,Math.max(50,s.deadline-s.now))
    if(!document.hidden)document.documentElement.style.visibility=''
   }catch{lose()}
@@ -408,7 +521,7 @@ if(!user){
  document.addEventListener('visibilitychange',()=>{if(document.hidden)document.documentElement.style.visibility='hidden';else check()})
  window.addEventListener('pageshow',e=>{if(e.persisted)check()})
  window.addEventListener('pagehide',()=>{document.documentElement.style.visibility='hidden'})
- setInterval(()=>{if(!document.hidden)check()},30000)
+ setInterval(()=>{if(!document.hidden&&!busy)check()},user.role==='owner'?10000:30000)
  check()
 }
 })()

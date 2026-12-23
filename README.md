@@ -14,6 +14,12 @@ Only the owner can create or manage guests. Access management requires a success
 
 Use a personal browser profile. Clearing cookies loses the device pass. Guests need a new invitation after revocation. Profiles are browser-bound. The owner can import the old local progress on their original browser. Progress and study notes are stored locally without encryption. Do not use sensitive data. The access controls cover this hosted app, not previously published source or copies.
 
+## Access request alerts
+
+Use **Avatar → Guests → Access requests** for manual invitations. The owner sees a badge and a **Review** button while studying. The visible app checks about every ten seconds and checks again when it returns to the foreground. Tap **Refresh** to check immediately. The guest can copy the eight-character request number. Confirm it privately and enter it before accepting. A declined or expired request needs a fresh invitation. Passes created with a one-time setup PIN activate directly.
+
+For optional background delivery use **Guests → Phone alerts → Enable phone alerts** on the owner's device, allow notifications, then **Send test alert**. Alerts use empty Web Push messages. The notification contains no identifying information and opens Guests after any required PIN check. Background delivery depends on the phone, browser, permissions and network. Requests still appear in the app if push fails. **Turn off alerts** removes the saved endpoint. The app stores the subscription endpoint and the application's signing key in the private D1 table `owner_alerts`. Apply that table definition from `access/schema.sql` when upgrading.
+
 ## My pass and Stamp Trail
 
 Tap your avatar to see XP, completed levels, streak and stamps. Pick one of four pass colours or tap a milestone to learn how to earn it. **Settings** contains the name, avatar and PIN controls.

@@ -25,6 +25,22 @@ async function run(){
   assert.equal((await result).status,503)
  }
  handlers.fetch({request:{url:'https://example.org/',method:'GET'},respondWith:()=>assert.fail()})
+ let notice,open,closed=false,focused=false,sent
+ l.self.registration={showNotification:(title,settings)=>{notice={title,settings}}}
+ await new Promise(resolve=>handlers.push({waitUntil:resolve}))
+ assert.equal(notice.settings.tag,'park-guest-review')
+ assert.match(notice.settings.body,/five minutes/)
+ l.self.clients.matchAll=async()=>[]
+ l.self.clients.openWindow=url=>{open=url}
+ const click=()=>new Promise(resolve=>handlers.notificationclick({waitUntil:resolve,notification:{close:()=>{closed=true}}}))
+ await click()
+ assert.equal(closed,true)
+ assert.equal(open,'/?requests=1')
+ l.self.clients.matchAll=async()=>[{url:origin+'/#cards',focus:()=>{focused=true},postMessage:what=>{sent=what}}]
+ await click()
+ assert.equal(focused,true)
+ assert.equal(sent,'review-requests')
+ console.log('Notification and click routing passed for open and closed app')
  console.log('Install metadata, legacy cache purge and network-only offline denial passed')
 }
 run().catch(err=>{console.error(err);process.exitCode=1})

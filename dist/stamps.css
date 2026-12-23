@@ -102,3 +102,26 @@
 @media(prefers-reduced-motion:no-preference){.mailEnd .mailStamp,.mailWay .here,#myFace{animation:stampDown .35s ease-out}.passAwards .got:hover img{transform:translateY(-3px)}@keyframes stampDown{from{transform:scale(1.45) rotate(14deg);opacity:.18}65%{transform:scale(.9) rotate(-10deg)}}}
 @media(max-width:590px){.mailGrid{grid-template-columns:1fr}.routeTile .mailStamp{height:60px;width:60px}.mailBanner{padding:17px;gap:4px}.mailBanner img.isSprite{width:21%}.mailBox{padding:15px}.mailLine em{font-size:12px;padding:6px}.mailLine{gap:8px}.mailBox h2{font-size:18px}}
 
+
+#passport[data-requests],#tabclub[data-requests]{position:relative}
+#passport[data-requests]::after,#tabclub[data-requests]::after{content:attr(data-requests);position:absolute;right:-5px;top:-7px;border:2px solid white;border-radius:18px;background:#b32b4d;color:white;min-width:21px;line-height:21px;font-size:13px;font-weight:800;text-align:center}
+#reviewNow[hidden]{display:none}
+#reviewNow{display:block;position:sticky;top:8px;z-index:8;width:min(100%,820px);margin:0 auto 18px;border-radius:15px;color:#fff;background:#4436aa;box-shadow:0 3px #2e2477;padding:13px 8px;text-align:center;font-size:16px;font-weight:750}
+.pass .inbox{padding:12px 12px 14px;background:#eef1ff;border-radius:16px;margin:0 0 12px}
+.pass .queueHead{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.pass .queueHead h3{margin:0;font-size:16px}
+.pass #reloadInbox{font-size:13px;min-height:38px;padding:7px 10px;background:#fff;width:auto;margin:0}
+.pass .inbox .note{background:#fff;margin:10px 0 0;overflow-wrap:anywhere}
+.pass .inbox strong{display:flex;align-items:center;color:#17294b;font-size:17px;margin-bottom:6px}
+.pass .inbox label{line-height:1.4;margin-bottom:5px}
+.pass .inbox input{text-transform:uppercase;letter-spacing:.08em}
+.pass .inbox small{display:block;margin:5px 0;line-height:1.45}
+.pass .inbox b{color:#993457;font-variant-numeric:tabular-nums}
+.pass #phoneAlerts{margin-bottom:12px}
+.pass #pushResult{display:block;overflow-wrap:anywhere}
+
+.pass .inbox .note .pal{flex:none;margin:0 7px 0 0}
+.pass .inbox input::placeholder{text-transform:none;letter-spacing:0}
+.pass .inbox .pair button{padding:9px 4px;font-size:15px}
+@media(max-width:350px){.pass .inbox{padding:9px}.pass .inbox .note{padding:10px}.pass .inbox .pair button{font-size:14px}.pass .inbox #reloadInbox{width:100%}}
+

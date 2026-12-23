@@ -27,3 +27,7 @@ WHEN NEW.role = 'guest'
 BEGIN
  DELETE FROM guest_passes WHERE id=NEW.id;
 END;
+CREATE TABLE IF NOT EXISTS owner_alerts (
+ owner_id TEXT PRIMARY KEY, public_key TEXT NOT NULL, signing_key TEXT NOT NULL,
+ endpoint TEXT, last_test INTEGER NOT NULL DEFAULT 0
+);

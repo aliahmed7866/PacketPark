@@ -47,7 +47,34 @@ function protect(r,app=false){
  h.set('Content-Security-Policy',"default-src 'self'; script-src 'self'"+(app?" 'unsafe-inline'":"")+"; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'")
  return new Response(r.body,{status:r.status,headers:h})
 }
-async function handle(req,env){
+// Empty Web Push messages. No guest details, access codes or links leave Packet Park.
+const b64url=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')
+const ec={name:'ECDSA',namedCurve:'P-256'}
+const allowedPush=url=>typeof url==='string'&&url.length<=1500&&/^https:\/\/(?:fcm\.googleapis\.com\/(?:fcm\/send|wp)\/|updates\.push\.services\.mozilla\.com\/wpush\/v[12]\/|web\.push\.apple\.com\/)[A-Za-z0-9_:\-=]{20,}$/.test(url)
+async function alerts(one,run,id){
+ const read=()=>one('SELECT public_key AS key, endpoint IS NOT NULL AS enabled FROM owner_alerts WHERE owner_id=?',id)
+ const existing=await read()
+ if(existing)return existing
+ const keys=await crypto.subtle.generateKey(ec,true,['sign','verify'])
+ const pub=b64url(await crypto.subtle.exportKey('raw',keys.publicKey))
+ const secret=JSON.stringify(await crypto.subtle.exportKey('jwk',keys.privateKey))
+ await run('INSERT OR IGNORE INTO owner_alerts(owner_id,public_key,signing_key) VALUES(?,?,?)',id,pub,secret)
+ return read()
+}
+async function sendAlert(one,run,ttl=240){
+ const record=await one("SELECT a.* FROM owner_alerts a JOIN members m ON m.id=a.owner_id WHERE m.role='owner' AND m.state='active' AND a.endpoint IS NOT NULL")
+ if(!record||!allowedPush(record.endpoint))return false
+ const {endpoint,public_key,signing_key}=record
+ const key=await crypto.subtle.importKey('jwk',JSON.parse(signing_key),ec,false,['sign'])
+ const part=x=>b64url(encoder.encode(JSON.stringify(x)))
+ const jwt=part({typ:'JWT',alg:'ES256'})+'.'+part({aud:new URL(endpoint).origin,exp:Math.floor(Date.now()/1000)+1800,sub:SITE+'/'})
+ const signature=b64url(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},key,encoder.encode(jwt)))
+ const res=await fetch(endpoint,{method:'POST',body:new Uint8Array(),redirect:'error',signal:AbortSignal.timeout(7000),
+  headers:{Authorization:'vapid t='+jwt+'.'+signature+', k='+public_key,TTL:String(ttl),Urgency:'high'}})
+ if([404,410].includes(res.status))await run('UPDATE owner_alerts SET endpoint=NULL WHERE owner_id=? AND endpoint=?',record.owner_id,endpoint)
+ return res.ok
+}
+async function handle(req,env,ctx){
  const url=new URL(req.url),p=url.pathname
  if(url.origin!==SITE)return new Response('Use packetpark.pages.dev',{status:404})
  const asset=path=>env.ASSETS.fetch(new Request(SITE+path))
@@ -92,7 +119,9 @@ async function handle(req,env){
  if(p==='/api/status'){
   const u=device?await one('SELECT id,name,badge,role,state,deadline,until_ms,session,substr(verifier,1,3)<>\'v2:\' AS legacy FROM members WHERE device=?',device):null
   if(!u||u.state==='revoked'||(u.state==='pending'&&u.until_ms<=now))return reply({state:'new'})
-  return reply({state:u.state==='pending'?'pending':sid&&u.session===sid&&u.deadline>now?'open':'locked',name:u.name,badge:u.badge,id:u.id,role:u.role,legacy:u.legacy,until:u.until_ms,deadline:u.deadline,now})
+  const state=u.state==='pending'?'pending':sid&&u.session===sid&&u.deadline>now?'open':'locked'
+  const activity=state==='open'&&u.role==='owner'?await one("SELECT count(*) AS requests FROM members WHERE role='guest' AND state='pending' AND until_ms>?",now):{}
+  return reply({state,...activity,name:u.name,badge:u.badge,id:u.id,role:u.role,legacy:u.legacy,until:u.until_ms,deadline:u.deadline,now})
  }
  if(p==='/api/pair'){
   if(await one("SELECT 1 FROM members WHERE role='owner'"))return err('Owner setup is already complete.',409)
@@ -132,6 +161,7 @@ async function handle(req,env){
   const seed=owner?key:random(),salt=random(16),hash=await verifier(seed,b.pin,salt)
   const inserted=await one("INSERT OR IGNORE INTO members(id,device,name,badge,role,state,until_ms,verifier,salt,created) SELECT id,?,?,?,?,?,?,?,?,? FROM ("+check+") RETURNING id",await sha('device:'+seed),b.name.trim(),b.badge,owner?'owner':'guest',owner?'active':'pending',owner?0:now+5*MIN,hash,salt,now,...args,Date.now())
   if(!inserted)return denied()
+  if(!owner&&ctx)ctx.waitUntil(sendAlert(one,run).catch(()=>false))
   return reply({ok:true},200,[deviceCookie(seed),end])
  }
  if(p==='/api/unlock'||p==='/api/pin'){
@@ -166,6 +196,24 @@ async function handle(req,env){
   if(p==='/api/manage')return reply({confirm:true})
   return err('Confirm your owner PIN to manage profiles.',403)
  }
+ if(p==='/api/alerts'){
+  if(b.mode==='off'){
+   await run('UPDATE owner_alerts SET endpoint=NULL WHERE owner_id=?',user.id)
+   return reply({enabled:0})
+  }
+  if(b.mode==='test'){
+   if(!await one('UPDATE owner_alerts SET last_test=? WHERE owner_id=? AND endpoint IS NOT NULL AND last_test<? RETURNING owner_id',now,user.id,now-30000))return err('Enable alerts first and wait 30 seconds between tests.',429)
+   if(!await sendAlert(one,run,60).catch(()=>false))return err('Could not deliver a test. Turn alerts off and back on to reconnect.',503)
+   return reply({ok:true})
+  }
+  if(b.mode==='on'){
+   if(!allowedPush(b.endpoint))return err('Unsupported notification service. Try Chrome on Android.')
+   if(!await one('UPDATE owner_alerts SET endpoint=? WHERE owner_id=? AND public_key=? RETURNING owner_id',b.endpoint,user.id,b.key))return err('Reopen Guests and try again.',409)
+   return reply({enabled:1})
+  }
+  if(b.mode!=='status')return err('Invalid action.')
+  return reply(await alerts(one,run,user.id))
+ }
  if(p==='/api/member'){
   if(!validProfile(b)||typeof b.id!=='string'||!/^[a-f0-9]{24}$/.test(b.id))return err('Use a valid pass and a display name of 1 to 24 letters, digits, spaces, dots, dashes or underscores.')
   // Keep the member ID, device, role, session and verifier intact.
@@ -176,7 +224,8 @@ async function handle(req,env){
   let members=(await stmt("SELECT id,name,badge,state,until_ms FROM members WHERE role='guest' AND (state='active' OR (state='pending' AND until_ms>?)) ORDER BY created DESC",now).all()).results
   let live=await one('SELECT id,expires FROM invites WHERE cancelled=0 AND expires>? AND NOT EXISTS(SELECT 1 FROM members WHERE id=invites.id) ORDER BY expires DESC LIMIT 1',now)
   const passes=(await stmt('SELECT id,name,badge,expires FROM guest_passes WHERE expires>? AND attempts<5 ORDER BY expires DESC',now).all()).results
-  return reply({members,live,passes,now})
+  const {missed}=await one("SELECT count(*) AS missed FROM members WHERE role='guest' AND state='pending' AND until_ms<=? AND until_ms>?",now,now-DAY)
+  return reply({members,live,passes,missed,now})
  }
  if(p==='/api/guest'){
   if(!validProfile(b))return err('Choose a name of up to 24 letters, numbers, spaces, dots, dashes or underscores.')
@@ -200,14 +249,15 @@ async function handle(req,env){
   let cancelled=await one('UPDATE invites SET cancelled=1 WHERE id=? AND NOT EXISTS(SELECT 1 FROM members WHERE id=invites.id) RETURNING id',b.id)
   return cancelled?reply({ok:true}):err('Someone used this link. Review pending requests.',409)
  }
+ if(p==='/api/approve'&&(typeof b.number!=='string'||b.number.trim().toLowerCase()!==b.id.slice(-8)))return err('Check the eight characters on the guest’s waiting screen.')
  const changed=p==='/api/approve'
   ?await one("UPDATE members SET state='active',until_ms=0 WHERE id=? AND state='pending' AND role='guest' AND until_ms>? RETURNING id",b.id,now)
   :await one("UPDATE members SET state='revoked',session=NULL,deadline=0,verifier='' WHERE id=? AND role='guest' RETURNING id",b.id)
  return changed?reply({ok:true}):err('This request is no longer available.',409)
 }
-export default {async fetch(req,env){
+export default {async fetch(req,env,ctx){
  try{
-  const r=await handle(req,env)
+  const r=await handle(req,env,ctx)
   return r.headers.get('X-Park-View')==='member'?r:protect(r)
  }catch{return protect(fail())}
 }}

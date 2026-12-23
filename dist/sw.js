@@ -18,3 +18,20 @@ self.addEventListener('fetch',event=>{
   event.respondWith(fetch(event.request,{cache:'no-store'}).catch(()=>new Response('Packet Park needs an internet connection. Reconnect and refresh to unlock.',{status:503,headers:{'Cache-Control':'no-store','Content-Type':'text/plain; charset=utf-8'}})))
  }
 })
+
+// Empty push events wake the owner device. Never put private information on the lock screen.
+self.addEventListener('push',event=>event.waitUntil(self.registration.showNotification('Packet Park · Guest access',{
+ body:'Open Guests to check for access requests. Requests expire in five minutes.',
+ icon:'/park-192.png',tag:'park-guest-review',renotify:true
+})))
+self.addEventListener('notificationclick',event=>{
+ event.notification.close()
+ event.waitUntil((async()=>{
+  const windows=await self.clients.matchAll({type:'window'})
+  const app=windows.find(client=>new URL(client.url).pathname==='/'&&!new URL(client.url).hash.startsWith('#join='))
+  if(app){
+   await app.focus()
+   app.postMessage('review-requests')
+  }else await self.clients.openWindow('/?requests=1')
+ })())
+})
