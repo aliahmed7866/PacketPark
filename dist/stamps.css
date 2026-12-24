@@ -1,25 +1,25 @@
 /* Personal passes */
 #passDialog{width:min(452px,calc(100vw - 24px));max-height:92dvh;background:#fbfcff;border-radius:24px}
 #passDialog [hidden]{display:none!important}
-#passDialog .pad{padding:14px}
+#passDialog .pad{padding:0 var(--pass-inset) var(--pass-inset)}
 #passScene,.skinRow button{--sea:#2448a5;--air:#469dd4;--land:#46c4a6}
 #passScene.sky1,.skinRow .sky1{--sea:#802765;--air:#dd6386;--land:#f2a05c}
 #passScene.sky2,.skinRow .sky2{--sea:#005c51;--air:#32b6a8;--land:#adcb60}
 #passScene.sky3,.skinRow .sky3{--sea:#251955;--air:#8151b3;--land:#de80c0}
-#passScene{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:13px;min-height:116px;padding:15px 46px 20px 16px;border-radius:17px;background:linear-gradient(125deg,var(--sea) 20%,var(--air));color:white}
+#passScene{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:12px;min-height:90px;padding:12px 58px 16px 14px;border-radius:17px;background:linear-gradient(125deg,var(--sea) 20%,var(--air));color:white}
 #passScene:after,#passScene:before{content:"";position:absolute;bottom:0;inset-inline:0;height:45px;clip-path:polygon(0 28%,11% 28%,11% 54%,23% 54%,23% 67%,45% 67%,45% 78%,66% 78%,66% 62%,78% 62%,78% 34%,86% 34%,86% 12%,100% 12%,100% 100%,0 100%);z-index:-1;background:var(--sea);opacity:.5}
 #passScene:after{bottom:-14px;background:var(--land);opacity:.92}
 .skyStars{position:absolute;top:5px;right:23%;font-size:16px;color:#ffe28a;letter-spacing:7px;z-index:-1}
-#passScene .closepass{position:absolute;right:8px;top:5px;color:white;background:#11234842;width:39px;min-height:39px;padding:5px}
+#passScene .closepass{position:absolute;right:8px;top:8px;color:white;background:#11234880}
 #myFace{flex:none;background:#fff;border-radius:19px;box-shadow:0 4px #13285c44;padding:4px;transform:rotate(-4deg)}
-#myFace svg{width:66px}
+#myFace svg{width:54px}
 .passLabel{min-width:0;text-shadow:0 1px 3px #14244660}
 .passLabel small{font-size:10px;letter-spacing:.09em;font-weight:800;color:#fff}
 #passScene h2{margin:3px 0 0;overflow-wrap:anywhere;color:white}
-.passNav,.skinRow,.passStats,#openStamps,.mailStack,.petSelect,.memberLine{display:flex;align-items:center;gap:6px}
-.passNav{background:#ebeff8;border-radius:15px;padding:4px;margin:13px 0}
+.passNav,.skinRow,.passStats,#openStamps,.mailStack,.memberLine{display:flex;align-items:center;gap:6px}
+.passNav{background:#ebeff8;border-radius:15px;padding:4px;margin:10px 0 0}
 .passNav button{flex:1;color:#485a73;min-height:42px;margin:0;font-size:14px;border-radius:12px;background:transparent;padding:8px 3px}
-.passNav button[aria-pressed=true]{color:#4434ba;background:#fff;box-shadow:0 2px 5px #28315d1a}
+.passNav button[aria-pressed=true]{color:#006660;background:#fff;box-shadow:0 2px 5px #28315d1a}
 .passStats{justify-content:space-around;text-align:center;margin:15px 0;line-height:1.2}
 .passStats span{flex:1}.passStats span+span{border-left:1px solid #dce3ed}
 .passStats b,.passStats small,#openStamps small,.guestTile small{display:block}
@@ -45,19 +45,8 @@
 #awardTip{font-size:13px;text-align:center;margin:9px 0}
 #passDialog .stayRow{margin:14px 0 0;border-top:1px solid #dce3ee;padding:12px 0 0}
 #passDialog .stayRow button{background:#edf1fc;color:#324c87}
-#club .guestTile,#club #guestForm,#club #adminCheck{background:white;border:1px solid #d8e1f1;border-radius:15px;padding:10px 13px}
-#club .guestTile summary{display:flex;align-items:center;gap:12px;overflow-wrap:anywhere;line-height:1.28}
-#club .guestTile summary:after{content:'Edit';margin-left:auto;color:#4133a8;font-weight:600;font-size:14px}
-#club .guestTile[open] summary:after{content:'Close'}
-#club .guestTile .pal{margin:0;flex:none}
-.petSelect{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:7px 0 12px}
-.petSelect button{padding:2px;margin:0;min-width:0;background:#f0f3fb}
-.petSelect button[aria-pressed=true]{outline:2px solid #0a887e;background:#d6f8ee}
-.memberLine{margin-top:10px}
-#club #guestForm>summary{color:#393098}
-#club #noGuest{display:block;margin:12px}
 .pass summary{overflow-wrap:anywhere}
-@media(max-width:380px){#myFace svg{width:46px}#passScene{gap:9px;padding-left:10px}#passScene h2{font-size:20px}.passLabel small{font-size:9px;letter-spacing:0}.mailStack .mailStamp:first-child{display:none}.petSelect{grid-template-columns:repeat(3,1fr)}#openStamps{font-size:15px}.passStats small{font-size:11px}}
+@media(max-width:380px){#myFace svg{width:46px}#passScene{gap:9px;padding-left:10px}#passScene h2{font-size:20px}.passLabel small{font-size:9px;letter-spacing:0}.mailStack .mailStamp:first-child{display:none}#openStamps{font-size:15px}.passStats small{font-size:11px}}
 /* Stamp book */
 .mailGame{max-width:740px;margin:auto;overflow-wrap:anywhere}
 .mailStamp{--paper:#e8f1ff;display:inline-flex;align-items:center;justify-content:center;position:relative;width:67px;height:73px;flex:none;border-radius:7px;background:var(--paper);border:3px dotted white;box-shadow:0 0 0 1px #243d681c,0 3px 0 #20336d12}
@@ -107,21 +96,165 @@
 #passport[data-requests]::after,#tabclub[data-requests]::after{content:attr(data-requests);position:absolute;right:-5px;top:-7px;border:2px solid white;border-radius:18px;background:#b32b4d;color:white;min-width:21px;line-height:21px;font-size:13px;font-weight:800;text-align:center}
 #reviewNow[hidden]{display:none}
 #reviewNow{display:block;position:sticky;top:8px;z-index:8;width:min(100%,820px);margin:0 auto 18px;border-radius:15px;color:#fff;background:#4436aa;box-shadow:0 3px #2e2477;padding:13px 8px;text-align:center;font-size:16px;font-weight:750}
-.pass .inbox{padding:12px 12px 14px;background:#eef1ff;border-radius:16px;margin:0 0 12px}
-.pass .queueHead{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.pass .queueHead h3{margin:0;font-size:16px}
-.pass #reloadInbox{font-size:13px;min-height:38px;padding:7px 10px;background:#fff;width:auto;margin:0}
 .pass .inbox .note{background:#fff;margin:10px 0 0;overflow-wrap:anywhere}
 .pass .inbox strong{display:flex;align-items:center;color:#17294b;font-size:17px;margin-bottom:6px}
 .pass .inbox label{line-height:1.4;margin-bottom:5px}
 .pass .inbox input{text-transform:uppercase;letter-spacing:.08em}
 .pass .inbox small{display:block;margin:5px 0;line-height:1.45}
 .pass .inbox b{color:#993457;font-variant-numeric:tabular-nums}
-.pass #phoneAlerts{margin-bottom:12px}
 .pass #pushResult{display:block;overflow-wrap:anywhere}
 
 .pass .inbox .note .pal{flex:none;margin:0 7px 0 0}
 .pass .inbox input::placeholder{text-transform:none;letter-spacing:0}
 .pass .inbox .pair button{padding:9px 4px;font-size:15px}
-@media(max-width:350px){.pass .inbox{padding:9px}.pass .inbox .note{padding:10px}.pass .inbox .pair button{font-size:14px}.pass .inbox #reloadInbox{width:100%}}
 
+
+/* One inset and a single disclosure pattern for every profile section. */
+#passDialog{
+ --pass-inset:14px;--row-inset:13px;--pass-gap:10px;--pass-line:#d9e3ee;
+ --pass-paper:#f8fafc;--pass-ink:#182e4a;--pass-accent:#006b62;
+ height:min(820px,92vh);height:min(820px,calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+ max-height:94dvh;max-width:calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right));
+ background:var(--pass-paper);color:var(--pass-ink);scroll-padding-top:198px;scroll-padding-bottom:18px;
+ scrollbar-width:thin;scrollbar-gutter:stable;scrollbar-color:#a9bacb transparent
+}
+html:has(#passDialog[open],#goalDialog[open],#installGuide[open]){overflow:hidden}
+#passDialog .profileTop{
+ position:sticky;top:0;z-index:4;background:var(--pass-paper);
+ padding:var(--pass-inset) 0 12px;box-shadow:0 4px 6px -5px #16355b35
+}
+#passDialog .passNav{gap:4px;background:#e7eef5}
+#passDialog .passNav button{letter-spacing:-.01em}
+#passDialog .passNav button:active{transform:none}
+#passDialog .profileTop button:focus-visible{outline-offset:-3px}
+#passDialog .closepass:focus-visible{outline-color:white}
+#passDialog #myName{font-size:21px;line-height:1.17}
+#passDialog .pad,#passDialog :is(section,form,details,.pair,label,.previewPal,.passLabel){min-width:0}
+#passDialog :is(input,select){display:block;margin-bottom:0;box-shadow:none}
+#passDialog input[type=hidden]{display:none}
+#passDialog button{line-height:1.35;overflow-wrap:anywhere}
+#passDialog button.major{box-shadow:none;background:#006f65}
+#passDialog :is(.stayRow,.pair,.deviceActions) button:not(.major,.danger),#passDialog :is(#issue,#custom,#pushControls button:not(.major)){
+ background:#e8f0f8;color:#254662
+}
+#passDialog .passFold,#passDialog .guestTile{
+ padding:0;margin:0;box-shadow:0 2px 2px #16355b04;min-width:0;
+ border:1px solid var(--pass-line);border-radius:16px;background:#fff
+}
+#passDialog summary{
+ display:flex;align-items:center;min-width:0;gap:11px;padding:8px var(--row-inset);
+ cursor:pointer;list-style:none;line-height:1.34;letter-spacing:-.015em;color:var(--pass-ink);
+ font-size:16px;font-weight:720;min-height:60px;border-radius:15px
+}
+#passDialog summary::-webkit-details-marker{display:none}
+#passDialog summary:focus-visible{outline-offset:-3px}
+#passDialog summary>span:last-child{min-width:0;overflow-wrap:anywhere;text-wrap:balance;flex:1}
+#passDialog .sectionIcon{
+ width:36px;height:36px;display:grid;place-items:center;border-radius:11px;
+ background:#e4f6f2;color:var(--pass-accent);flex:none
+}
+#passDialog .sectionIcon svg{width:21px;height:21px;display:block}
+#passDialog .passFold[open]{border-color:#9accc6}
+#passDialog .passFold[open]>summary{background:#edf9f6;color:#075f58;border-radius:15px 15px 0 0}
+#passDialog .passFold[open] .sectionIcon{background:#d0eee9}
+#passDialog :is(.foldBody,.memberEdit){padding:12px var(--row-inset) 14px;border-top:1px solid #e2eaf1}
+#passDialog :is(.foldBody,.memberEdit,#pushControls,#deviceBody,#deviceAction)>:first-child{margin-top:0}
+#passDialog :is(.foldBody,.memberEdit,#pushControls,.foldBody form)>:last-child{margin-bottom:0}
+#passDialog :is(.foldBody,.memberEdit) p{font-size:14px;line-height:1.5;margin-bottom:12px}
+#passDialog :is(.foldBody,.memberEdit) button:last-child{margin-bottom:0}
+#passDialog :is(.foldBody,.memberEdit,.inbox) label{margin-bottom:10px}
+#passDialog .memberEdit>small{display:block;line-height:1.45;margin-bottom:9px}
+#passDialog .memberEdit>button:not(.danger){background:var(--pass-accent);color:white}
+#passDialog .guestTile summary{min-height:70px;padding-block:12px}
+#passDialog .guestTile>summary>.pal{display:block;margin:0;flex:none;width:36px;height:36px}
+#passDialog .guestTile small{font-weight:500;letter-spacing:.01em;margin-top:2px}
+#passDialog .guestTile summary::after{
+ content:'Edit';font-size:13px;font-weight:700;color:var(--pass-accent);background:#e4f6f2;
+ line-height:1.35;padding:6px 3px;border-radius:10px;flex:none;min-width:51px;text-align:center
+}
+#passDialog .guestTile[open] summary::after{content:'Close';background:#edf1f7;color:#384965}
+#passDialog :is(.petSelect,.badges){
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 12px
+}
+#passDialog :is(.petSelect,.badges) button{
+ display:grid;place-items:center;padding:5px;min-height:50px;min-width:0;margin:0;
+ background:#f0f4f9;border:2px solid transparent;border-radius:13px;box-shadow:none
+}
+#passDialog :is(.petSelect,.badges) button[aria-pressed=true]{border-color:#15877e;background:#daf6ee}
+#passDialog :is(.petSelect,.badges) .pal{margin:0;width:36px;max-width:100%;height:auto}
+#passDialog .foldBody,#passDialog .memberEdit{container-type:inline-size}
+@container (min-width:310px){
+ #passDialog .petSelect{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+#passDialog #club{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--pass-gap)}
+#passDialog .inbox{
+ padding:10px var(--row-inset) 13px;border-radius:16px;background:#eaf1fc;border:1px solid #dce6f7;
+ color:#182e4a;margin:0
+}
+#passDialog .inbox>small{margin:4px 0 0;line-height:1.4;color:#425b77}
+#passDialog .queueHead{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}
+#passDialog .memberLine{margin:8px 0 0;padding:0 1px}
+#passDialog :is(.memberLine,.queueHead) h3{
+ display:flex;gap:7px;align-items:center;margin:0;font-size:16px;line-height:1.32;
+ font-weight:760;letter-spacing:-.025em
+}
+#passDialog .passCount{
+ display:inline-grid;place-items:center;min-width:24px;min-height:24px;padding-inline:6px;border-radius:9px;
+ font-size:13px;font-weight:720;letter-spacing:0;font-variant-numeric:tabular-nums;background:#dce7f4;color:#31536b
+}
+#passDialog .queueHead .passCount{background:#d6e4fa;color:#234170}
+#passDialog #reloadInbox{background:#fff;color:#254466;min-height:44px;width:82px;margin:0;padding:9px 4px;font-size:14px}
+#passDialog #guestFilter{
+ width:100%;min-height:48px;margin:0;padding:10px var(--row-inset);font-size:16px;
+ background:white;border:1px solid #c4d3e3;border-radius:14px;appearance:none
+}
+#passDialog #noGuest{padding:12px 0;text-align:center}
+#passDialog #noGuest:not([hidden]){display:block}
+#passDialog .newPass{margin:0;border-radius:16px;padding:var(--row-inset)}
+#passDialog .newPass .pair{min-width:0;gap:8px}
+#passDialog .newPass .pair b{font-size:15px}
+#passDialog .newPass .pair button,#passDialog .inbox .pair button{min-width:0;flex:1 1 0;padding:9px 5px}
+#passDialog .newPass .pair .setupCode{font-size:18px}
+#passDialog .inbox .note{padding:12px}
+#passDialog .inbox .note strong{overflow-wrap:anywhere}
+#passDialog .stayRow{margin-top:16px}
+#passDialog #sessionEnd{line-height:1.35}
+#passDialog #settings .passFold{margin-bottom:12px}
+#passDialog #editPin{margin-top:12px}
+#passDialog #settings>p{font-size:14px;margin:0 2px;color:#48617d}
+#passDialog #gateError:empty{display:none}
+#passDialog #gateError:not(:empty){margin:0 0 12px}
+@media(min-width:405px){#passDialog .badges{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:370px){
+ #passDialog{--pass-inset:10px;--row-inset:10px;--pass-gap:9px}
+ #passDialog summary{font-size:15px;gap:9px}
+ #passDialog .sectionIcon,#passDialog .guestTile>summary>.pal{width:32px;height:32px}
+ #passDialog :is(.memberLine,.queueHead) h3{font-size:15px;gap:5px}
+ #passDialog #reloadInbox{width:70px;font-size:13px}
+ #passDialog .inbox .note{padding:9px}
+ #passDialog .inbox .pair button{font-size:14px}
+}
+@media(max-height:620px){
+ #passDialog{--pass-inset:10px;scroll-padding-top:146px}
+ #passDialog #passScene{min-height:60px;padding-block:7px}
+ #passDialog #myFace svg{width:36px}
+ #passDialog #myName{font-size:18px}
+ #passDialog .profileTop{padding-block:8px}
+ #passDialog .passNav{margin-top:7px}
+}
+@media(max-height:445px){
+ #passDialog #passScene{display:contents}
+ #passDialog #passScene :is(.skyStars,#myFace,.passLabel),#passDialog #passScene::before,#passDialog #passScene::after{display:none}
+ #passDialog #passScene .closepass{top:12px;right:0;color:#193750;background:#e4eef7}
+ #passDialog .passNav{margin:0 52px 0 0}
+ #passDialog{scroll-padding-top:80px}
+}
+@media(hover:hover){
+ #passDialog :is(.guestTile,.passFold):not([open])>summary:hover{background:#f1f7fa}
+ #passDialog :is(.petSelect,.badges) button:not([aria-pressed=true]):hover{background:#e1f1f2}
+}
+@media(prefers-reduced-motion:no-preference){
+ #passDialog :is(.passFold,.guestTile,.sectionIcon,summary){transition:color .16s,background-color .16s,border-color .16s}
+ #passDialog :is(.passFold,.guestTile)[open]>:is(.foldBody,.memberEdit){animation:revealPanel .15s ease-out}
+ @keyframes revealPanel{from{opacity:.55;transform:translateY(-2px)}to{opacity:1;transform:none}}
+}

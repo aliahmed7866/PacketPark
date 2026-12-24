@@ -27,8 +27,6 @@ article.activity:has(.simPage){max-width:720px}
 .simStamps b.got{color:#a25c00}
 .simBrief{margin:0 0 12px;color:#35546c;font-size:15px;line-height:1.45}
 .simBrief summary,.simHint summary,.simBar button{display:flex;align-items:center;min-height:40px;font-weight:700;color:var(--sea);cursor:pointer;padding:6px 3px;font-size:14px}
-.simBrief summary:before,.simHint summary:before{content:'+';margin-right:5px}
-.simBrief[open] summary:before,.simHint[open] summary:before{content:'–'}
 .simCard{padding:18px;scroll-margin-top:12px}
 .simKicker,.simGoal b,.simFeedback small{color:var(--sea);font-weight:750;font-size:14px}
 .simCard h2{font-size:21px;margin:3px 0 6px}

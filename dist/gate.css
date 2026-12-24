@@ -1,11 +1,11 @@
 .entrance{margin:0;min-height:100svh;display:grid;place-content:center;justify-items:center;background:radial-gradient(ellipse at top,#fcfcff,#e1e9fb);font:16px/1.5 system-ui;color:#17294b;padding:24px 14px;box-sizing:border-box}
 .entrance *,.pass *{box-sizing:border-box}.pass{background:#fff;color:#17294b;width:min(416px,100%);border:1px solid #d6deed;border-radius:26px;box-shadow:0 16px 54px #12274b1a;overflow:hidden;min-width:0;font:16px/1.5 system-ui}
 .entrance main{width:min(416px,calc(100vw - 28px))}.sky{background:linear-gradient(#172749,#31548e);display:grid;align-items:center;grid-template-columns:1fr auto;color:#fff;padding-top:16px}.sky .brandmark{display:flex;gap:9px;font-size:20px;font-weight:800;align-items:center;margin-left:20px}.sky img{border-radius:12px;image-rendering:pixelated}.sky span{margin:0 22px 0 0;color:#aef7e4;font-weight:800;font-size:11px;letter-spacing:1px}.sky svg{display:block;width:100%;grid-column:1/-1}
-.pass .pad{padding:clamp(17px,5vw,26px)}.pass h1,.pass h2{font-size:24px;margin:0 0 6px;line-height:1.25;letter-spacing:-.45px}.pass h3{font-size:17px;margin:10px 0 5px}.pass p{font-size:15px;color:#485777;margin:7px 0 14px;line-height:1.5;overflow-wrap:anywhere}.pass small,.entrance footer{font:13px/1.5 system-ui;color:#536887}.entrance footer{margin:17px 0 0}.pass button,.pass input{font:inherit;border:0;border-radius:13px;width:100%;min-height:46px;padding:10px 13px;box-sizing:border-box}.pass button{font-weight:700;color:#34337e;background:#ebefff;cursor:pointer;margin:5px 0}.pass button:disabled{opacity:.65;cursor:wait}.pass button.major{background:#4c42c4;color:#fff;box-shadow:0 3px #2f268e}.pass button.danger{background:#fff0ef;color:#a53239}.pass label{font-size:14px;font-weight:650;display:block;margin:12px 0}.pass input{margin-top:5px;border:1px solid #abbad4;background:white;color:#17294b;font-size:16px;letter-spacing:.3px}.pass input[type=password]{font-size:19px;letter-spacing:4px}.pass button:focus-visible,.pass input:focus-visible{outline:3px solid #277bc5;outline-offset:2px}.pass .badges{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}.pass .badges button{font-size:22px;padding:2px 0;margin:1px 0;background:#f4f6fe;border:2px solid transparent}.pass .badges button[aria-pressed=true]{background:#c2f7e7;border-color:#168575}.pass .error:not(:empty){background:#fff0df;color:#8e3917;border-radius:12px;margin:12px 0 0;padding:12px}.pass .note{background:#e5faf4;color:#155842;border-radius:13px;padding:12px;margin:12px 0}.pass code{display:block;background:#142849;color:#adffe7;font:700 18px/1.6 monospace;border-radius:12px;padding:12px;overflow-wrap:anywhere;letter-spacing:1px;user-select:all}.pass .pair{display:flex;gap:8px;align-items:center}.pass hr{border:0;border-top:1px solid #d8dfec;margin:18px 0}.pass details{padding:12px 0;border-top:1px solid #d8dfec;margin-top:12px}.pass summary{font-weight:700;cursor:pointer}.pass .guest{display:flex;gap:8px;align-items:center;justify-content:space-between;overflow-wrap:anywhere;margin:10px 0}.guest button{width:auto;font-size:14px}.pass .iconface{display:grid;place-content:center;font-size:31px;background:#ddf9ef;border-radius:16px;width:54px;height:54px;margin-bottom:11px}
+.pass .pad{padding:clamp(17px,5vw,26px)}.pass h1,.pass h2{font-size:24px;margin:0 0 6px;line-height:1.25;letter-spacing:-.45px}.pass h3{font-size:17px;margin:10px 0 5px}.pass p{font-size:15px;color:#485777;margin:7px 0 14px;line-height:1.5;overflow-wrap:anywhere}.pass small,.entrance footer{font:13px/1.5 system-ui;color:#536887}.entrance footer{margin:17px 0 0}.pass button,.pass input{font:inherit;border:0;border-radius:13px;width:100%;min-height:46px;padding:10px 13px;box-sizing:border-box}.pass button{font-weight:700;color:#34337e;background:#ebefff;cursor:pointer;margin:5px 0}.pass button:disabled{opacity:.65;cursor:wait}.pass button.major{background:#4c42c4;color:#fff;box-shadow:0 3px #2f268e}.pass button.danger{background:#fff0ef;color:#a53239}.pass label{font-size:14px;font-weight:650;display:block;margin:12px 0}.pass input{margin-top:5px;border:1px solid #abbad4;background:white;color:#17294b;font-size:16px;letter-spacing:.3px}.pass input[type=password]{font-size:19px;letter-spacing:4px}.pass button:focus-visible,.pass input:focus-visible{outline:3px solid #277bc5;outline-offset:2px}.pass .badges{display:grid}.pass .badges button{font-size:22px;padding:2px 0;margin:1px 0;background:#f4f6fe;border:2px solid transparent}.pass .badges button[aria-pressed=true]{background:#c2f7e7;border-color:#168575}.pass .error:not(:empty){background:#fff0df;color:#8e3917;border-radius:12px;margin:12px 0 0;padding:12px}.pass .note{background:#e5faf4;color:#155842;border-radius:13px;padding:12px;margin:12px 0}.pass code{display:block;background:#142849;color:#adffe7;font:700 18px/1.6 monospace;border-radius:12px;padding:12px;overflow-wrap:anywhere;letter-spacing:1px;user-select:all}.pass .pair{display:flex;gap:8px;align-items:center}.pass hr{border:0;border-top:1px solid #d8dfec;margin:18px 0}.entrance .pass details{padding:12px 0;border-top:1px solid #d8dfec;margin-top:12px}.pass summary{font-weight:700;cursor:pointer}.pass .guest{display:flex;gap:8px;align-items:center;justify-content:space-between;overflow-wrap:anywhere;margin:10px 0}.guest button{width:auto;font-size:14px}.pass .iconface{display:grid;place-content:center;font-size:31px;background:#ddf9ef;border-radius:16px;width:54px;height:54px;margin-bottom:11px}
 dialog.pass{padding:0;max-height:88dvh;overflow:auto;width:min(430px,calc(100vw - 24px));overscroll-behavior:contain}dialog.pass::backdrop{background:#0d204aab}.pass .pair h2{flex:1;overflow-wrap:anywhere}.pass .closepass{width:44px;margin-left:auto}.pass .displayname{font-size:16px;color:#273c63;font-weight:750}
 #passport{background:#ddf7f0;display:flex;align-items:center;gap:8px;margin:0 0 10px;color:#134f46;max-width:100%;min-height:44px}#passport b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}#passport span{font-size:21px}
 @media(max-width:720px){#passport{margin:0;padding:4px;justify-content:center;width:44px;flex-shrink:0}#passport b{display:none}aside #installer{font-size:12px;padding:6px 7px;margin-left:auto}aside .brand{font-size:18px}}
-@media(max-width:360px){.sky .brandmark{margin-left:14px;font-size:17px}.sky span{margin-right:12px;font-size:10px}aside .brand{font-size:16px;gap:3px}aside #installer{padding:5px}.pass .badges{gap:2px}}
+@media(max-width:360px){.sky .brandmark{margin-left:14px;font-size:17px}.sky span{margin-right:12px;font-size:10px}aside .brand{font-size:16px;gap:3px}aside #installer{padding:5px}}
 
 /* Illustrated passes and tactile feedback */
 .entrance{background:radial-gradient(#65add62e 1px,transparent 1.5px) 0 0/18px 18px,radial-gradient(ellipse at top,#f1fffa,#e6eeff 64%,#d8defc)}
@@ -13,11 +13,12 @@ dialog.pass{padding:0;max-height:88dvh;overflow:auto;width:min(430px,calc(100vw 
 #passport .pal{width:34px}.pass .passhead,.previewPal{display:flex;align-items:center;gap:13px;color:#17294b;background:linear-gradient(120deg,#def7ff,#e9e6ff);padding:13px 14px;border-radius:17px;margin-bottom:14px}
 .pass .passhead small{font-size:11px;font-weight:800;letter-spacing:1px;color:#42358f}.pass .passhead h2{font-size:21px;margin:0;overflow-wrap:anywhere}.pass .passhead>div{min-width:0}.pass .closepass{flex:none;background:#ffffffad}.previewPal strong{display:block;font-size:18px}
 .pass .passhead .pal,.previewPal .pal{width:56px}.pass .passhead>span,.previewPal>span{flex:none}.pass .badges button{padding:4px;min-width:0}.pass .badges button[aria-pressed=true]{box-shadow:0 2px #066e62}.pass .badges button:hover{background:#dbfaf5}.pass .badges .pal{width:38px}
-.pass button{transition:transform .16s,box-shadow .16s}.pass button:active{transform:translateY(2px)}.pass .pinLabel{display:block}.pass .pinLabel input{font-size:23px;letter-spacing:8px;text-align:center;font-family:monospace;min-height:48px;background:#f7f9ff}
+.pass button:active{transform:translateY(1px)}.pass .pinLabel{display:block}.pass .pinLabel input{font-size:23px;letter-spacing:8px;text-align:center;font-family:monospace;min-height:48px;background:#f7f9ff}
 .pass .pinLabel input[maxlength="12"]{letter-spacing:3px}.pass .pips{display:flex;gap:5px;margin:6px 1px 0}.pass .pips i{flex:1;height:5px;border-radius:4px;background:#dee5f3;transition:background-color .12s}.pass .pips .filled{background:#5d4bea}.pass .pips:has(i:last-child.filled) i{background:#12a47b}
 .pass #pinTip{display:block;margin:5px 0 8px;min-height:24px}.pass .matched{color:#067555}.pass .mismatch{color:#af3c34}
-.pass .iconface{background:none;width:62px;height:62px;display:block}.pass .iconface .pal{width:62px}.pass .major:hover{background:#4234bd}.pass summary{padding-block:5px}.pass .guest b{min-width:0}.pass .guest button{flex:none}
+.pass .iconface{background:none;width:62px;height:62px;display:block}.pass .iconface .pal{width:62px}.pass .major:hover{background:#4234bd}.entrance .pass summary{padding-block:5px}.pass .guest b{min-width:0}.pass .guest button{flex:none}
 @media(prefers-reduced-motion:no-preference){
+ .pass button{transition:background-color .16s,color .16s,box-shadow .16s,transform .12s}
  .pass .sky svg>path:first-child{animation:parkShine 2s ease-in-out 2}
  .pass .paleyes,#passport .paleyes{transform-origin:50% 52%;animation:parkBlink 4s ease 1}
  .previewPal .pal,.pass .badges [aria-pressed=true] .pal,dialog.pass[open]{animation:parkPop .24s ease-out}
@@ -45,8 +46,6 @@ dialog.pass{padding:0;max-height:88dvh;overflow:auto;width:min(430px,calc(100vw 
 .pass .newPass .pair button{background:#fff;color:#302991}
 .pass .newPass button.major{color:white;background:#4c42c4}
 .pass .newPass button[hidden]{display:none}
-.pass #guestForm summary{color:#3d32a1}
-.pass #adminCheck summary{color:#3d32a1}
 .pass #club small{overflow-wrap:anywhere}
 .pass .stayRow small{font-size:14px}
 .pass select:focus-visible{outline:3px solid #277bc5;outline-offset:2px}
@@ -72,23 +71,18 @@ dialog.pass{padding:0;max-height:88dvh;overflow:auto;width:min(430px,calc(100vw 
 dialog.pass{max-width:calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right));max-height:min(88dvh,calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}
 
 /* One pass can be used in more than one browser. */
-.pass .linkHere,.pass #devices summary{
+.pass .linkHere{
  display:flex;align-items:center;gap:10px;min-height:48px;
  color:#0c574e;background:#e3f6f2;border:1px solid #b6e5d9;border-radius:13px
 }
 .pass .linkHere{justify-content:center}
-.pass .linkHere svg,.pass #devices summary svg{width:24px;height:24px;flex:none}
+.pass .linkHere svg{width:24px;height:24px;flex:none}
 .pass #deviceCode,.pass #linkCode{
  text-transform:uppercase;font:700 clamp(16px,4.7vw,20px)/1.5 ui-monospace,monospace;
  letter-spacing:.05em;text-align:center;min-width:0;width:100%;padding:10px 4px
 }
 .pass #deviceCode{background:#f5fafc}
-.pass #devices{margin:0 0 12px;padding:0;border:0}
-.pass #devices summary{padding:10px 14px;list-style:none}
-.pass #devices summary::-webkit-details-marker{display:none}
-.pass #devices summary::after{content:"";width:9px;height:9px;flex:none;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg);margin:-3px 5px 0 auto}
-.pass #devices[open] summary::after{transform:rotate(225deg);margin-top:4px}
-.pass #deviceBody{padding:10px 2px 14px;border-bottom:1px solid #d8dfed}
+.pass #deviceBody{padding:0}
 .pass .deviceHint,.pass #deviceBody small{font-size:14px;color:#455d75;line-height:1.4}
 .pass #deviceBody small,.pass .deviceRow b{display:block}
 .pass .deviceRow{display:flex;gap:10px;align-items:center;justify-content:space-between;min-height:58px;padding:10px 0;border-top:1px solid #dce5ef}
@@ -103,3 +97,25 @@ dialog.pass{max-width:calc(100vw - 24px - env(safe-area-inset-left) - env(safe-a
 .pass .deviceRow+.deviceRow{margin-top:0}
 .pass .deviceRow+small{margin-top:6px}
 .pass #deviceAuth,.pass .linkTicket,.pass #devices{scroll-margin-block:14px}
+
+/* The entrance loads independently from the signed-in app. */
+.entrance :is(.pass,footer) details>summary{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none;
+ min-height:44px;color:#194957;line-height:1.35;text-align:left;cursor:pointer
+}
+.entrance details>summary::-webkit-details-marker{display:none}
+.entrance details>summary::after{
+ content:"";flex:none;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;
+ transform:rotate(-45deg);margin:0 6px 0 0
+}
+.entrance details[open]>summary::after{transform:rotate(45deg)}
+.entrance #appleStart summary{color:#225b61}
+.entrance :is(button,input,select,summary):focus-visible{outline:3px solid #0e7590;outline-offset:2px}
+.entrance .pass button.major{background:#006f65;box-shadow:none}
+.entrance .pass button:not(.major,.danger,[aria-pressed],.linkHere){background:#edf3fa;color:#264667}
+.entrance .pass :is(button,input,select){min-height:48px;line-height:1.35}
+.entrance .pass button{overflow-wrap:anywhere}
+@media(prefers-reduced-motion:no-preference){
+ .entrance details>summary::after{transition:transform .16s ease}
+}
+@media(prefers-reduced-motion:reduce){.pass button:active{transform:none}}
