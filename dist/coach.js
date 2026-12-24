@@ -78,19 +78,22 @@ const Coach=(()=>{
   if(!key)return ''
   return everydayTerms.concat(bites).filter(([title])=>title.toLowerCase().includes(key)&&!lex.some(l=>l[0].toLowerCase()===title.toLowerCase())).sort((a,b)=>a[0].length-b[0].length).map(([term,explanation])=>'<div class=keyline><b>'+htmlSafe(term)+'</b><p>'+htmlSafe(explanation)+'</p></div>').join('')
  }
+ function networkKey(q){
+  return ({DNS:'e1',TLS:'e2',Cache:'e3',Policy:q.i===22?'n17':'s0'})[q.t]||'n'+lessons.findIndex(l=>l.id===q.id)
+ }
  function revision(rows,tf=false){
   const counts=new Map()
   for(const r of rows){
    const missed=tf?r.pick!==0:!passed(r)
    if(!missed&&!r.flag)continue
    const q=tf?tfChecks[r.id]:allItems[r.id]
-   const key=tf?'t'+q.d:({DNS:'e1',TLS:'e2',Cache:'e3',Policy:r.id===22?'n17':'s0'})[q.t]||'n'+lessons.findIndex(l=>l.id===q.id)
+   const key=tf?'t'+q.d:networkKey(q)
    const l=Trail.levels.find(l=>l.key===key)
    if(l)counts.set(l,(counts.get(l)||0)+(missed?rows.length+1:1))
   }
   const ranked=[...counts.keys()].sort((a,b)=>counts.get(b)-counts.get(a))
   if(!ranked.length)return '<p>Try explaining one answer without looking, then check your recall on another day.</p>'
-  return '<section class=ccRepair><strong>What to practise next</strong><p>Start with the first example. Explain what would change your answer, then try the checks again.</p>'+ranked.slice(0,3).map(l=>btn(htmlSafe(l.title)+' →','Trail.launch('+l.id+')','ccNext')).join('')+'</section>'
+  return '<section class=ccRepair><strong>What to practise next</strong><p>Start with the first example. Explain what would change your answer, then try the checks again.</p>'+ranked.slice(0,3).map(l=>btn(htmlSafe(l.title)+' →',"Study.start('"+Study.owner(l.key).id+"','"+l.key+"')",'ccNext')).join('')+'</section>'
  }
- return {revision,lookup,ask,block,move,answer,why,adjust,notes,view,output}
+ return {networkKey,revision,lookup,ask,block,move,answer,why,adjust,notes,view,output}
 })()

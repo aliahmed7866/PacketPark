@@ -225,7 +225,7 @@ const Plus=(()=>{
   render('Practice results',link('‹ Security+ practice','practice')+'<h2>'+(r.timeout?'Time up · ':'')+r.score+' / '+r.rows.length+' correct</h2><p>'+esc(r.title)+' · '+misses.length+' missed or flagged</p>'+rows+
     (focus?link('Revisit '+focus.id+' · '+esc(focus.title)+' →',focus.id):'')+
     (data.review.length?btn('Retry review queue · '+data.review.length,'Plus.start(7)'):'')+
-    heading('Answer review','Misses first')+[...misses,...r.rows.filter(s=>!misses.includes(s))].map(review).join(''),2)
+    Review.entry()+heading('Answer review','Misses first')+[...misses,...r.rows.filter(s=>!misses.includes(s))].map(review).join(''),2)
  }
  function progress(){
   return Layout.fold('Security+ · '+levels()+' lessons',Catalogue.summary(data,practiceCases)+heading('Field labs',data.labs.length+' / 5')+heading('Best timed mock',data.best===null?'No attempts':data.best+' / 37')+

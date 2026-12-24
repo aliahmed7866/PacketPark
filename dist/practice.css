@@ -1,0 +1,103 @@
+/* Short question sets and the cutover simulator */
+article.activity:has(.revPage,.clocksPage){max-width:710px}
+.revPage,.clocksPage,.revLink{--rv-ink:#142f49;--rv-green:#086b65;--rv-line:#d7e3ed;color:var(--rv-ink);overflow-wrap:anywhere}
+.revLink,.revTopic,.revTop,.revActions,.revPick,.clockSteps,.clockSolved,.clockTools label,.clockTools div,.clockTools button{display:flex;align-items:center;gap:12px;min-width:0}
+.revLink,.revTopic{padding:14px;width:100%;border-radius:17px;background:#f2fbfa;border:1px solid #c1e4de;text-align:left;margin:12px 0}
+.revLink:hover,.revTopic:hover,.revPick:hover,.clockChoice:hover{border-color:#4b948a;background:#edfaf7}
+.revLink.clockLink{background:#f0f7ff;border-color:#cee0f5}
+.revLink :is(b,small),.revTopic :is(b,small){display:block;line-height:1.4}
+.revLink small,.revTopic small,.revPage small,.clocksPage small{color:#466178;font-weight:530;font-size:14px}
+.revLink small{margin-top:3px}
+.revLink svg,.revTopic svg{margin-left:auto;width:18px}
+.revIcon{display:grid;place-items:center;border-radius:13px;background:#d0f2e9;width:49px;height:49px;flex:none}
+.clockLink .revIcon{background:#d6e9ff}
+.revTopic{background:white;padding:11px}
+.revPanel{padding:clamp(16px,3vw,25px);background:white;border-radius:22px;border:1px solid var(--rv-line);box-shadow:0 3px 0 #dbe3ef7d;margin:12px 0}
+.revPanel h2{letter-spacing:-.025em;line-height:1.3;margin:7px 0 15px;font-size:clamp(19px,3.6vw,23px)}
+.revPanel p,.clockBrief p{line-height:1.5;color:#39536a}
+.revPanel .primary{width:100%;min-height:46px;box-shadow:0 3px 0 #094c49;background:#08746b;color:white;line-height:1.3}
+.revPanel .primary:disabled{background:#e8eef2;box-shadow:none;color:#52667c}
+.revIntro{background:linear-gradient(145deg,#ebf8ff,#e0faf1 90%);border-color:#bfdfd8}
+.revIntro img{float:right;margin:0 0 10px 8px}
+.revIntro small{color:#12655e;font-weight:700}
+.revIntro h2{font-size:clamp(22px,5vw,30px);margin-bottom:6px}
+.revIntro .primary{clear:both}
+.revTop,.revActions,.clockTools label,.clockTools div{justify-content:space-between}
+.revTop{font-size:15px}
+.revOptions{display:grid;gap:9px;margin:14px 0}
+.revOptions label{font-size:15px;min-width:0;font-weight:690}
+.revOptions select{display:block;text-overflow:ellipsis}
+.revPick,.clockChoice{border:1.5px solid var(--rv-line);text-align:left;line-height:1.4;font-weight:580;padding:13px;min-height:52px}
+.revPick b,.clockTools button b{flex:none;width:28px;height:28px;border-radius:9px;background:#eaf0f6;display:grid;place-items:center;font-size:14px}
+.revPick[aria-pressed=true],.clockTools button[aria-pressed=true],.revFlag[aria-pressed=true]{background:#efedff;border-color:#766bd9;color:#342796}
+.revPick[aria-pressed=true] b,.clockTools button[aria-pressed=true] b{background:#5243b7;color:#fff}
+.revPick.right,.revFeedback.pass,.revFeedback.keep{background:#e5faf1;border-color:#78cdab;color:#09604c}
+.revPick.right b{background:#07735f;color:white}
+.revPick.wrong,.revFeedback.retry{background:#fff2dd;border-color:#e5b362;color:#794007}
+.revPick.wrong b{background:#9a4f0e;color:white}
+.revPick:disabled,.revOptions select:disabled{opacity:1}
+.revActions{margin-top:20px}
+.revActions>*{flex:1}
+.revFlag,.revWatch{font-size:15px;min-height:46px;line-height:1.3;color:#453aaa}
+.revFlag{border:1px solid #d5d5f2}
+.revWatch{display:block;width:100%;margin-top:7px}
+.revFeedback{border-radius:16px;border:1px solid;padding:15px;margin-top:14px;scroll-margin:15px 0 110px}
+.revFeedback:focus{outline:0}
+.revFeedback strong{font-size:18px}
+.revFeedback p{margin:7px 0 13px;color:#304866}
+.revFeedback .primary{margin-top:10px}
+.clockBrief{border-left:4px solid #55b9aa;padding:2px 0 2px 14px;margin-bottom:16px}
+.clockBrief p{margin:4px 0;line-height:1.5}
+.clockBrief small{display:block;line-height:1.42}
+.clockPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.clockTile{padding:12px 14px;background:#eaf2ff;color:#284b87;border-radius:14px;font-size:14px}
+.clockTile+.clockTile{background:#e1f7ee;color:#056357}
+.clockTile b{font-size:clamp(18px,4.2vw,24px);line-height:1.32;display:block}
+.clockTile div{height:6px;border-radius:8px;background:#fff;overflow:hidden;margin:6px 0}
+.clockTile i{height:100%;display:block;border-radius:inherit;background:currentColor}
+.clockTile small{font-size:12px}
+.clockMap{display:block;width:100%;max-height:240px;height:auto;border-radius:14px;background:radial-gradient(#dce7f3 .8px,transparent 1px) 0 0/14px 14px,#f6fafe;margin:12px 0}
+.clockMap text{font-size:15px;font-weight:700;fill:#143653}
+.clockSteps{gap:6px;margin:0 0 12px}
+.clockSteps button{flex:1;min-width:0;min-height:44px;padding:6px 2px;color:#23536a;background:#edf4f9}
+.clockSteps button[aria-pressed=true]{background:#164967;color:white}
+.clockSteps button[aria-label*="solved"]:not([aria-pressed=true]){background:#c5f2e0;color:#056254}
+.clockChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.clockChoice{text-align:center;padding:12px 5px}
+.clockChoice span{display:block;font-size:14px;color:#506782;font-weight:530}
+.clockSolved{border-radius:15px;background:#def8ee;padding:10px 15px;flex-wrap:wrap}
+.clockSolved button{margin-left:auto}
+.clockTools{padding-bottom:15px}
+.clockTools label{font-weight:680}
+.clockTools label b{color:#215282;font-size:20px;font-variant-numeric:tabular-nums}
+.clockTools input[type=range]{box-shadow:none;accent-color:#196eb0;margin:0;padding:0;height:36px;cursor:pointer;display:block}
+.clockTools button{width:100%;text-align:left;border:1px solid var(--rv-line);margin-top:8px;font-size:15px;min-height:45px;padding:8px}
+.clockExplain b{display:block;line-height:1.4;margin-top:9px}
+.clocksPage .groupBox a{display:block;line-height:1.45;padding:10px 0}
+@media(max-width:520px){
+ .revPage,.clocksPage{font-size:15px}
+ article:has(.clocksPage,.revPage) header h1{font-size:clamp(19px,5.6vw,24px)}
+ .revLink{padding:12px;gap:10px}
+ .revLink small,.revTopic small,.revPage small,.clockBrief small{font-size:13px}
+ .revPick{padding:11px;gap:10px}
+ .revActions{gap:8px}
+ .revActions button{padding:11px 6px;font-size:14px}
+ .revFeedback{padding:12px}
+ .clockTile{padding:10px 8px;font-size:13px}
+ .clockChoice{font-size:14px}
+ .clockChoice span{font-size:12px}
+ .clockTile small{font-size:11px}
+ .clockPair{gap:7px}
+ .clockBrief{padding-left:11px}
+ .clockSolved{gap:5px}
+}
+@media(max-width:365px){
+ .clockChoices{grid-template-columns:1fr}
+ .clockChoice{display:flex;align-items:center;justify-content:space-between;padding:9px 11px;min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){.clockPulse{display:none}}
+.clocksPage .clockStory{margin:0 0 12px;background:white;border-radius:14px;padding:0 14px}
+.clockStory summary{padding:10px 0;min-height:44px;font-size:15px}
+.clockStory .clockBrief{margin:0 0 14px}
+.clockSteps,.clocksPage .studyTabs{scroll-margin-top:18px}
+.revPick:focus-visible,.revFlag:focus-visible,.clockTools button:focus-visible{outline:3px solid #1967a2}

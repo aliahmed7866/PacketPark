@@ -8,6 +8,16 @@ An interactive study lab for Network+ N10-009, Security+ SY0-801, Terraform Asso
 
 [Five simulations](https://packetpark.pages.dev/#secplus/labs) cover change control, AI, recovery, edge log analysis and risk. [Practice](https://packetpark.pages.dev/#secplus/practice) draws on 108 original cases separate from the 27 checks. A 37-minute mini mock draws 37 items, distributed 6, 9, 7, 10 and 5 by domain. Its timer continues after you leave. Revisit missed or flagged questions after submission. Scores are for study only. Consult the [official objectives](https://assets.ctfassets.net/82ripq7fjls2/6TYWUym0Nudqa8nGEnegjG/efe4d00ab0b7980a594b83edf67db802/CompTIA_Security__SY0-801_Exam_Objectives__2.0_.pdf) for full scope.
 
+## Review and experiment
+
+[Review queue](https://packetpark.pages.dev/#review) brings together missed and flagged questions from Network+, Security+, Terraform and the application tests. Choose up to five at a time across subjects or expand a subject for a focused round. Each round saves your place and the order of the options on this profile in this browser. If you guessed, select **Keep for review** before checking. A correct answer without that selection clears the question. The original test score stays intact. Review holds back questions in unsubmitted test attempts. Flashcards follow a separate schedule.
+
+[Two clocks, one shop](https://packetpark.pages.dev/#clocks) is a fictional shop migration with six predictions. Try the experiment at 12:01. Change only the DNS lookup, then only the cached photo. Notice how a customer can reach the new address and still see an old image. Every test restarts from noon. A saved DNS record has 120 seconds left and the edge response has 300. This single-edge simulation excludes browser caching, prefetch and stale serving. It makes no live configuration changes. The extra exercise tracks solved predictions separately from the 124 course steps.
+
+Each [work scenario](https://packetpark.pages.dev/#routes) now links to flashcards chosen from its lessons. A recall in a scenario updates the same card in the main deck. After starting a course, **Practice** offers a relevant short set, deck or saved test. The other certification sets remain available under **Quick sets & Network+ domains**.
+
+Run `node tests/practice.cjs` from the repository root to exercise the 372 existing questions and tickets eligible for review, all five scenario decks, daily Stretch mode and the two-clock model.
+
 ## Practice catalogue
 
 [Network+ exam room](https://packetpark.pages.dev/#exam) includes 80 scenarios across 25 objectives and four multi-step tickets. The 15-minute set samples two scenarios per domain and two tickets. The [Security+ practice room](https://packetpark.pages.dev/#secplus/practice) has four practice cases per objective. Each room has an untimed five-question mix and a **Practise by domain or topic** menu.

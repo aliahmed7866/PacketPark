@@ -84,12 +84,27 @@ const Cards=(()=>{
  function select(k){
   if(k==='daily'){
    const focus=Trail.topics(),pool=all.filter(c=>book.record[c.id]?.last!==today())
-   const priority=c=>due(c.id)?0:weak(c.id)?1:focus.includes(c.id)?2:typeof Study!=='undefined'&&Study.focus()?c.d===Study.focus().deck?3:4:c.d===0&&c.lesson<2?3:4
-   return shuffle(pool).sort((a,b)=>priority(a)-priority(b)).slice(0,Math.max(0,5-daily())).map(c=>c.id)
+   const course=typeof Study!=='undefined'&&Study.focus()
+   const priority=c=>due(c.id)?0:weak(c.id)?1:focus.includes(c.id)?2:course?c.d===course.deck?3:4:c.d===0&&c.lesson<2?3:4
+   const route=course?.steps?new Set(course.list.flatMap(Trail.decks)):null
+   const rank=c=>Math.min(priority(c),route?.has(c.id)?3:4)
+   return shuffle(pool).sort((a,b)=>rank(a)-rank(b)).slice(0,Math.max(0,5-daily())).map(c=>c.id)
   }
-  let pool=all.filter(c=>k==='mix'||(k==='due'&&due(c.id))||(k==='miss'&&weak(c.id))||(k==='saved'&&book.pins.includes(c.id))||k==='d'+c.d||k==='l'+c.lesson||k==='t'+c.chapter)
+  const route=k.startsWith('route-')&&Study.paths.find(c=>k==='route-'+c.id)
+  const related=route?new Set(route.list.flatMap(Trail.decks)):null
+  let pool=all.filter(c=>related?.has(c.id)||k==='mix'||(k==='due'&&due(c.id))||(k==='miss'&&weak(c.id))||(k==='saved'&&book.pins.includes(c.id))||k==='d'+c.d||k==='l'+c.lesson||k==='t'+c.chapter)
   let rank=c=>due(c.id)?0:weak(c.id)&&!book.record[c.id]?1:!book.record[c.id]?2:book.record[c.id].last===today()?4:3
   let list=shuffle(pool).sort((a,b)=>rank(a)-rank(b)||(book.record[a.id]?.due||0)-(book.record[b.id]?.due||0))
+  if(route){
+   // Cover distinct stops before repeating one, keeping overdue and missed cards early.
+   const groups=route.list.map(Trail.decks),seen=new Set(),first=[]
+   for(const card of list){
+    if(!groups.some((g,i)=>!seen.has(i)&&g.includes(card.id)))continue
+    groups.forEach((g,i)=>{if(g.includes(card.id))seen.add(i)})
+    first.push(card)
+   }
+   list=first.concat(list.filter(c=>!first.includes(c)))
+  }
   if(k==='mix'){
    let picked=[]
    for(let c of list)if(rank(c)<2||rank(c)<4&&!picked.some(x=>x.d===c.d))picked.push(c)
@@ -104,7 +119,8 @@ const Cards=(()=>{
   if(k==='daily'&&book.rounds[k]?.date!==today())delete book.rounds[k]
   if(!book.rounds[k]){
    let ids=select(k);if(!ids.length)return hub()
-   let title=({daily:'Daily review',mix:'Daily mix',saved:'Saved cards',miss:'Quiz misses',due:'Due now'})[k]||(k[0]==='l'?'Objective '+lessons[+k.slice(1)].id:k[0]==='t'?'Terraform '+(+k.slice(1)+1):names[+k.slice(1)])
+   const route=k.startsWith('route-')&&Study.paths.find(c=>k==='route-'+c.id)
+   let title=route?route.title:({daily:'Daily review',mix:'Daily mix',saved:'Saved cards',miss:'Quiz misses',due:'Due now'})[k]||(k[0]==='l'?'Objective '+lessons[+k.slice(1)].id:k[0]==='t'?'Terraform '+(+k.slice(1)+1):names[+k.slice(1)])
    book.rounds[k]={ids,title,date:today(),at:0,first:ids.length,firstPass:0,points:0,retry:[],flip:false}
    save()
   }
@@ -168,6 +184,7 @@ const Cards=(()=>{
    let review=[...new Set(r.ids)].filter(id=>book.record[id].level===0)
    nav('Round complete',celebrate(r.firstPass+' / '+r.first+' recalled first try',r.points,'Next review in this set · '+dateLabel(n))+
     (review.length?'<h3>Revisit tomorrow</h3>'+review.map(id=>'<details class="card briefing"><summary>'+htmlSafe(index[id].ask)+'</summary><p>'+htmlSafe(index[id].a)+'</p></details>').join(''):'')+
+    (key.startsWith('route-')?btn('Return to scenario →',"Study.open('"+Study.paths.find(c=>key==='route-'+c.id).id+"')",'spLink'):'')+
     '<div class=fcActions>'+btn('Back to decks','Cards.open()')+btn('Play Which switch?','Cards.play()','active')+'</div>')
   }else{save();paint()}
  }

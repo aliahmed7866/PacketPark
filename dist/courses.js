@@ -144,13 +144,14 @@ const Study=(()=>{
    return '<details class=courseBlock name=studyBlock '+(first?'open':'')+'><summary><span>'+htmlSafe(name)+'</span><small>'+n+' / '+items.length+'</small>'+icon(4)+'</summary>'+entries(items)+'</details>'
   }).join('')
   const films=btn((c.id==='security'?'Related animations':'Animated lessons')+' · '+filmKeys(c).length,"Cinema.collection('"+c.id+"')",'spLink')
-  const extras=c.steps?films+Layout.fold('Courses in this scenario',[...new Set(c.list.map(owner))].map(v=>card(v,true)).join('')):
+  const bonus=['edge','delivery','release','checkout'].includes(c.id)?Clocks.entry():''
+  const extras=c.steps?btn('Scenario flashcards',"Cards.start('route-"+c.id+"')",'spLink')+films+Layout.fold('Courses in this scenario',[...new Set(c.list.map(owner))].map(v=>card(v,true)).join('')):
    Layout.fold('Practice & review',btn(c.extra,c.action,'spLink')+films+btn(['Network+','Akamai edge','Terraform','Security desk','','Security+','Delivery Manager','Testing & release'][c.deck]+' flashcards',"Cards.start('d"+c.deck+"')",'spLink')+
     (c.id==='edge'?btn('Go-live checklist','edge(4)','spLink'):'')+(c.id==='security'?btn('Domain weights & study guide',"Plus.to('')",'spLink'):'')+
     (c.id==='delivery'?btn('Terraform ticket workspace','releaseDM()','spLink'):''))
   const linked=c.steps?[]:paths.filter(p=>p.list.some(k=>c.list.includes(k)))
   return '<section class=coursePage>'+back(c.steps?'Work scenarios':'Courses','Study.indexPage('+(c.steps?1:0)+')')+hero+
-   '<h2 class=groupTitle>'+(c.steps?'Scenario steps':'Course outline')+'</h2>'+units+extras+
+   '<h2 class=groupTitle>'+(c.steps?'Scenario steps':'Course outline')+'</h2>'+units+extras+bonus+
    (linked.length?Layout.fold('Related work scenarios',linked.map(p=>card(p,true)).join('')):'')+'</section>'
  }
  function open(id,anchor){
@@ -199,6 +200,8 @@ const Study=(()=>{
   if(!l.done())return ''
   const up=next(c)
   const title=up?'Step complete':c.steps?'Scenario complete':'Course complete'
+  const review=Trail.snapshot()
+  if(review.needCards&&!review.needLevel)return '<div class=pathFinish>'+pixel(6,36)+'<span><b>✓ '+title+'</b><small>Finish today’s five cards</small></span>'+btn('Daily review →','home();Trail.go()')+'</div>'
   return '<div class=pathFinish>'+pixel(6,36)+'<span><b>✓ '+title+'</b><small>'+htmlSafe(up?up.title:c.title)+'</small></span>'+
    btn(up?'Next step →':'View outline',up?runCmd(c,up):openCmd(c))+'</div>'
  }

@@ -140,7 +140,7 @@ const Trail=(()=>{
    (state.checkpoints?.run?btn('Resume practice test →','Checkpoint.open()','pathAlert'):'')
   const pending=[state.plus?.run,examState.active,learn.trial,state.checkpoints?.run].filter(Boolean).length
   const alerts=pending>1?Layout.fold(pending+' saved tests · timers keep running',hot):hot
-  page(0,'Today',pinUpgrade()+alerts+today(),0)
+  page(0,'Today',pinUpgrade()+alerts+today()+(state.revisit?.run?Review.entry():''),0)
  }
  function map(c,id){
   if(location.hash!=='#chapters')history.pushState(null,'','#chapters')
@@ -212,7 +212,12 @@ const Trail=(()=>{
  function decks(k){
   if(k.startsWith('x'))return ['p'+plusLabs[+k.slice(1)].unit]
   if(k.startsWith('s'))return fieldCards.flatMap((x,i)=>i>=24&&+x[3]===+k.slice(1)?['f'+i]:[])
+  if(k==='e0')return ['f1','f3','f8','f11']
+  if(k==='e3')return ['f4','f5','f6','f7','f11','f22','f23']
   if(k.startsWith('e'))return fieldCards.flatMap((x,i)=>i<12&&+x[3]===+k.slice(1)?['f'+i]:[])
+  if(k.startsWith('b')&&+k.slice(1)<=6)return decks('t'+[0,2,3,4,5,6,7][+k.slice(1)])
+  if(k.startsWith('b')&&+k.slice(1)>=8&&+k.slice(1)<=12)return decks('d'+[2,0,6,3,5][+k.slice(1)-8])
+  if(k==='l5')return decks('n14')
   if(k.startsWith('d')||k.startsWith('b'))return Cards.practiceIds(k)
   if(k.startsWith('p'))return [k]
   if(k.startsWith('n'))return lessons[+k.slice(1)].qs.map(q=>'n'+q.key)
@@ -230,6 +235,6 @@ const Trail=(()=>{
   if(active&&active.key!==key)active=levels.find(l=>l.key===key)||null
   return active
  }
- return {show,map,launch,go,choose,follow,isReview:()=>active==='daily',context,footer,sync,summary,topics,leave,chapters,levels,next,snapshot,streak,isTopic:i=>active?.key==='t'+i,isLesson:i=>active?.key==='n'+i,isGuided:()=>!!active||!!Study.current()}
+ return {show,map,decks,launch,go,choose,follow,isReview:()=>active==='daily',context,footer,sync,summary,topics,leave,chapters,levels,next,snapshot,streak,isTopic:i=>active?.key==='t'+i,isLesson:i=>active?.key==='n'+i,isGuided:()=>!!active||!!Study.current()}
 })()
 window.parkJourney=Trail
