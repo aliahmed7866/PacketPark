@@ -1,0 +1,9 @@
+{
+  "name": "packetpark-formfire",
+  "main": "formfire.mjs",
+  "compatibility_date": "2026-11-16",
+  "workers_dev": false,
+  "preview_urls": false,
+  // Supply the same ACCESS D1 database ID as production Pages at deploy time.
+  "d1_databases": [{ "binding": "ACCESS", "database_id": "<production ACCESS database ID>" }]
+}

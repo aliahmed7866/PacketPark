@@ -182,3 +182,13 @@ The first owner opens /setup on their phone. An authenticated Cloudflare adminis
 The Terraform editor checks a limited set of exercise values. The labs simulate infrastructure, HTTP and DNS behaviour in the browser. They never require a real account or change live infrastructure. Use fictional inputs only.
 
 Independent learning project with original practice questions. No affiliation with or endorsement by CompTIA, HashiCorp or Akamai.
+
+## FormFire Learning Hub
+
+The optional private service in `access/formfire.mjs` exposes just two methods on the named `LearningHub` entrypoint. The owner of the connected FormFire workspace may check one reservation and request a three-minute named guest pass. Activation still uses the usual Packet Park gate, a separate setup PIN and the guest’s own new PIN. The reservation is for one browser. No change to Pages, the owner pass or ordinary invitations is required.
+
+For an authorised installation, apply `access/formfire.sql` to the production ACCESS database after owner setup. This standalone script reserves the Alex guest with the owl avatar. Reapplying it preserves the slot, including a closed one. Copy `access/formfire.jsonc` to a temporary config alongside it, supply the production ACCESS database ID and deploy that private Worker with no public route, preview or workers.dev URL. Bind the named entrypoint only to FormFire. The database ID and any activation credentials stay out of source.
+
+The guest appears in **Guests** when setup starts. The owner can cancel an outstanding pass or revoke the resulting guest. Either closes the reservation permanently. Expiry before activation allows another attempt. To take an unused reservation offline, set its `closed` flag to 1 and cancel any outstanding pass in Guests. An existing browser pass must be revoked separately. Recover a lost pass through the owner’s normal invitation process. Do not clear another person’s browser profile.
+
+Run `node tests/access.mjs` with Node 24 to test activation, expiry, concurrency, lock, cancellation and revocation against temporary SQLite data.
