@@ -218,7 +218,7 @@ window.parkSync=(()=>{
  }
  function result(){
   const quiet=!local?'No browser backup. Keep this page open until each change syncs.':
-   changed?'New work will appear when you return to a main tab.':'Up to date across linked devices.'
+   changed?'Return to a main tab to see changes from your other device.':'Saved to your profile.'
   show(local?'Progress synced':'Saved online',quiet,local?'ok':'warn')
  }
  function pending(){
@@ -338,7 +338,7 @@ window.parkSync=(()=>{
  function flush(force=false,leaving=false){
   if(!enabled||!ready)return
   clearTimeout(timer)
-  if(unreadable)return show('Check browser data','Your original save is untouched. Keep this browser data and try reopening.','warn')
+  if(unreadable)return show('Check browser data','Your original save is intact. Keep this browser data and reopen the app.','warn')
   if(force)refresh=true
   if(running)return running
   store()
@@ -347,10 +347,10 @@ window.parkSync=(()=>{
   else show('Checking progress','Looking for updates from your other devices.')
   running=send(leaving).catch(e=>{
    const held=local?'Your changes are saved here. ':'Keep this page open. '
-   if(e.status===401||e.status===403)return show('Sync paused',held+'Unlock this profile to continue.','warn')
+   if(e.status===401||e.status===403)return show('Sync paused',held+'Sign in to this profile to continue.','warn')
    if([400,413,422].includes(e.status))return show('Sync needs attention',held+'Keep your data and export a backup in Progress.','warn')
    offline=true;needRead=true
-   show('Waiting to sync',held+'We’ll try again automatically.','warn')
+   show('Waiting to sync',held+'We’ll retry automatically.','warn')
    later(Math.min(90000,2000*2**Math.min(retries++,6)))
   }).finally(()=>{
    running=null
@@ -399,7 +399,7 @@ window.parkSync=(()=>{
   if(!enabled)return ''
   const versions=slots()
   return '<details class="studyCopies"><summary>Backups'+(versions.length?' · '+versions.length+' alternate saves':'')+'</summary>'+
-   (versions.length?'<p>Two devices saved different versions. Switch to a copy to use it. Your current version will be kept here. Exam timers keep running.</p>':'')+
+   (versions.length?'<p>Two devices saved different versions. Choose a copy to use it. Your current version stays here. Exam timers keep running.</p>':'')+
    versions.map(({name,data,i},j)=>'<div><span>'+name+' · '+(i+1)+'<small>'+htmlSafe(typeof data==='string'?data.slice(0,65):data.title||data.name||('Step '+((data.at??data.step??data.phase??data.stage??0)+1)))+'</small></span><button type="button" onclick="window.parkSync.restore('+j+')">Use copy</button></div>').join('')+
    '<p>Download your current learning record, including any notes. Keep this private.</p><button type="button" onclick="window.parkSync.download()">Export progress</button></details>'
  }

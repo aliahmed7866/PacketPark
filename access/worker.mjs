@@ -40,7 +40,7 @@ const reply=(data,status=200,cookies=[])=>{
 }
 const err=(error,status=400)=>reply({error},status)
 const publicFiles=new Set(['/gate.js','/gate.css','/park-192.png','/park-512.png','/apple-touch-icon.png','/manifest.webmanifest','/sw.js'])
-const fail=()=>err('Access checks are unavailable. Please try again online.',503)
+const fail=()=>err('Can’t verify your pass. Check your connection and retry.',503)
 function protect(r,app=false){
  let h=new Headers(r.headers)
  h.set('Cache-Control','private, no-store, max-age=0')
@@ -190,7 +190,7 @@ async function handle(req,env,ctx){
    const data=JSON.stringify(user).replaceAll('<','\\u003c')
    return protect(new Response(html.replace('/*PROFILE*/',()=>'window.parkMember='+data+';'),{headers:{'Content-Type':'text/html; charset=utf-8','X-Park-View':'member'}}),true)
   }
-  if(!user)return err('Unlock Packet Park to continue.',401)
+  if(!user)return err('Sign in to Packet Park to continue.',401)
   if(/^\/voice-[a-z]\d{1,2}-(?:[0-5]|q|why)\.mp3$/.test(p)){
    const range=req.headers.get('Range')
    return env.ASSETS.fetch(new Request(SITE+p,{headers:range?{Range:range}:{}}))
@@ -205,7 +205,7 @@ async function handle(req,env,ctx){
  if(!b||typeof b!=='object')return err('Invalid request.')
  const deviceCookie=v=>cookie(DEVICE,v,31536000)
  const end=cookie(SESSION,'',0)
- const locked=()=>err('Unlock this profile again.',401)
+ const locked=()=>err('Sign in to this profile again.',401)
  const hasPass=()=>device&&one("SELECT 1 FROM park_passes WHERE device=? AND (state='active' OR (state='pending' AND until_ms>?))",device,now)
  const canUse="SELECT id FROM park_passes WHERE id=? AND session=? AND device=? AND state='active' AND deadline>?"
  const validIssuer=`EXISTS(SELECT 1 FROM park_passes p WHERE p.id=device_links.member_id AND p.device=device_links.issuer
@@ -269,7 +269,7 @@ async function handle(req,env,ctx){
   if(b.checked===true&&!key)return err('Your browser blocked cookies. Open the original link in a regular Safari or Chrome tab. Your pass is still unused.',409)
   // The random link and the one-time code must both be present. Neither is stored in clear text.
   if(!valid(b.token)||typeof b.code!=='string'||!/^\d{6}$/.test(b.code))return err('Open the private link and enter the six-digit setup PIN.')
-  if(!goodPin(b.pin)||b.pin===b.code)return err('Choose a separate private six-digit PIN. Avoid repeats and counting patterns.')
+  if(!goodPin(b.pin)||b.pin===b.code)return err('Choose a different six-digit PIN. Avoid repeats and counting patterns.')
   if(await hasPass())return err('This browser is already linked.',409)
   const digest=await sha('guest-link:'+b.token),proof=await sha('guest-code:'+b.token+':'+b.code)
   const denied=()=>err('Check the setup PIN or ask the owner for a fresh link. Codes expire after three minutes or five incorrect attempts.',403)
@@ -290,7 +290,7 @@ async function handle(req,env,ctx){
   if(!validProfile(b)||!goodPin(b.pin))return err('Use a name and exactly six digits. Avoid repeats and counting patterns.')
   const owner=p==='/api/owner'
   if(await hasPass())return err('This browser is already linked.',409)
-  if(!owner&&!valid(b.token))return err('A fresh invitation is required.')
+  if(!owner&&!valid(b.token))return err('Ask the owner for a new invitation.')
   const proof=owner?(await sha('pair:'+key)).slice(0,24):await sha('invite:'+b.token)
   const check=owner?"SELECT ? AS id FROM pairing WHERE code=? AND expires>? AND NOT EXISTS(SELECT 1 FROM members WHERE role='owner')":"SELECT id FROM invites WHERE digest=? AND expires>? AND cancelled=0 AND NOT EXISTS(SELECT 1 FROM members WHERE members.id=invites.id)"
   const args=owner?[random(12),proof]:[proof]
@@ -404,7 +404,7 @@ async function handle(req,env,ctx){
   if(b.revision){
    const prior=await one('SELECT payload FROM learning_progress WHERE member_id=? AND revision=?',user.id,b.revision)
    if(!prior)return current(409)
-   if(!retainsCredit(JSON.parse(prior.payload),b.data))return err('Missing saved achievements.',422)
+   if(!retainsCredit(JSON.parse(prior.payload),b.data))return err('This save is missing previous progress. Sync your profile and retry.',422)
   }
   const payload=JSON.stringify(b.data)
   const t=Date.now()

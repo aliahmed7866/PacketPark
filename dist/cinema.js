@@ -436,7 +436,7 @@ const Cinema=(()=>{
   if(n===0)attempted=false
   $('#filmPredict').hidden=n===f.scenes.length
   stop();held=false;index=n;playing=run;feedback=''
-  const test=n===f.scenes.length,c=f.scenes[n],line=test?examples[f.key][1]:c.text
+  const test=n===f.scenes.length,c=f.scenes[n],line=test?filmChecks[f.key][1]:c.text
   captions=[];position=0
   $('#filmStage').innerHTML=''
   $('#filmLines').classList.toggle('shortLines',false)
@@ -483,7 +483,7 @@ const Cinema=(()=>{
   stop();playing=true;tools()
   $('#filmStatus').textContent=''
   if(feedback&&prefs.muted){playing=false;tools();return}
-  narrate(feedback||examples[f.key][1]+(usesTrack()?'':' First option. '+answers[0]+'. Second option. '+answers[1]+'.'),()=>{playing=false;tools()})
+  narrate(feedback||filmChecks[f.key][1]+(usesTrack()?'':' First option. '+answers[0]+'. Second option. '+answers[1]+'.'),()=>{playing=false;tools()})
  }
  function toggle(){
   if(prompt)return reveal()
@@ -519,16 +519,16 @@ const Cinema=(()=>{
  }
  function skip(by){if(by===1)return advanceScene();scene(index+by)}
  function question(){
-  const [story,,a,b]=examples[f.key]
+  const [story,,a,b]=filmChecks[f.key]
   answers=shuffle([a,b])
   return '<details open><summary>Read the example</summary><p>'+esc(story)+'</p></details><div id="filmChoices">'+answers.map((v,i)=>action(esc(v),'answer('+i+')')).join('')+'</div>'
  }
  function answer(i){
-  const [,,a,,why]=examples[f.key],ok=answers[i]===a
+  const [,,a,,why]=filmChecks[f.key],ok=answers[i]===a
   if(!$('#filmChoices')||!f||index!==f.scenes.length||feedback)return
   stop();tools()
   if(ok){prefs.seen[f.key]=1;save()}
-  const title=ok?'✓ Nicely done':'Look at the clue'
+  const title=ok?'✓ Correct':'Check the evidence'
   $('#filmQuiz').innerHTML='<div class="filmResult '+(ok?'filmRight':'')+'" role="status"><b>'+title+'</b><p>'+phrases(why,'why')+'</p></div>'
   const order=playlist(),nextFilm=order[order.indexOf(f)+1]
   const next=ok&&fromList&&nextFilm&&!filter
@@ -541,7 +541,7 @@ const Cinema=(()=>{
    $('#filmQuiz').insertAdjacentHTML('beforeend',action('Replay the clue · '+esc(f.scenes[target].title),'scene('+target+')','revisit'))
   }
   $('#filmQuiz').scrollIntoView({block:'nearest'})
-  $('#filmLines p').textContent=examples[f.key][1]
+  $('#filmLines p').textContent=filmChecks[f.key][1]
   feedback=why
   tools()
   if(!prefs.muted&&!quiet)replay()

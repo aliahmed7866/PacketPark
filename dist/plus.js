@@ -33,17 +33,17 @@ const Plus=(()=>{
   return plusDomains.map(([title,w,sub],d)=>{
    const group=domain(d),n=group.filter(solved).length
    return '<details class=spGroup name=spDomain><summary>'+symbol(d)+'<span><small>Domain '+(d+1)+' · '+w+'% of exam</small><strong>'+title+'</strong>'+track(n,group.length)+'</span><b>'+n+'/'+group.length+'</b>'+icon(4)+'</summary>'+
-    group.map(u=>rowLink(u.title,u.id+' · '+(data.needs.includes(u.i)?'Revisit':solved(u)?'Passed':'Learn & check'),u.id)).join('')+
+    group.map(u=>rowLink(u.title,u.id+' · '+(data.needs.includes(u.i)?'Revisit':solved(u)?'Passed':'Start lesson'),u.id)).join('')+
     link('Practise this domain →','practice/'+(d+1))+'</details>'
   }).join('')
  }
  function home(){
   const u=next()
   const action=u?link((data.needs.includes(u.i)?'Try again':data.done.length?'Continue':'Start lesson')+' →',u.id,'primary'):link('Try a mixed test →','practice','primary')
-  render('Security+',tab('')+hero('SY0-801 · '+levels()+' passed',u?esc(u.title):'All lessons passed',u?'Learn one idea, then make a decision.':'Apply what you know to a new case.',action)+
+  render('Security+',tab('')+hero('SY0-801 · '+levels()+' passed',u?esc(u.title):'All lessons passed',u?'Read the case and choose a response.':'Try a mixed set from all five domains.',action)+
    (data.run?link('Resume Security+ practice →','test'):'')+
-   btn('View the course with all five labs →',"Study.open('security')",'spLink')+heading('Your route','5 domains')+domainMap()+
-   Layout.fold('Study guide & references','<p>Start in any domain. Pass a lesson check for 10 XP or a lab for 30 XP, once each. Lesson checks count towards today’s learning goal. Progress syncs with this profile across linked devices.</p><p>Independent study material for SY0-801. Each lesson covers a numbered objective at an introductory level. Use the official outline for the full list of skills.</p>'+refs.map(([t,url])=>'<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+t+' ↗</a>').join('')),0)
+   btn('Course and labs →',"Study.open('security')",'spLink')+heading('Your route','5 domains')+domainMap()+
+   Layout.fold('Study guide & references','<p>Earn 10 XP per lesson and 30 XP per lab on your first pass. Both count towards your daily goal.</p><p>Independent study material for SY0-801. Each lesson covers a numbered objective at an introductory level. Use the official outline for the full list of skills.</p>'+refs.map(([t,url])=>'<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+t+' ↗</a>').join('')),0)
  }
  function render(title,body,n=0,read=false){
   page(n,title,'<section class="sp '+(read?'spRead':'spPanel')+'">'+body+'</section>')
@@ -64,17 +64,17 @@ const Plus=(()=>{
   const lab=L.findIndex(l=>l.unit===i),after=U[i+1]
   const links=u.links.map(k=>Trail.levels.find(l=>l.key===k)).filter(Boolean)
   const film=links.find(l=>l.key[0]==='s'||l.key[0]==='e')||links[0]
-  const extra=Layout.fold('See it in Packet Park',Study.related('p'+i)+ (film?'<small>Related animation · '+esc(film.title)+'</small>'+Cinema.entry(film.key):'')+links.map(l=>btn(esc(l.title)+' →','Trail.launch('+l.id+')','spLink')).join(''))
+  const extra=Layout.fold('Related lessons and labs',Study.related('p'+i)+ (film?'<small>Related animation · '+esc(film.title)+'</small>'+Cinema.entry(film.key):'')+links.map(l=>btn(esc(l.title)+' →','Trail.launch('+l.id+')','spLink')).join(''))
   const show=checked!==null
-  const takeaway='<details class=spHint><summary>Explain it back</summary><b>'+esc(u.ask)+'</b><details><summary>Check your explanation</summary><p>'+esc(u.answer)+'</p></details></details>'
+  const takeaway='<details class=spHint><summary>Check your reasoning</summary><b>'+esc(u.ask)+'</b><details><summary>Show the answer</summary><p>'+esc(u.answer)+'</p></details></details>'
 
-  const feedback=show?'<div class="spFeedback '+(checked?'spAttention':'')+'" tabindex="-1" role="status"><b>'+(checked?'Follow the clue':'✓ Correct')+'</b><p>'+esc(q.why)+'</p></div>'+
-   (checked?btn('Try again','Plus.lesson('+i+')'):guided?'':lab>=0&&!data.labs.includes(lab)?link('Try the lab →','lab/'+lab,'primary'):after?link('Next · '+esc(after.title)+' →',after.id,'primary'):link('Review the track →','','primary')):''
+  const feedback=show?'<div class="spFeedback '+(checked?'spAttention':'')+'" tabindex="-1" role="status"><b>'+(checked?'Review the answer':'✓ Correct')+'</b><p>'+esc(q.why)+'</p></div>'+
+   (checked?btn('Try again','Plus.lesson('+i+')'):guided?'':lab>=0&&!data.labs.includes(lab)?link('Try the lab →','lab/'+lab,'primary'):after?link('Next · '+esc(after.title)+' →',after.id,'primary'):link('Course overview →','','primary')):''
   render(esc(u.title),'<div class=spCrumb>'+(guided?'':link('‹ Security+',''))+'<small>SY0-801 · '+u.id+(solved(u)?' ✓':'')+'</small></div>'+
    '<div class=spNote>'+symbol(u.d)+'<div><strong>'+plusDomains[u.d][2]+'</strong><p>'+dText(...u.depths)+'</p>'+
     '<details class=spTerms><summary>Key terms</summary><dl>'+plusTerms[u.id].map(([t,m])=>'<dt>'+esc(t)+'</dt><dd>'+esc(m)+'</dd>').join('')+'</dl></details></div></div>'+
    takeaway+
-   '<div id=spCheck>'+heading('Your call',solved(u)?'Passed':'10 XP')+'<h2>'+esc(q.q)+'</h2>'+options(q,order,'Plus.check',checked,show)+feedback+'</div>'+
+   '<div id=spCheck>'+heading('Question',solved(u)?'Passed':'10 XP')+'<h2>'+esc(q.q)+'</h2>'+options(q,order,'Plus.check',checked,show)+feedback+'</div>'+
    (show&&!checked&&!data.run?btn('Practise this topic · 4 cases','Plus.start(8,'+i+')','spLink'):'')+
    (!guided&&lab>=0&&(!show||checked||data.labs.includes(lab))?link('Lab · '+L[lab].title,'lab/'+lab):'')+extra+
    (!guided&&show&&!checked&&lab>=0&&after?link('Next lesson →',after.id):''),0,true)

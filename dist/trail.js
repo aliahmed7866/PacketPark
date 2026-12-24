@@ -17,7 +17,7 @@ const Trail=(()=>{
   ['Network operations','Monitor services and bring them back after a failure.',4],
   ['Network security','Recognise risks and decide which traffic to allow.',5],
   ['Troubleshooting','Find the cause of a fault using evidence.',6],
-  ['Akamai at the edge','Trace real-world scenarios from a DNS lookup to a cache response.',3],
+  ['Akamai at the edge','Trace a request from a DNS lookup to the response a shopper receives.',3],
   ['Security investigations','Investigate simulated incidents and practise handovers.',2],
   ['Terraform foundations','Write, plan and verify infrastructure changes.',4],
   ['Akamai Delivery Manager','Build the shop, test on staging and promote the release.',0],
@@ -32,24 +32,24 @@ const Trail=(()=>{
  const labAfter={1:[0],3:[9],6:[1],8:[2],9:[3],10:[4],11:[8],14:[5],19:[6],20:[7]}
  for(const l of lessons){
   const hits=()=>l.qs.filter(q=>state.done.includes(q.key)).length
-  add(l.d,'n'+l.i,l.title,'Objective '+l.id,'Study the example, then pass all three checks. Correct answers carry over.',()=>done(l.i),()=>lesson(l.i),hits)
+  add(l.d,'n'+l.i,l.title,'Objective '+l.id,'Read the case and answer three questions. Your correct answers carry over.',()=>done(l.i),()=>lesson(l.i),hits)
   for(const i of labAfter[l.i]||[])add(l.d,'l'+i,labs[i],'Network+ lab',descs[i],()=>state.labs.includes(i),()=>lab(i))
  }
  for(let i=0;i<4;i++)add(5,'e'+i,['The customer journey','DNS and domains','Certificates and trust','Edge caching'][i],'Akamai lab',
-  ['Follow a successful request and compare it with a different journey.','Correct the DNS destination and account for cached answers.','Match the requested name to a trusted certificate.','Complete the three cache experiments.'][i],()=>state.edge.includes(i),()=>edge(i))
+  ['Compare a successful request with a second scenario.','Correct the DNS destination and account for cached answers.','Match the requested name to a trusted certificate.','Complete the three cache experiments.'][i],()=>state.edge.includes(i),()=>edge(i))
  rescueFiles.forEach((v,i)=>add(5,'r'+i,v.title,'Trace Rescue','Find the evidence, respond and verify the result.',()=>!!state.rescue.stars[i],()=>Rescue.start(i),()=>Number(state.rescue.run?.id===i)))
  incidents.forEach((v,i)=>add(6,'s'+i,v[0][1],'Security case','Select the evidence, respond and verify the outcome.',()=>!!caseBook[i]?.done,()=>deskGo(i),()=>caseBook[i]?.run?.step||0))
  const build=(c,i)=>add(c,'b'+i,courses[i][0],'Workshop',i===7?'Score 80% or more on at least 12 mixed practice questions.':courses[i][1],()=>learn.done.includes(i),()=>workshop(i))
  tfTopics.forEach((t,i)=>{
   const checks=tfChecks.filter(q=>q.d===i),hits=()=>checks.filter(q=>learn.correct.includes(q.i)).length
-  add(7,'t'+i,t,'Terraform '+(i+1),'Study the examples and pass all '+checks.length+' topic checks.',()=>hits()===checks.length,()=>workshop(0,i),hits)
+  add(7,'t'+i,t,'Terraform '+(i+1),'Read the case and pass all '+checks.length+' topic checks.',()=>hits()===checks.length,()=>workshop(0,i),hits)
   const lab=[0,0,1,2,3,4,5,6][i]
   if(lab)build(7,lab)
  })
  build(7,7)
  build(8,8)
  shopPath.forEach((t,i)=>{
-  add(8,'d'+i,t[1],'Delivery ticket '+(i+1),'Run the simulated Terraform change, verify it and answer the checkpoint.',()=>dmState.verified.includes(i),()=>releaseDM(i),()=>dmState.cards[i]?.step||0)
+  add(8,'d'+i,t[1],'Delivery ticket '+(i+1),'Review the plan, apply it in the simulator and check the result.',()=>dmState.verified.includes(i),()=>releaseDM(i),()=>dmState.cards[i]?.step||0)
   if(i===2)build(8,9)
   if(i===3)build(8,11)
   if(i===5)build(8,10)
@@ -114,9 +114,9 @@ const Trail=(()=>{
  function today(){
   const s=snapshot(),l=s.l,c=s.course,review=!s.needLevel&&s.needCards
   const due=Object.values(state.flash.record).filter(r=>r.due<=day()).length
-  let title=s.complete?'Goal complete!':review?'Recall five cards':l.title
+  let title=s.complete?'Daily goal met':review?'Recall five cards':l.title
   let tag=s.complete?date(day(),{weekday:'long',day:'numeric',month:'short'}):review?'Daily review':c?Study.label(c,l):label(l)
-  let task=s.complete?(s.earned?s.earned+' level'+(s.earned===1?'':'s')+' cleared. ':'')+s.n+' card'+(s.n===1?'':'s')+' reviewed. '+(l?'Up next · '+htmlSafe(l.title):c?'Route complete!':'All chapters complete!'):review?(due?'Due cards come first. ':'')+'Try answering before you flip. Rate five different cards.':c?Study.text(c,l):l.goal
+  let task=s.complete?(s.earned?s.earned+' level'+(s.earned===1?'':'s')+' cleared. ':'')+s.n+' card'+(s.n===1?'':'s')+' reviewed. '+(l?'Up next · '+htmlSafe(l.title):c?'Route complete':'All chapters complete'):review?(due?'Due cards come first. ':'')+'Answer before you flip each card. Rate five different cards.':c?Study.text(c,l):l.goal
   let action=s.complete?(l?'Next level →':c?'Choose another course':'Practise again'):review?(s.n||state.flash.rounds.daily?.date===day()?'Resume review →':'Start review →'):l.partial()||c?'Resume level →':'Start level →'
   let counter=(s.mode!==0?'<span class="'+(s.earned?'met':'')+'">'+(s.earned?'✓':'○')+' '+Math.min(1,s.earned)+'/1 level</span>':'')+(s.mode!==1?'<span class="'+(s.n>=5?'met':'')+'">'+(s.n>=5?'✓':'○')+' '+Math.min(5,s.n)+'/5 cards</span>':'')
   let hero='<div class="pathHero '+(s.complete?'pathWon':'')+'"><div class=pathSky>'+art(s.complete?6:review?1:c?c.art:l.chapter.art,s.complete)+'<div><div class=tag>'+tag+'</div><h2>'+title+'</h2><div class=pathCounters>'+counter+'</div></div></div><div class=pathLaunch><p>'+task+'</p>'+btn(action,'Trail.go()')+'</div></div>'
@@ -203,7 +203,7 @@ const Trail=(()=>{
   const nextLevel=active==='daily'?s.l:active.chapter.levels.find(l=>l.id>active.id&&!l.done())||next()
   if(active==='daily'&&s.course&&nextLevel)return '<div class=pathFinish><strong>Review complete</strong>'+btn('Continue · '+htmlSafe(nextLevel.title),'Trail.go()')+'</div>'
   const action=review?'Review cards →':nextLevel?'Next level →':'See today →'
-  const upcoming=review?'Review five cards':nextLevel?label(nextLevel)+' · '+htmlSafe(nextLevel.title):'All chapters complete!'
+  const upcoming=review?'Review five cards':nextLevel?label(nextLevel)+' · '+htmlSafe(nextLevel.title):'All chapters complete'
   return '<div class=pathFinish>'+pixel(6,36)+'<span><b>'+title+'</b><small>'+(s.complete?'★ Daily goal met · ':'')+upcoming+'</small></span>'+btn(action,review?'Trail.go()':nextLevel?'Trail.launch('+nextLevel.id+')':'home()')+'</div>'
  }
  function summary(){

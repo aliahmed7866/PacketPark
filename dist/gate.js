@@ -22,12 +22,12 @@ const api=async(path,body={})=>{
  const res=await fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json','X-Park':'1'},body:JSON.stringify(body),cache:'no-store',signal:typeof AbortSignal!=='undefined'&&AbortSignal.timeout?AbortSignal.timeout(12000):undefined})
  const data=await res.json().catch(()=>{throw Error('Unable to reach Packet Park. Reopen the original link in a regular browser tab.')})
  if(res.status===401&&user)lose()
- if(!res.ok)throw Object.assign(Error(data.error||'Please try again.'),{status:res.status})
+ if(!res.ok)throw Object.assign(Error(data.error||'Try again.'),{status:res.status})
  return data
 }
 function error(e){
  const el=$('gateError')
- if(el)el.textContent=e instanceof TypeError||e.name==='TimeoutError'?'Connection lost. Check your internet and try again.':e.message
+ if(el)el.textContent=e instanceof TypeError||e.name==='TimeoutError'?'Connection lost. Check your connection and retry.':e.message
  el?.scrollIntoView({block:'nearest'})
 }
 const act=fn=>async e=>{
@@ -61,7 +61,7 @@ function wirePins(){
   if(!$('pinTip'))return
   const a=$('newPin').value,b=$('repeat').value
   const match=a.length===6&&a===b
-  $('pinTip').textContent=match?'✓ PINs match':b.length===6?'Check both PINs. They differ.':'Avoid counting or repeating digits.'
+  $('pinTip').textContent=match?'✓ PINs match':b.length===6?'The PINs differ. Check both entries.':'Avoid counting or repeating digits.'
   $('pinTip').className=match?'matched':b.length===6?'mismatch':''
  }
  for(const input of inputs){
@@ -86,7 +86,7 @@ function badges(){
  if(user)$('nickname').value=user.name
 }
 function readPin(){
- if($('repeat').value!==$('newPin').value)throw Error('Your PINs do not match.')
+ if($('repeat').value!==$('newPin').value)throw Error('The PINs don’t match.')
  return $('newPin').value
 }
 const cleanHash=()=>history.replaceState(null,'',location.pathname)
@@ -140,7 +140,7 @@ async function invitation(){
  countdown(meta.expires-meta.now,()=>{if(!busy)expired();else setTimeout(()=>{if(token&&$('countdown')&&$('countdown').textContent==='0:00')expired()},13000)})
 }
 function finish(s){
- draw('<div class="iconface">'+faces[s.badge]+'</div><h1>Access approved</h1><p>Choose a private six-digit PIN to finish. Keep it to yourself.</p><div class="inviteTime">Finish within <b id="countdown"></b></div><form id="finish">'+pinSet+sessionChoice()+submit('Save PIN and start learning')+'</form>')
+ draw('<div class="iconface">'+faces[s.badge]+'</div><h1>Access approved</h1><p>Choose a six-digit PIN. Keep it private.</p><div class="inviteTime">Finish within <b id="countdown"></b></div><form id="finish">'+pinSet+sessionChoice()+submit('Save PIN and start learning')+'</form>')
  wirePins()
  countdown(s.until-s.now,()=>{if(!busy)location.reload();else setTimeout(()=>{if($('finish'))location.reload()},13000)})
  $('finish').onsubmit=act(async()=>{
@@ -171,7 +171,7 @@ async function linkHere(){
   '<form id="connectForm"><label>One-time device code<input id="deviceCode" required maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX XXXX XXXX"></label>'+
   pin('devicePin','Your existing 6-digit PIN','current-password')+
   '<label>Device name<input id="deviceLabel" maxlength="24" required autocomplete="off"></label>'+sessionChoice()+
-  '<p class="deviceHint">Your lessons, notes, scores and daily goal sync automatically when you link the same profile.</p>'+
+  '<p class="deviceHint">Link the same profile to sync lessons, scores, notes and your daily goal.</p>'+
   submit('Link and sign in')+'</form>'+button('linkBack','Back'))
  const field=$('deviceCode')
  $('deviceLabel').value=browserLabel()
@@ -305,7 +305,7 @@ function showCode(area,grant){
 // Only shown to unlinked Home Screen users. Never navigate to a pasted URL
 // or store it in the address bar. Check and redeem through the usual flow.
 function inviteFromApp(){
- draw('<h1>Join on this device</h1><p>Already have a profile?</p>'+existingPass()+'<p>New here? Paste the full invitation from the owner to finish joining inside this app.</p><form id="pasteInvite"><label>Private invitation link<input id="inviteLink" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="160" required></label>'+submit('Check invitation')+'</form>'+button('again','Check my pass'))
+ draw('<h1>Join on this device</h1><p>Already have a profile?</p>'+existingPass()+'<p>To join, paste the owner’s full invitation link.</p><form id="pasteInvite"><label>Private invitation link<input id="inviteLink" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="160" required></label>'+submit('Check invitation')+'</form>'+button('again','Check my pass'))
  action('linkHere',linkHere)
  $('pasteInvite').onsubmit=act(async()=>{
   const input=$('inviteLink'),link=input.value.trim()
@@ -320,7 +320,7 @@ function inviteFromApp(){
  action('again',()=>location.reload())
 }
 function claim(){
- draw(inviteHeader('Activate your profile','Use the setup PIN sent separately by the owner. This pass activates directly without an approval request.')+'<form id="activate">'+pin('setupPin','One-time setup PIN','one-time-code')+'<hr><p>Choose a different PIN for future visits. Keep it private.</p>'+pinSet+sessionChoice()+submit('Activate and start learning →')+'</form><small>Your progress syncs with this profile.</small>'+inviteFooter())
+ draw(inviteHeader('Activate your profile','Enter the setup PIN the owner sent separately. You can sign in straight away.')+'<form id="activate">'+pin('setupPin','One-time setup PIN','one-time-code')+'<hr><p>Choose a different PIN for future visits. Keep it private.</p>'+pinSet+sessionChoice()+submit('Activate and start learning →')+'</form><small>Your progress syncs with this profile.</small>'+inviteFooter())
  wirePins()
  $('activate').onsubmit=act(async()=>{
   const code=$('setupPin').value,pin=readPin(),stay=$('stay').value
@@ -348,9 +348,9 @@ async function gate(known){
   return
  }
  if(s.state==='locked'){
-  draw('<div class="iconface">'+faces[s.badge]+'</div><h1 id="welcome"></h1><p>'+(token?'This browser already has a pass. Open the invitation on an unlinked device.':s.legacy?'Use your current PIN. Switch to six digits from your profile after unlocking.':'Enter your six-digit PIN to return to the park.')+'</p><form id="signin">'+pin('unlock',s.legacy?'Current PIN':'6-digit PIN','current-password',s.legacy)+sessionChoice()+submit('Unlock Packet Park →')+'</form><details><summary>Forgot your PIN?</summary><p>Guests can ask the owner to revoke this pass and issue a fresh invitation. If you remember your PIN and have another linked browser, you can manage devices from its Settings. Owners without access need help through Cloudflare.</p></details>')
+  draw('<div class="iconface">'+faces[s.badge]+'</div><h1 id="welcome"></h1><p>'+(token?'This browser already has a pass. Open the invitation on an unlinked device.':s.legacy?'Sign in with your current PIN. Then set a six-digit PIN in your profile.':'Enter your six-digit PIN.')+'</p><form id="signin">'+pin('unlock',s.legacy?'Current PIN':'6-digit PIN','current-password',s.legacy)+sessionChoice()+submit('Sign in →')+'</form><details><summary>Forgot your PIN?</summary><p>Guests can ask the owner to revoke this pass and issue a fresh invitation. If you remember your PIN and have another linked browser, you can manage devices from its Settings. Owners without access need help through Cloudflare.</p></details>')
   wirePins()
-  $('welcome').textContent='Welcome, '+s.name
+  $('welcome').textContent='Sign in as '+s.name
   $('signin').onsubmit=act(async()=>{
    const value=$('unlock').value;$('unlock').value='';wirePins()
    const stay=$('stay').value
@@ -369,7 +369,7 @@ async function gate(known){
  if(/^[a-f0-9]{64}$/.test(token))return invitation()
  if(token){draw('<h1>Incomplete invitation</h1><p>Copy the entire link from the owner’s message, including everything after #join=, into '+browser+'.</p>');return}
  if(installed())return inviteFromApp()
- draw('<h1>Invitation only</h1><p>New here? Ask the owner for a private invitation and open it in '+browser+' on your own device.</p><div class="note"><b>One person · Three minutes</b><br>Open your profile link with its setup PIN, or use an invitation that needs owner approval.</div><h3>Already have a profile?</h3>'+existingPass()+button('again','Check my pass'))
+ draw('<h1>Invitation only</h1><p>Ask the owner for a private link. Open it in '+browser+' on your own device.</p><div class="note"><b>One use · 3 minutes</b><br>If you received a setup PIN, enter it when prompted. Otherwise, request access and wait for the owner to approve.</div><h3>Already have a profile?</h3>'+existingPass()+button('again','Check my pass'))
  action('linkHere',linkHere)
  action('again',()=>location.reload())
 }
@@ -511,7 +511,7 @@ function profile(security=false){
  const goalLink='<button type="button" class="goalLink" aria-haspopup="dialog" aria-controls="goalDialog"><span><strong>Daily goal</strong><small></small></span><b>Change</b></button>'
  const overview='<section id="me">'+goalLink+(book?book.pass()+theme:'')+'<div id="awards">'+(book?book.awards():'')+'</div>'+button('custom','Edit my name & avatar')+'</section>'
  const pinForm=passFold('editPin',user.legacy?'Switch to 6 digits':'Change PIN','<p>Changing your PIN removes every other device. Link them again with the new PIN.</p><form id="security">'+pin('oldPin','Current PIN','current-password',user.legacy)+pinSet+submit('Update my PIN')+'</form>')
- const settings='<section id="settings" hidden>'+goalLink+(window.parkSync?.panel()||'')+devicesPanel+'<form id="edit">'+badgeForm+submit('Save changes')+'</form>'+pinForm+'<p>Open Packet Park once on each older device to bring its progress across. Wait for “Progress synced” before clearing any browser data. To change how long you stay signed in, lock and choose a duration when you return.</p></section>'
+ const settings='<section id="settings" hidden>'+goalLink+(window.parkSync?.panel()||'')+devicesPanel+'<form id="edit">'+badgeForm+submit('Save changes')+'</form>'+pinForm+'<p>Open each browser you studied in. Wait for “Progress synced” before clearing its data. Choose how long to stay signed in next time you enter your PIN.</p></section>'
  dialog.innerHTML='<div class="pad"><div class="profileTop">'+banner+nav+'</div>'+warn+overview+(owner?'<section id="club" hidden></section>':'')+settings+'<div class="stayRow"><small id="sessionEnd"></small>'+button('signout','Lock now')+'</div></div>'
  $('myName').textContent=user.name
  window.parkGoals?.bindProfile(dialog)
@@ -632,7 +632,7 @@ function guestCards(passes,empty){
   }else html+='<p>Waiting for activation. If you lost the link or PIN, cancel and create a fresh pass.</p>'
   html+=button('stop'+g.id,'Cancel pass','danger')+'</section>'
  }
- html+=passFold('guestForm','Create a guest profile','<p>Send a link and a separate setup PIN. Your guest can join without waiting for approval.</p><form id="createGuest"><label>Guest name<input id="guestName" required maxlength="24" placeholder="Their nickname" autocomplete="off"></label><small>Choose their avatar</small>'+picker('guestBadge')+'<small>Have them ready. The link and setup PIN expire in 3 minutes and are only shown until you close this panel.</small>'+submit('Create profile & get PIN')+'</form>',empty)
+ html+=passFold('guestForm','Create a guest profile','<p>Send the link and setup PIN separately. Your guest can join straight away.</p><form id="createGuest"><label>Guest name<input id="guestName" required maxlength="24" placeholder="Their nickname" autocomplete="off"></label><small>Choose their avatar</small>'+picker('guestBadge')+'<small>The link and setup PIN expire in 3 minutes. Copy both before closing this panel.</small>'+submit('Create profile and PIN')+'</form>',empty)
  return html
 }
 function wireGuests(passes){
@@ -719,11 +719,11 @@ async function manage(quiet=false){
  const finishing=data.members.filter(g=>g.state==='finish')
  const pendingInputs=new Map(pending.map(g=>[g.id,$('check'+g.id)?.value||'']))
  let html='<section class="inbox"><div class="queueHead"><h3>Access requests <span class="passCount">'+pending.length+'</span></h3>'+button('reloadInbox','Refresh')+'</div>'
- if(!pending.length)html+='<small role="status">No pending requests. Updates automatically.</small>'
- if(live)html+='<p class="linkStep">'+(live.checked?'Link checked · waiting for Request access':'Link ready · waiting for it to be opened')+'</p>'
+ if(!pending.length)html+='<small role="status">No requests waiting. This list refreshes automatically.</small>'
+ if(live)html+='<p class="linkStep">'+(live.checked?'Link opened · waiting for a request':'Link ready · waiting for the guest to open it')+'</p>'
  for(const g of finishing)html+='<div class="note"><strong>'+esc(g.name)+'</strong>Approved · waiting for them to set their PIN within <b id="due'+g.id+'"></b>'+button('no'+g.id,'Revoke approval','danger')+'</div>'
  if(data.missed)html+='<p>'+data.missed+' expired in the last day. Send a new invitation to try again.</p>'
- for(const g of pending)html+='<div class="note"><strong>'+faces[g.badge]+esc(g.name)+'</strong><small>Approve within <b id="due'+g.id+'"></b></small><label>Ask for the 8 characters on their waiting screen<input id="check'+g.id+'" maxlength="8" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Request number"></label><small>They should never send you their PIN.</small><div class="pair">'+button('yes'+g.id,'Approve','major')+button('no'+g.id,'Deny','danger')+'</div></div>'
+ for(const g of pending)html+='<div class="note"><strong>'+faces[g.badge]+esc(g.name)+'</strong><small>Approve within <b id="due'+g.id+'"></b></small><label>Request number from the guest’s screen (8 characters)<input id="check'+g.id+'" maxlength="8" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Request number"></label><small>They should never send you their PIN.</small><div class="pair">'+button('yes'+g.id,'Approve','major')+button('no'+g.id,'Deny','danger')+'</div></div>'
  html+='</section>'+passFold('phoneAlerts','Phone alerts','<div id="pushControls"></div>')
  html+=guestCards(passes,!passes.length&&!guests.length&&!pending.length&&!live)
  let manual=''
@@ -771,7 +771,7 @@ async function manage(quiet=false){
   if(g.state==='pending')action('yes'+g.id,async()=>{
    if($('check'+g.id).value.trim().toLowerCase()!==g.id.slice(-8))throw Error('Check their request number before approving.')
    await api('approve',{id:g.id,number:$('check'+g.id).value.trim()});await manage()
-   if($('reloadInbox')&&!$('due'+g.id))$('reloadInbox').closest('section').insertAdjacentHTML('afterbegin','<p role="status">✓ '+esc(g.name)+' approved. They can now unlock with their PIN.</p>')
+   if($('reloadInbox')&&!$('due'+g.id))$('reloadInbox').closest('section').insertAdjacentHTML('afterbegin','<p role="status">✓ '+esc(g.name)+' approved. They can now sign in with their PIN.</p>')
   })
   action('no'+g.id,async()=>{if(confirm(g.state==='pending'?'Decline the request from '+g.name+'?':'Remove access for '+g.name+' (pass '+g.id.slice(-6).toUpperCase()+')? This signs them out on all devices. A new pass starts with new progress.')){await api('revoke',{id:g.id});await manage()}})
  }

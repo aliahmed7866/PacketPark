@@ -39,7 +39,7 @@ The [CertBase directory](https://github.com/certbasepro/comptia-certification-qu
 
 ## Private access
 
-[Packet Park](https://packetpark.pages.dev/) is invite-only. On a registered browser, unlock with your six-digit PIN. Older profiles can use their original PIN and choose **Switch to 6 digits**. Changing a PIN requires the current PIN. Tap your avatar to edit your profile, check when the session ends or **Lock now**.
+[Packet Park](https://packetpark.pages.dev/) is invite-only. On a registered browser, sign in with your six-digit PIN. Older profiles can use their original PIN and choose **Switch to 6 digits**. Changing a PIN requires the current PIN. Tap your avatar to edit your profile, check when the session ends or **Lock now**.
 
 Only the owner can create or manage guests. Access management requires a successful owner PIN check within the last 30 minutes, even during a longer study session.
 
@@ -67,7 +67,7 @@ Completed lessons, lab work, Delivery Manager tickets, XP, streaks, drills, save
 
 When both devices are open, updates arrive with the normal access check or when you return to the app. You can tap **Sync** to check immediately. Open lessons update when you return to a main tab so you can finish what you are doing. In **Progress → Backups** you can switch between conflicting notes or unfinished attempts, or export your own study record. Use fictional case notes only and keep exports private.
 
-If a connection drops, leave browser data intact. Unlock the same profile online to retry. When browser storage is unavailable, keep the app open until it confirms an online save. If a save needs attention, export a copy before closing.
+If a connection drops, leave browser data intact. Sign in to the same profile online to retry. When browser storage is unavailable, keep the app open until it confirms an online save. If a save needs attention, export a copy before closing.
 
 ## Access request alerts
 
@@ -88,13 +88,13 @@ The 79 original scenarios include one for each of the 25 numbered [Network+ N10-
 - **iPhone or iPad** · Open a private invitation in a regular Safari tab and finish joining there. While signed in, tap **Install app** to see the illustrated guide. In Safari choose **Share → Add to Home Screen**, enable **Open as Web App** if offered, then tap **Add**. Depending on the Safari layout, Share may be inside More or the page menu. If the action is missing, scroll down in Share and choose Edit Actions.
 - **Already installed before joining?** · Open the Home Screen icon. An unlinked app accepts a fresh invitation from the owner. Paste the complete link into the invitation field. The normal expiry, owner approval or setup PIN still applies. Used links cannot be redeemed again.
 - **Mac** · In Safari on macOS Sonoma or later, choose **Share → Add to Dock → Add**.
-- **Android** · After unlocking in Chrome, tap **Install app** and follow Chrome’s prompts.
+- **Android** · After signing in with Chrome, tap **Install app** and follow Chrome’s prompts.
 
 [iOS and iPadOS 17.2 or later](https://webkit.org/blog/14787/webkit-features-in-safari-17-2/) can copy the sign-in cookies when you install. Safari and the installed app have separate storage. Open each once while signed in to import older work. If the installed copy is unlinked, tap **Link this device** and generate a code in the original browser. If both contexts inherited the same pass, they share one session and lock together. On iPhone or iPad, optional owner alerts require the installed app and iOS or iPadOS 16.4 or later. See [Apple’s Home Screen instructions](https://support.apple.com/guide/iphone/iphea86e5236/ios).
 
 Run `node tests/safari.cjs`, `node tests/install.cjs` and `node tests/access.mjs` for simulated browser behaviour, Home Screen access, install metadata and pass checks. The final system Share menu and alert delivery need an Apple device to verify.
 
-A connection is required. Choose 30 minutes, 1 day (default) or 7 days when unlocking. This browser remembers the duration. Only use long sessions on a locked personal device. The server enforces the selected limit, and activity does not automatically extend it. The service worker removes older public lesson caches on update.
+A connection is required. Choose 30 minutes, 1 day (default) or 7 days when signing in. This browser remembers the duration. Only use long sessions on a locked personal device. The server enforces the selected limit, and activity does not automatically extend it. The service worker removes older public lesson caches on update.
 
 ## Animated lessons
 
@@ -140,7 +140,7 @@ On the first visit to **Today**, a new learner picks a daily goal. Choose **Lear
 
 ## Understanding a level
 
-Start in **Plain English**. Read the everyday example, change a value where a slider is available and predict the result. Tell a friend why the alternative fails. Network+ and Terraform topics also have one-at-a-time key ideas. Switch to Guided to practise the exam wording or Technical to go straight to the detailed material. Reading an example earns no automatic pass.
+Open **Case**, read the situation and choose **Answer the question**. Compare the two cases after you answer. Which fact changes the decision? In Network+ and Terraform, **Terms** explains the language you’ll see in the quiz. Choose **Plain English**, **Guided** or **Technical** for the detail you need. Pass the graded checks to complete a level.
 
 [Can you apply it?](https://packetpark.pages.dev/#apply-it) is under More exam practice. Its 25 Network+ and 16 Terraform scenarios are separate from the lesson checks and flashcards. Each correct answer scores one point. A guess marked unsure goes back into review even when correct. A shorter retry leaves the first and latest full-test results intact. Questions and answer order shuffle, but retakes reuse the same scenarios.
 

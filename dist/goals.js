@@ -2,9 +2,9 @@
 window.parkGoals=(()=>{
  const journal=state.trail,member=window.parkMember
  const choices=[
-  {id:1,title:'Learn',task:'Finish 1 new level',art:0},
-  {id:0,title:'Review',task:'Rate 5 different flashcards',art:1},
-  {id:2,title:'Stretch',task:'1 new level and 5 different cards',art:6}
+  {id:1,title:'Learn',task:'Finish one new level',art:0},
+  {id:0,title:'Review',task:'Review five different cards',art:1},
+  {id:2,title:'Stretch',task:'One new level and five different cards',art:6}
  ]
  const mode=id=>choices.find(c=>c.id===id)
  const dialog=()=>document.getElementById?.('goalDialog')
@@ -53,7 +53,7 @@ window.parkGoals=(()=>{
   if(!d||d.open||saving)return
   const current=mode(journal.mode)
   const cancel=first?'':'<button type="button" class="goalCancel">Cancel</button>'
-  const help=first?'Pick a target for each day. You can change it later from your profile.':'Changes start today. You keep any stars you’ve earned.'
+  const help=first?'Change your goal any time in your profile.':'Your new goal starts today. You keep your stars.'
   const options=choices.map(c=>'<label class="goalOption"><input type="radio" name="target" value="'+c.id+'" '+(current===c?'checked':'')+'><span class="goalArt">'+pixel(c.art,34)+'</span><span><strong>'+c.title+'</strong><small>'+c.task+'</small></span></label>').join('')
   const s=Trail.snapshot()
   const fallback=!s.l&&!s.earned?'<p class="goalTip">You’ve cleared this path. Review is active until you choose a path with more levels.</p>':''
@@ -100,7 +100,7 @@ window.parkGoals=(()=>{
      notice.textContent=local?'Goal saved here. We’ll sync it with your profile when you reopen the app.':'Goal set for this session. Try saving again from your profile.'
      $('#todayPath')?.prepend(notice)
     }else{
-     message.textContent='Couldn’t save your goal. Check your connection and retry.'
+     message.textContent='Goal not saved. Check your connection and retry.'
     }
    }finally{
     saving=false

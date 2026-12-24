@@ -75,7 +75,7 @@ run(`
  assert.equal(Study.current().l.key,'x3')
  ;[1,2,1].forEach((v,i)=>Plus.change(i,v))
  Plus.runLab()
- assert.ok(Trail.footer().includes('A checkout that says no'))
+ assert.ok(Trail.footer().includes('Checkout returns 403'))
  assert.equal(parkXP(),40)
  assert.equal(Trail.snapshot().earned,2)
  Study.start('security','x3')

@@ -468,7 +468,7 @@ function lessonPicture(f,i,still,glyph,story=false){
    ['One label · one order','Two sizes share the same label','Include size in the cache key'][i])
  }
  if(k==='n2')return pair('Provider','Customer',[
-  ['Rented VM|Building','Rented VM|Equipment','Rent a kitchen · choose your tools',0],
+  ['Rented VM|Building','Rented VM|Equipment','You manage the guest OS',0],
   ['Infrastructure|Hardware','Operating system|Updates','The customer patches the VM'],
   ['Ordering app|Runs the app','User access|Permissions','You still choose who can sign in']])
  if(k==='n11')return pair('Power','Cooling',[
@@ -477,7 +477,7 @@ function lessonPicture(f,i,still,glyph,story=false){
   ['Power light|On','Temperature|High','Check airflow and fan readings',1,true]])
  if(k==='n17')return pair('Identity','Permission',[
   ['Named pass|Sam','Display case|Locked','Authentication · who are you?',0],
-  ['Museum entry|Allowed','Open case|Denied','Entry does not unlock the case',1,true],
+  ['Museum entry|Allowed','Open case|Denied','Case access needs permission',1,true],
   ['Who signed in?|Sam','What can Sam do?|Enter only','Authorisation sets the limits']])
  if(k==='n18'){
   let s=icon('H',304,123,1.2)+rect(242,76,9,98,pad)+rect(242,111,9,25,mint)
@@ -529,7 +529,7 @@ function lessonPicture(f,i,still,glyph,story=false){
   const bad=k==='s3'&&i===1
   let s=icon('F',46,88)+icon('K',46,165)+txt(119,94,'Poster',15)+txt(119,171,'Receipt A',15)
   s+=packet(163,213,90,mint)+tag(281,90,124,k==='d3'&&i>0?(i===2?'Draft · 300 s':'300 s'):'Shared',mint)
-  s+=bad?packet(163,213,165,red)+tag(281,165,124,'Buyer B!',red):path('M163 165H185',muted)+appear(txt(197,172,'×',26,red)+tag(281,165,124,'Private',yellow),second)
+  s+=bad?packet(163,213,165,red)+tag(281,165,124,'Buyer B',red):path('M163 165H185',muted)+appear(txt(197,172,'×',26,red)+tag(281,165,124,'Private',yellow),second)
   return finish(s,({s3:['Public and private are different','Wrong buyer · stop and report','Test two fictional buyers'],d3:['Match public images only','Five minutes = 300 seconds','A draft still needs activation'],b11:['Public image may be reused','Exclude personal receipts','Test both sides of the rule']})[k][i],bad?red:mint)
  }
  throw new Error('Missing lesson diagram '+k)

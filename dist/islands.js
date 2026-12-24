@@ -45,10 +45,10 @@ const Islands=(()=>{
   }).join('')
   let wardrobe=hats.map((name,j)=>'<button aria-pressed="'+(journal.hat===j)+'" onclick="Islands.wear('+j+')" '+(total()<requirements[j]?'disabled':'')+'>'+islandArt(7,false,j)+'<b>'+name+'</b><small>'+(total()<requirements[j]?requirements[j]+' ★':journal.hat===j?'Wearing':'Wear')+'</small></button>').join('')
   base('Packet Islands','<div class=isBar>'+back('Learn','home()')+'<b>★ '+total()+'/21</b>'+soundButton()+'</div>'+
-   '<div class=isOcean><div class=isLegend><b>'+(star(6)===3?'The beacon is shining!':lit()?'Last Light is open!':'Light the lighthouse')+'</b><span>'+(lit()?'Try for a perfect voyage.':'Earn three stars on each island.')+'</span></div>'+
+   '<div class=isOcean><div class=isLegend><b>'+(star(6)===3?'Beacon lit':lit()?'Last Light is open':'Light the lighthouse')+'</b><span>'+(lit()?'Try for a perfect voyage.':'Earn three stars on each island.')+'</span></div>'+
    '<svg aria-hidden="true" class=isRoute viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M16 80 Q30 73 50 80 T84 80 Q104 60 84 48 Q68 40 50 48 T16 48 Q8 19 50 16"/></svg>'+places+'</div>'+
    '<div class=isSail>'+pilot()+'<div><b>'+names[i]+'</b><small>'+(journal.runs[i]?'Your puzzle is saved.':i===6?'Three surprise puzzles':islandLevels[i].tag)+'</small></div>'+btn(journal.runs[i]?'Resume →':star(i)===3?'Replay →':'Sail →','Islands.start('+i+')')+'</div>'+
-   '<div class="card isLocker"><h2>Dress Pip</h2><p>Earn stars to unlock a look. You keep every star.</p><div class=isLooks>'+wardrobe+'</div></div>'+
+   '<div class="card isLocker"><h2>Dress Pip</h2><p>Earn stars to collect outfits. Changing outfits costs no stars.</p><div class=isLooks>'+wardrobe+'</div></div>'+
    '<details class="card briefing"><summary>How to play</summary><p>Choose any of the six islands. Wire four pairs, rebuild a sequence and sort four parcels. Each new round cleared earns a star and 10 XP. You can retry freely.</p><p>Clear all three rounds without a mistake or hint in one run to earn a crown. You can replay for a crown without losing progress. The final lighthouse draws three different islands at random.</p></details>')
  }
  function wear(j){
@@ -99,14 +99,14 @@ const Islands=(()=>{
   return '<div class=isChain>'+complete+'</div>'+r.order.filter(n=>!r.done.includes(n)).map(n=>control(r,n,w.path[n][0],'isStep')).join('')
  }
  function sorter(r,w){
-  if(r.done.length===4)return '<div class=isCrate>'+pilot()+'<strong>All four parcels delivered!</strong></div>'
+  if(r.done.length===4)return '<div class=isCrate>'+pilot()+'<strong>All four parcels delivered</strong></div>'
   return '<div class=isCrate><div class=tag>Parcel '+(r.done.length+1)+' of 4</div><h3>'+w.parcels[r.order[r.done.length]][0]+'</h3>'+pilot()+'</div><div class=isDocks>'+w.docks.map((t,n)=>control(r,n,t,'isDock')).join('')+'</div>'
  }
  function repaint(r){
   let w=puzzle(r),j=r.done.length,complete=j===4
   $('#isField').innerHTML='<div class=isCounter><small>'+['Tap left, then its match on the right.','Tap the next step in order.','Send the parcel to one dock.'][r.stage]+'</small><b>'+(r.combo>=2?'×'+r.combo+' combo':j+'/4')+'</b></div>'+[wiring,sequence,sorter][r.stage](r,w)
   $('#isFeedback').innerHTML=(r.message?'<div class="isCoach '+r.status+'">'+htmlSafe(r.message)+'</div>':'')+
-   (complete?'<div class=isReward>'+pixel(6,30)+'<b>'+(r.newStar?'Star earned · +10 XP':'Round clear!')+'</b>'+btn(r.stage===2?'Finish →':'Next →','Islands.advance('+r.i+')')+'</div>':
+   (complete?'<div class=isReward>'+pixel(6,30)+'<b>'+(r.newStar?'Star earned · +10 XP':'Round complete')+'</b>'+btn(r.stage===2?'Finish →':'Next →','Islands.advance('+r.i+')')+'</div>':
     '<div class=isHelp>'+btn('Hint','Islands.hint('+r.i+')','active')+'<small>Hints keep your stars. Go without for a crown.</small></div>')
   if(complete)$('#isFeedback').scrollIntoView({block:'nearest'})
  }
@@ -130,7 +130,7 @@ const Islands=(()=>{
   }else{
    r.done.push(s===2?r.order[j]:n)
    r.combo++;r.wrong=-1;r.left=null;r.status='yes'
-   r.message=(s===2?'Delivered to '+w.docks[n]+'. ':s===1?'In order! ':'Connected! ')+info
+   r.message=(s===2?'Delivered to '+w.docks[n]+'. ':s===1?'Correct order. ':'Connected. ')+info
    if(j===3){
     r.newStar=star(i)<s+1
     if(r.newStar){
@@ -159,7 +159,7 @@ const Islands=(()=>{
   delete journal.runs[i];save();ring([523,659,784,1047,1319])
   const next=nextStop(),topic=islandLevels[i]
   const unlocked=r.rewards||[]
-  base('Voyage complete','<div class=isFinish>'+islandArt(i,true)+'<div class=tag>'+names[i]+' · +'+r.points+' XP</div><h2>'+(perfect?'♛ Perfect voyage!':i===6?'Beacon restored!':'Three stars aboard!')+'</h2>'+rating(i)+'<p>12 moves solved · '+r.mistakes+(r.mistakes===1?' retry':' retries')+' · '+r.hints+(r.hints===1?' hint':' hints')+'</p>'+(unlocked.length?'<b>New look · '+unlocked.map(htmlSafe).join(' & ')+'</b>':'')+
+  base('Voyage complete','<div class=isFinish>'+islandArt(i,true)+'<div class=tag>'+names[i]+' · +'+r.points+' XP</div><h2>'+(perfect?'♛ Perfect voyage':i===6?'Beacon restored':'Three stars earned')+'</h2>'+rating(i)+'<p>12 moves solved · '+r.mistakes+(r.mistakes===1?' retry':' retries')+' · '+r.hints+(r.hints===1?' hint':' hints')+'</p>'+(unlocked.length?'<b>New look · '+unlocked.map(htmlSafe).join(' & ')+'</b>':'')+
    '<div class=isEnd>'+btn('Back to map','Islands.map()')+btn('Replay','Islands.start('+i+')','active')+'</div></div>'+
    (i!==next?row(1,'Sail to '+names[next],next===6?'Final challenge':islandLevels[next].tag,'Islands.start('+next+')'):'')+
    (topic?row(5,topic.practice,'Try the related simulation',topic.link):Cards.entry()))

@@ -54,12 +54,12 @@ function showDomain(d){page(0,domains[d],back('Today','home()')+group(d).map(l=>
 function lesson(i){
  Trail.follow('n'+i)
  const l=lessons[i],guided=Trail.isLesson(i),left=l.qs.filter(q=>!state.done.includes(q.key)).length
- const label=guided&&left?(left===1?'Finish last check':'Start '+left+' checks'):'Check understanding'
- const explanation=lessonGuide(i)+'<details class=note><summary>Work it out · '+cases[i][0]+'</summary><p>'+cases[i][1]+'</p></details>'
+ const label=guided&&left?(left===1?'Answer last question':'Start '+left+' checks'):'Take the quiz'
+ const explanation=lessonGuide(i)+'<details class=note><summary>Case · '+cases[i][0]+'</summary><p>'+cases[i][1]+'</p></details>'
  const more=btn(examState.active?'Resume Network+ practice':'Exam cases for '+l.id,'Trail.leave();beginExam(20,'+i+')','spLink')+Study.related('n'+i)+StampBook.brief('n'+i)+btn('Try 3 flashcards',"Cards.start('l"+i+"')",'fcLink')+related(l.id)+row(0,labs[l.lab],descs[l.lab],'lab('+l.lab+','+i+')')
  page(0,l.title,(guided?'':back(domains[l.d],'showDomain('+l.d+')'))+
-  Coach.block('n'+i)+'<div class=lessonDetail>'+Layout.fold('Explore the example',explanation,state.depth===2)+'</div><div class=lessonSteps>'+btn(label+' '+icon(5),'quizFor('+i+')')+'</div>'+
-  '<div class=lessonExtra>'+Layout.fold('More ways to practise',more)+'</div>')
+  Coach.block('n'+i)+'<div class=lessonDetail>'+Layout.fold('How it works',explanation,state.depth===2)+'</div><div class=lessonSteps>'+btn(label+' '+icon(5),'quizFor('+i+')')+'</div>'+
+  '<div class=lessonExtra>'+Layout.fold('Related practice',more)+'</div>')
 }
 function list(){page(1,'Labs',Layout.labHub(),2)}
 function stats(){page(3,'Progress',Layout.progress(),4)}
@@ -79,10 +79,10 @@ function resumeQuick(){
  question()
 }
 function question(){
-if(pos===queue.length){let n=origin+1;page(2,'Round complete','<div class=card>'+pixel(6,55)+'<h2>'+score+' / '+pos+' correct</h2><p>'+(wrong.length?'Review the explanations and try those again.':'All clear. Ready for the next step?')+'</p>'+ (wrong.length?btn('Retry missed','quiz(wrong,origin)'):Trail.isLesson(origin)?'':origin>=0&&n<25?btn('Next lesson','lesson('+n+')'):btn('More practice','practice()'))+back('Today','home()')+'</div>'+(wrong.length?Review.entry():'')+wrong.map(q=>'<details><summary>'+Coach.ask('n'+q.key,q.ask)+'</summary><p>'+q.a[0]+' · '+Coach.why('n'+q.key,q.why)+'</p></details>').join(''));return}
-locked=false;let q=queue[pos];page(2,'Knowledge check',back(origin<0?'Practice':'Lesson',origin<0?'practice()':'lesson('+origin+')')+'<div class=card><div class=tag>'+ (pos+1)+' / '+queue.length+' · Objective '+lessons[q.i].id+'</div>'+track(pos,queue.length)+'<h2 class=section>'+Coach.ask('n'+q.key,q.ask)+'</h2>'+shuffle([0,1,2]).map(j=>btn(q.a[j],'answer('+j+',this)','option')).join('')+'<div id=feedback></div></div>')}
+if(pos===queue.length){let n=origin+1;page(2,'Round complete','<div class=card>'+pixel(6,55)+'<h2>'+score+' / '+pos+' correct</h2><p>'+(wrong.length?'Review the missed questions below, then retry them.':'All answers correct.')+'</p>'+ (wrong.length?btn('Retry missed','quiz(wrong,origin)'):Trail.isLesson(origin)?'':origin>=0&&n<25?btn('Next lesson','lesson('+n+')'):btn('More practice','practice()'))+back('Today','home()')+'</div>'+(wrong.length?Review.entry():'')+wrong.map(q=>'<details><summary>'+Coach.ask('n'+q.key,q.ask)+'</summary><p>'+q.a[0]+' · '+Coach.why('n'+q.key,q.why)+'</p></details>').join(''));return}
+locked=false;let q=queue[pos];page(2,'Quiz',back(origin<0?'Practice':'Lesson',origin<0?'practice()':'lesson('+origin+')')+'<div class=card><div class=tag>'+ (pos+1)+' / '+queue.length+' · Objective '+lessons[q.i].id+'</div>'+track(pos,queue.length)+'<h2 class=section>'+Coach.ask('n'+q.key,q.ask)+'</h2>'+shuffle([0,1,2]).map(j=>btn(q.a[j],'answer('+j+',this)','option')).join('')+'<div id=feedback></div></div>')}
 function answer(j,b){if(locked)return;locked=true;let q=queue[pos++];document.querySelectorAll('.option').forEach(e=>{e.disabled=true;if(e.textContent===q.a[0])e.classList.add('good')})
-if(j){wrong.push(q);b.classList.add('bad');if(!state.miss.includes(q.key))state.miss.push(q.key)}else{score++;if(!state.done.includes(q.key))state.done.push(q.key);state.miss=state.miss.filter(k=>k!==q.key)}saveQuick();$('.chip').innerHTML=Cards.badgeIcon()+' '+parkXP()+' XP';$('#feedback').innerHTML='<div class="'+(j?'bad':'good')+'"><b>'+(j?'Answer · '+q.a[0]:'Correct!')+'</b><br>'+Coach.why('n'+q.key,q.why)+'</div>'+btn(pos===queue.length?'See results':'Next question','question()');$('#feedback').scrollIntoView({block:'nearest'})}
+if(j){wrong.push(q);b.classList.add('bad');if(!state.miss.includes(q.key))state.miss.push(q.key)}else{score++;if(!state.done.includes(q.key))state.done.push(q.key);state.miss=state.miss.filter(k=>k!==q.key)}saveQuick();$('.chip').innerHTML=Cards.badgeIcon()+' '+parkXP()+' XP';$('#feedback').innerHTML='<div class="'+(j?'bad':'good')+'"><b>'+(j?'Answer · '+q.a[0]:'Correct')+'</b><br>'+Coach.why('n'+q.key,q.why)+'</div>'+btn(pos===queue.length?'See results':'Next question','question()');$('#feedback').scrollIntoView({block:'nearest'})}
 let mode,source,step,run,story,scenario
 function lab(i,from=-1){Trail.follow('l'+i);mode=i;source=from;step=0;page(1,labs[i],(Trail.isGuided()?'':back(from<0?'All labs':'Return to lesson',from<0?'list()':'lesson('+from+')'))+Coach.block('l'+i)+guide(...labTips[i])+ (i===1?info('Try a subnet diagram',prefixPicture()):'')+'<div class=card id=work></div><div id=result></div>');[packet,subnet,route,vlan,wifi,recover,gate,desk,power,ports][i]()}
 function finish(ok,msg){let first=!state.labs.includes(mode);if(ok&&first){state.labs.push(mode);save();$('.chip').innerHTML=Cards.badgeIcon()+' '+parkXP()+' XP'}

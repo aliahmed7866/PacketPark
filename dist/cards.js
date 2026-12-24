@@ -68,7 +68,7 @@ const Cards=(()=>{
   if(typeof Trail!=='undefined')Trail.leave()
   let dueN=countDue(),todayN=daily(),miss=all.filter(c=>weak(c.id)).length
   let resume=Object.entries(book.rounds).map(([key,r])=>btn('Resume · '+htmlSafe(r.title)+' ('+r.at+'/'+r.ids.length+') →',"Cards.resume('"+key+"')",'fcResume')).join('')
-  let hero='<div class="fcSky"><div class=fcKicker>Daily trail · '+Math.min(todayN,5)+' / 5</div><h2>'+(todayN>=5?'Trail complete!':'Take five with Pip')+'</h2><p>'+(dueN?dueN+' ready to revisit. ':'')+(todayN>=5?'Come back tomorrow or explore another deck.':'Recall five different cards today. Give each one a go before you flip it.')+'</p>'+trail(todayN,5)+btn(book.rounds.mix?'Continue daily mix →':'Play daily mix →',"Cards.start('mix')")+'</div>'
+  let hero='<div class="fcSky"><div class=fcKicker>Daily trail · '+Math.min(todayN,5)+' / 5</div><h2>'+(todayN>=5?'Daily review complete':'Review five cards')+'</h2><p>'+(dueN?dueN+' ready to revisit. ':'')+(todayN>=5?'Come back tomorrow or explore another deck.':'Recall five different cards today. Give each one a go before you flip it.')+'</p>'+trail(todayN,5)+btn(book.rounds.mix?'Continue daily mix →':'Play daily mix →',"Cards.start('mix')")+'</div>'
   let game=btn(spriteArt(5,46)+'<span class=grow><strong>Which switch?</strong><small>Pick between two lookalikes · 6 turns</small></span>'+icon(4),'Cards.play()','row fcGame')
   let quick=[['due','Due',dueN],['miss','Quiz misses',miss],['saved','Saved',book.pins.length]].map(([k,t,n])=>'<button '+(k==='saved'?'id=fcSaved ':'')+(n||book.rounds[k]?'':'disabled')+' onclick="Cards.start(\''+k+'\')">'+n+' '+t+'</button>').join('')
   let decks=titles.map((t,i)=>{let a=all.filter(c=>c.d===i),n=a.filter(c=>known(c.id)).length,d=a.filter(c=>due(c.id)).length
@@ -212,7 +212,7 @@ const Cards=(()=>{
  function drawGame(){
   let g=game
   if(g.at===6){
-   nav('Game complete',celebrate(g.hit+' / 6 routed correctly',g.points,g.hit===6?'Perfect circuit!':'Try explaining the difference in your own words.')+g.wrong.map(([a,b])=>'<div class="card briefing"><b>'+contrastPairs[a][b+3]+'</b><p>'+contrastPairs[a][Math.floor(b/2)]+' · '+contrastPairs[a][2]+'</p></div>').join('')+'<div class=fcActions>'+btn('Play again','Cards.play()')+btn('All decks','Cards.open()','active')+'</div>');return
+   nav('Game complete',celebrate(g.hit+' / 6 routed correctly',g.points,g.hit===6?'All six correct.':'Check which detail separates each pair.')+g.wrong.map(([a,b])=>'<div class="card briefing"><b>'+contrastPairs[a][b+3]+'</b><p>'+contrastPairs[a][Math.floor(b/2)]+' · '+contrastPairs[a][2]+'</p></div>').join('')+'<div class=fcActions>'+btn('Play again','Cards.play()')+btn('All decks','Cards.open()','active')+'</div>');return
   }
   let [a,b]=g.ids[g.at],p=contrastPairs[a];g.lock=false
   nav('Which switch?',back('Flashcards','Cards.open()')+'<div class="fcHeading"><b>Turn '+(g.at+1)+' / 6</b>'+badge(g.hit,'correct')+'</div>'+trail(g.at,6)+'<div class="fcFace tone1"><div class=fcKicker>Route Pip to the right answer</div><h2>'+p[b+3]+'</h2><div class=fcFork>'+spriteArt(0,48)+'</div><div class=fcSwitch>'+shuffle([0,1]).map(n=>btn(p[n],'Cards.choose('+n+',this)','fcPick')).join('')+'</div><div id=fcExplain role=status></div></div><small>Six turns · 2 XP per new correct prompt · no timer</small>')
@@ -227,7 +227,7 @@ const Cards=(()=>{
   document.querySelectorAll('.fcSwitch button').forEach(el=>{el.disabled=true;if(el.textContent===p[a])el.classList.add('right');else if(el===b)el.classList.add('oops')})
   $('.fcFork').classList.add($('.fcSwitch button:first-child').textContent===p[a]?'goLeft':'goRight')
   $('.chip').innerHTML=badgeIcon()+' '+parkXP()+' XP'
-  $('#fcExplain').innerHTML='<div class=fcAnswer><b>'+(hit?'Correct! ':'Answer · ')+p[a]+(fresh?' · +2 XP':'')+(game.chain>1?' · '+game.chain+' in a row':'')+'</b><p>'+p[2]+'</p></div>'+btn(game.at===5?'See score':'Next turn →','Cards.next()')
+  $('#fcExplain').innerHTML='<div class=fcAnswer><b>'+(hit?'Correct · ':'Answer · ')+p[a]+(fresh?' · +2 XP':'')+(game.chain>1?' · '+game.chain+' in a row':'')+'</b><p>'+p[2]+'</p></div>'+btn(game.at===5?'See score':'Next turn →','Cards.next()')
   $('.fcBadge').textContent=game.hit+' correct';$('#fcExplain').scrollIntoView({block:'nearest'})
  }
  function next(){if(game.lock){game.at++;drawGame()}}

@@ -34,7 +34,7 @@ run(`
   assert.ok(main.innerHTML.includes('Try again'))
   Clocks.predict(ids[i]);assert.equal(state.clocks.won.length,i)
   Clocks.retry();Clocks.predict(ids[i])
-  assert.match(main.innerHTML,/Good call/)
+  assert.match(main.innerHTML,/Correct/)
   assert.equal(state.clocks.won.length,i+1)
   if(i<5)Clocks.next()
  }

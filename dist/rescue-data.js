@@ -87,7 +87,7 @@ const rescueNotes=[
  },
  {
   plain:['The large request got a saved image just 90 pixels wide. Its storage label is /banner.','The small version was stored under /banner. The source has a 900-pixel large version.'],
-  hints:['Look at the width returned directly by the source for size L.','The correct edge answered. Compare the storage labels for the two sizes.','A longer lifetime keeps the wrong image available for longer.','Imagine the next visitor fills the empty slot with a small image. What happens to a large request?']
+  hints:['Look at the width returned directly by the source for size L.','The correct edge answered. Compare the storage labels for the two sizes.','A longer lifetime keeps the wrong image available for longer.','A small image fills the empty cache. Which copy does the next large request get?']
  },
  {
   plain:['Rule P7 actively blocked R36. The browser got a refusal.','The edge made zero attempts to contact the payment server for R36.'],
@@ -107,7 +107,7 @@ const rescueLeads=[
  'Two offices can remember different addresses. Compare what the east office remembers with the official entry.',
  'The warning happens before sign-in. Compare the full name in the address bar with the certificate the visitor received.',
  'The page works but an image fails. Follow the image request ID across the two servers involved.',
- 'Imagine labelling two different boxes. What label gets used to store and retrieve each image?',
+ 'Which cache key does the edge use for each size?',
  'A refusal can come from either server. Did the edge send this particular request any further?',
  'Seeing a rule in a log is only a lead. Compare its action with what the next server recorded.',
  'Passing a test and going live are separate steps. Compare the release record with a real visitor’s response.'

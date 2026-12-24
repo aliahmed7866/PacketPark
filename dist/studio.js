@@ -1,10 +1,10 @@
 const stops=['terraform','terminal','expressions','modules','state','maintenance','hcp','tfexam','delivery','dmhcl','api','rules','development','burp','regression','artex','pipeline']
 const courses=[
-['Terraform Associate 004','Learn the eight domains with examples and knowledge checks.'],
-['CLI practice','Extra practice using a local stand-in for a five-minute CDN setting.'],
+['Terraform Associate 004','Work through eight topics and 37 questions.'],
+['CLI practice','Change a simulated cache lifetime from 60 to 300 seconds.'],
 ['HCL playground','Generate Akamai cache rule versions from a map of sites.'],
-['Providers and modules','Wire a child module to the right account and pass its output.'],
-['Drift and locking','Compare code, state and reality after a manual change.'],
+['Providers and modules','Select the account a child module uses and read its output.'],
+['Drift and locking','Compare the file, saved state and live setting after a manual change.'],
 ['Adopt a resource','Import an existing object and investigate a risky plan.'],
 ['HCP Terraform','Review a run, handle sensitive values and approve a change.'],
 ['Terraform practice exam','Mixed questions, targeted review and explanations.'],

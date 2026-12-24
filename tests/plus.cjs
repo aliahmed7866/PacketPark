@@ -53,7 +53,7 @@ run(`
  assert.equal(Trail.next().key,'n0')
  for(const k of Object.keys(cluePairs)){
   const v=Coach.view(k,3)
-  assert.match(v,/Teach a teammate/)
+  assert.match(v,/Compare two cases/)
   for(const n of [1,2,3,4,5,6,7])assert.ok(v.includes(htmlSafe(cluePairs[k][n])))
  }
  Cards.start('d5')

@@ -1,5 +1,5 @@
 // Each pair has a shared problem, two observations with answers and reasons, then a transferable rule.
-const cluePairs=Object.fromEntries(`n0|A router forwards a packet between Ethernet networks without address translation. Which address is this?|The address identifies the next device on this Ethernet link.|Destination MAC|The local wrapper only has to reach the next stop. The router puts the packet in a new local wrapper, called a frame, for the next trip.|The address identifies the final computer across town.|Destination IP|Each router reads the same destination to choose its next stop. Changing the local wrapper leaves this address intact.|In the OSI model a frame belongs to layer 2 and a packet to layer 3. A router also reduces the IPv4 time to live by one.
+const cluePairs=Object.fromEntries(`n0|A router forwards a packet between Ethernet networks without address translation. Which address is this?|The address identifies the next device on this Ethernet link.|Destination MAC|An Ethernet frame has to reach only the next device. The router builds a new frame for the outgoing link.|The address identifies the final computer across town.|Destination IP|Each router reads the same destination to choose its next stop. With no address translation, the destination IP stays the same.|In the OSI model a frame belongs to layer 2 and a packet to layer 3. A router also reduces the IPv4 time to live by one.
 n1|A school buys one device. Which job does it need to do?|Join wired desks on the same local network.|Switching|A switch learns which port leads to each device from the sender’s hardware address.|Move traffic between the student network and the staff network.|Routing|These are different networks. A gateway must choose a path between them, subject to school policy.|A layer 3 switch can perform both jobs. Identify what happens to the traffic before picking the device.
 n2|The shop rents a cloud service. Who installs updates to the operating system underneath its app?|The shop rents a virtual machine and chooses its system image.|The shop|Renting a machine leaves its guest operating system in your care. The host underneath belongs to the provider.|The shop uploads code to a fully managed app platform.|The platform provider|The provider maintains the system that runs your code. You still maintain your code and its dependencies.|IaaS gives you infrastructure. PaaS adds a managed runtime. In both, the customer still controls access to its data. Check the service contract.
 n3|The browser opens a secure site on port 443. What carries the exchange?|The browser and site agreed to use HTTP/2 over TLS.|TCP|HTTP/2 shares one reliable stream of bytes. A missing piece can hold up other requests on that connection.|The browser and site agreed to use HTTP/3 over QUIC.|UDP|QUIC builds reliable streams on top of UDP. A lost piece on one stream need not block delivery on another.|A port number alone cannot identify the transport. Firewalls can allow TCP 443 while blocking UDP 443. A browser may then fall back to TCP.
@@ -123,18 +123,18 @@ const Clues=(()=>{
   const evidence='<div class=clueEvidence><small>'+(v&&!mixed?'Changed clue':'Clue')+'</small>'+htmlSafe(clue)+'</div>'
   const ask='<h3>'+htmlSafe(cluePairs[k][0])+'</h3>'
   if(!answered){
-   const hint=mixed?'<details class=clueMore><summary>Need an everyday example?</summary><p>'+htmlSafe(examples[k][0])+'</p></details>':''
+   const hint=mixed?'<details class=clueMore><summary>Show a related case</summary><p>'+htmlSafe(examples[k][0])+'</p></details>':''
    return ask+evidence+shuffle([0,1]).map(i=>btn(htmlSafe(question(k,i)[1]),'Clues.pickAnswer(this,'+i+')','ccOption')).join('')+hint
   }
-  const result='<div class="clueResult '+(ok?'correct':'missed')+'"><strong>'+(ok?'✓ Correct':'Look again')+'</strong>'+(ok?'':'<p>You chose '+htmlSafe(question(k,choice)[1])+'.</p>')+'<h4>'+htmlSafe(answer)+'</h4><p>'+htmlSafe(why)+'</p></div>'
-  const deeper='<details class=clueMore'+(state.depth===2?' open':'')+'><summary>Take it further</summary><p>'+htmlSafe(cluePairs[k][7])+'</p>'+reference(k)+'</details>'
-  const previous=!mixed&&v?'<div class=clueCompare><b>Compare the two</b>'+[0,1].map(i=>'<div>'+htmlSafe(question(k,i)[0])+'<strong>→ '+htmlSafe(question(k,i)[1])+'</strong></div>').join('')+'<p>Explain in your own words which detail changed the decision.</p></div>':''
-  const next=mixed?btn(book.run.at===4?'See results →':'Next case →','Clues.next()'):btn(v?'Try the pair again':'Change one clue →','Clues.swap(this)','ccNext')
+  const result='<div class="clueResult '+(ok?'correct':'missed')+'"><strong>'+(ok?'✓ Correct':'Review the answer')+'</strong>'+(ok?'':'<p>You chose '+htmlSafe(question(k,choice)[1])+'.</p>')+'<h4>'+htmlSafe(answer)+'</h4><p>'+htmlSafe(why)+'</p></div>'
+  const deeper='<details class=clueMore'+(state.depth===2?' open':'')+'><summary>What changes the answer?</summary><p>'+htmlSafe(cluePairs[k][7])+'</p>'+reference(k)+'</details>'
+  const previous=!mixed&&v?'<div class=clueCompare><b>Side by side</b>'+[0,1].map(i=>'<div>'+htmlSafe(question(k,i)[0])+'<strong>→ '+htmlSafe(question(k,i)[1])+'</strong></div>').join('')+'<p>Which detail changed the decision?</p></div>':''
+  const next=mixed?btn(book.run.at===4?'See results →':'Next case →','Clues.next()'):btn(v?'Retry both cases':'Change one clue →','Clues.swap(this)','ccNext')
   return ask+evidence+result+previous+deeper+next
  }
  function inline(k){
   if(!cluePairs[k])return ''
-  return '<details class=clueFold><summary>'+pixel(1,28)+'<span>Read the clues<small>Compare two situations</small></span>'+icon(4)+'</summary><div class=cluePanel data-key="'+k+'" data-variant="0" tabindex="-1">'+exercise(k,0)+'</div></details>'
+  return '<details class=clueFold><summary>'+pixel(1,28)+'<span>Read the clues<small>Change one detail and compare</small></span>'+icon(4)+'</summary><div class=cluePanel data-key="'+k+'" data-variant="0" tabindex="-1">'+exercise(k,0)+'</div></details>'
  }
  function update(box,content){
   box.innerHTML=content

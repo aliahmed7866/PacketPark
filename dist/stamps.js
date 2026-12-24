@@ -143,7 +143,7 @@ b16|A new version serves only 1% of visits. The overall error rate looks fine. W
   const score=done(r)+Number(ok)
   const map='<div class=mailWay aria-label="'+score+' of '+r.items.length+' stops solved">'+r.items.map((_,i)=>'<span class="'+(i<score?'arrived':i===score?'here':'')+'">'+(i<score?'✓':i+1)+'</span>').join('')+'</div>'
   const top=back('Stamp book','StampBook.open()')+'<div class=mailLine>'+medal(r)+'<span><b>'+r.title+'</b><small>'+htmlSafe(label(card))+'</small></span><em>'+run.combo+' in a row</em></div>'+map
-  const feedback=answered?'<div class="mailAnswer '+(ok?'arrived':'retry')+'" role=status><strong>'+(ok?'✓ Delivered!':'Try this stop again')+'</strong><p>'+htmlSafe(card.why)+'</p></div>'+btn(score===r.items.length?'Collect stamp ★':run.left.length===1?'Try again →':'Next stop →','StampBook.advance()'):''
+  const feedback=answered?'<div class="mailAnswer '+(ok?'arrived':'retry')+'" role=status><strong>'+(ok?'✓ Delivered':'Try this stop again')+'</strong><p>'+htmlSafe(card.why)+'</p></div>'+btn(score===r.items.length?'Collect stamp ★':run.left.length===1?'Try again →':'Next stop →','StampBook.advance()'):''
   const choices=run.order.map((j,i)=>'<button class="ccOption '+(answered?j===0?'ccYes':j===run.choice?'ccNo mailWrong':'':'')+'" '+(answered?'disabled':'onclick="StampBook.answer('+j+')"')+'><span>'+String.fromCharCode(65+i)+'</span>'+htmlSafe(card.options[j])+'</button>').join('')
   show(top+'<section class=mailBox><h2>'+htmlSafe(card.q)+'</h2>'+choices+feedback+
    '<div class=mailFoot>'+btn('Study this topic →','StampBook.study()','back')+'<small>Round saved</small></div></section>')
@@ -170,8 +170,8 @@ b16|A new version serves only 1% of visits. The overall error rate looks fine. W
   delete book.runs[i]
   save()
   const following=next()
-  show('<section class=mailEnd>'+medal(r)+'<h2>'+r.title+' · '+(repeat?'replayed':'stamp earned!')+'</h2><p>'+r.items.length+' stops solved · Best run of '+run.best+'<br>'+count()+' of 16 stamps collected</p>'+
-   (count()===routes.length?'<b>Full collection! Every route is complete.</b>':btn(action(following)+' '+following.title+' →','StampBook.start('+following.i+')'))+btn('See my stamp book','StampBook.open()','ccNext')+'</section>')
+  show('<section class=mailEnd>'+medal(r)+'<h2>'+r.title+' · '+(repeat?'replayed':'stamp earned')+'</h2><p>'+r.items.length+' stops solved · Best run of '+run.best+'<br>'+count()+' of 16 stamps collected</p>'+
+   (count()===routes.length?'<b>All 16 stamps collected.</b>':btn(action(following)+' '+following.title+' →','StampBook.start('+following.i+')'))+btn('See my stamp book','StampBook.open()','ccNext')+'</section>')
  }
  function study(){
   const run=book.runs[book.last]

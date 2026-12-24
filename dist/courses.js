@@ -16,13 +16,13 @@ const Study=(()=>{
   plus.push(k)
  }
  const courses=[
-  ['network','Network+','N10-009',0,'Follow packets, build networks and diagnose faults.',keys(0,1,2,3,4),0,'Network+ exam room','examHub()'],
-  ['security','Security+','SY0-801',2,'Learn to recognise risk and choose a proportionate response.',plus,5,'Security+ practice',"Plus.to('practice')"],
-  ['terraform','Terraform Associate','HashiCorp 004',4,'Plan infrastructure changes and manage state with CDN examples.',keys(7),2,'Terraform practice exam','workshop(7)'],
-  ['edge','Akamai edge','Customer journey',3,'Follow a shopper from DNS to the origin, then fix eight broken journeys.',keys(5),1,'Open the 403 desk','edge(5)'],
-  ['delivery','Delivery Manager','Akamai & Terraform',5,'Take a shop from provider setup to a verified deployment.',keys(8),6,'Open the version sandbox','playCDN()'],
-  ['desk','Security investigations','Security desk',1,'Use evidence to make a decision, verify it and write a handover.',keys(6),3,'Investigate sample logs','logBench()'],
-  ['testing','Testing & release','Automation',6,'Inspect requests, test changes and evaluate AI findings before release.',keys(9),7,'Automation lab','studio()']
+  ['network','Network+','N10-009',0,'Trace a packet, size a subnet and find the cause of a failed connection.',keys(0,1,2,3,4),0,'Network+ exam room','examHub()'],
+  ['security','Security+','SY0-801',2,'Judge a sign-in alert, limit access and check whether a fix worked.',plus,5,'Security+ practice',"Plus.to('practice')"],
+  ['terraform','Terraform Associate','HashiCorp 004',4,'Read a plan, check state and investigate a change to a cache rule.',keys(7),2,'Terraform practice exam','workshop(7)'],
+  ['edge','Akamai edge','Customer journey',3,'Trace a shopper’s request, then diagnose eight delivery faults.',keys(5),1,'Open the 403 desk','edge(5)'],
+  ['delivery','Delivery Manager','Akamai & Terraform',5,'Set up the provider and test a shop release before it reaches customers.',keys(8),6,'Open the version sandbox','playCDN()'],
+  ['desk','Security investigations','Security desk',1,'Match log entries, choose a response and write a handover.',keys(6),3,'Investigate sample logs','logBench()'],
+  ['testing','Testing & release','Automation',6,'Inspect HTTP exchanges, check AI findings and decide when to roll back.',keys(9),7,'Automation lab','studio()']
  ].map(([id,title,tag,art,goal,list,deck,extra,action])=>({id,title,tag,art,goal,list,deck,extra,action}))
  const paths=[
   ['checkout','Why did checkout fail?',3,'A buyer sees a 403. Work out who stopped the request before changing a rule.',[

@@ -15,7 +15,7 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
 self.addEventListener('fetch',event=>{
  const url=new URL(event.request.url)
  if(url.origin===self.location.origin&&event.request.method==='GET'){
-  event.respondWith(fetch(event.request,{cache:'no-store'}).catch(()=>new Response('Packet Park needs an internet connection. Reconnect and refresh to unlock.',{status:503,headers:{'Cache-Control':'no-store','Content-Type':'text/plain; charset=utf-8'}})))
+  event.respondWith(fetch(event.request,{cache:'no-store'}).catch(()=>new Response('Reconnect to the internet and reload Packet Park to sign in.',{status:503,headers:{'Cache-Control':'no-store','Content-Type':'text/plain; charset=utf-8'}})))
  }
 })
 

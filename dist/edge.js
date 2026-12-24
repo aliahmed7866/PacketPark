@@ -13,16 +13,16 @@ const etabs=['Journey','DNS','Certificates','Cache','Go live','403 desk'],steps=
 const soft=(t,f)=>btn(t,f,'soft'),info=(title,t)=>'<details><summary>'+title+'</summary><p>'+t+'</p></details>',ptext=t=>'<p>'+t+'</p>',box=(a,b)=>'<div class=stage><b>'+a+'</b>'+ptext(b)+'</div>',notice=(good,t)=>'<div class="'+(good?'good':'bad')+'">'+t+'</div>',sel=(id,t,a,v,change='')=>'<label>'+t+'<select id="'+id+'" onchange="'+change+'">'+a.map((x,j)=>'<option value="'+j+'" '+(j===v?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'
 const refs=[
 ['Property hostnames','property-mgr/reference/modify-property-hostnames'],['Origin settings','delivery-mgr/docs/add-origin'],['WAF actions','cloud-security/docs/set-protections'],['Edge DNS records','edge-dns/reference/supported-dns-resource-record-types'],['Certificate provisioning','cps/docs/create-a-domain-validated-certificate'],['Cache keys','property-mgr/docs/cache-key-query-param'],['Caching rules','delivery-mgr-rules/reference/latest-caching'],['Invalidate vs delete','purge-cache/docs/purge-methods'],['Staging tests','property-mgr/docs/test-https'],['Tiered distribution','terraform/docs/tiered-distribution'],['HTTP caching','https://www.rfc-editor.org/rfc/rfc9111.html'],['TLS identity','https://www.rfc-editor.org/rfc/rfc9525.html']]
-function cite(...a){return '<details class=ref><summary>Read the technical references</summary>'+a.map(i=>'<a target=_blank rel=noopener href="'+(refs[i][1].startsWith('https')?'':'https://techdocs.akamai.com/')+refs[i][1]+'">'+refs[i][0]+' ↗</a>').join('')+'</details>'}
+function cite(...a){return '<details class=ref><summary>Technical references</summary>'+a.map(i=>'<a target=_blank rel=noopener href="'+(refs[i][1].startsWith('https')?'':'https://techdocs.akamai.com/')+refs[i][1]+'">'+refs[i][0]+' ↗</a>').join('')+'</details>'}
 let current=0,trip=0,at=0,viewMode=0
 function edge(i=0){
  current=i
  const guided=Trail.follow('e'+i)
  const tabs=guided?'':'<div class=tabs>'+etabs.map((t,j)=>btn(t+(state.edge.includes(j)?' ✓':''),'edge('+j+')',i===j?'active':'')).join('')+'</div>'
- const help=i===0?'':guide(...edgeLeads[i])+([1,2,3].includes(i)?info('Explore the diagram',scene(['','dns','tls','request'][i])):'')
- const extras=([1,3].includes(i)?Clocks.entry():'')+StampBook.brief('e'+i)+row(0,'Edge flashcards','Recall it without the diagram',"Cards.start('d1')")+studioRow()+row(6,'Test your skills','Scenarios and practical tickets','practice()')
+ const help=i===0?'':guide(...edgeLeads[i])+([1,2,3].includes(i)?info('View the diagram',scene(['','dns','tls','request'][i])):'')
+ const extras=([1,3].includes(i)?Clocks.entry():'')+StampBook.brief('e'+i)+row(0,'Edge flashcards','Recall it without the diagram',"Cards.start('d1')")+studioRow()+row(6,'Practice questions','Scenarios and practical tickets','practice()')
  page(4,guided?guided.title:'Akamai edge',tabs+Coach.block('e'+i)+(guided&&help?'<div class=lessonDetail>'+Layout.fold('How it works',help,state.depth===2)+'</div>':help)+
-  '<div id=panel></div><div id=win aria-live=polite></div>'+Layout.fold('More ways to practise',extras)+'<small>Fictional shop and simulated results. Exact behaviour depends on the active property, security policy and product.</small>')
+  '<div id=panel></div><div id=win aria-live=polite></div>'+Layout.fold('Related practice',extras)+'<small>This shop is simulated. Live results depend on the product, property and security policy.</small>')
  ;[shopJourney,dnsLab,tlsLab,cacheLab,launch,supportDesk][i]()
 }
 function earned(i){
@@ -82,7 +82,7 @@ else if(num('obj')===2){if(action==='get'){s.total++;s.fetch++;s.passed.add('BYP
 else if(action==='invalidate'){if(o)o.until=s.now;msg=o?'Invalidated. Next request checks the stored copy.':'No entry to invalidate.'}
 else if(action==='delete'){delete s.store[k];msg=o?'Deleted. The next request needs a full fetch.':'No entry to delete.'}
 else{s.total++;if(o&&o.until>s.now){hit=true;s.hits++;s.passed.add('HIT');msg='HIT · no origin request.'}else{s.fetch++;if(o&&o.v===v&&o.size===sz){msg='REVALIDATED · origin 304. Kept the existing body.'}else{msg=o?'REFRESH · origin 200. Replaced the body.':'MISS · origin 200. Stored a copy.';if(o&&o.v<v)s.passed.add('REFRESH');o=s.store[k]={size:sz,v}}o.until=s.now+60}
-msg+=' Delivered '+o.size+' v'+o.v+'.'+(o.size!==sz?' Wrong size! The key merges two different images. Include size.':hit&&o.v<v?' Still fresh by time, but older than the origin.':'')}
+msg+=' Delivered '+o.size+' v'+o.v+'.'+(o.size!==sz?' Wrong size. The key merges two different images. Include size.':hit&&o.v<v?' Still fresh by time, but older than the origin.':'')}
 s.log.unshift('+'+s.now+'s  '+msg);renderCache();if(s.passed.size===3)earned(3)}
 function renderCache(){let s=sim,k=cacheKey(),o=s.store[k],priv=num('obj')===2
 $('#cacheOut').innerHTML='<div class=slot>'+[['Origin version','v'+s.version],['Requests',s.total],['Origin calls',s.fetch],['Hit rate',s.total?Math.round(s.hits*100/s.total)+'%':'—']].map(([t,v])=>'<div><small>'+t+'</small><b>'+v+'</b></div>').join('')+'</div><small>Hit rate counts fresh hits divided by all GETs, including private requests.</small><pre>Clock: '+s.now+' s\nKey: '+(priv?'No shared storage':k+'\nCopy: '+(o?o.size+' v'+o.v+' · '+(o.until>s.now?o.until-s.now+' s fresh':'stale'):'empty'))+'</pre><div class=history>'+s.log.slice(0,15).map((l,i)=>i?ptext(l):box('Latest event',l)).join('')+'</div><div class=ribbon>'+['HIT','REFRESH','BYPASS'].map(x=>'<span class=chip>'+(s.passed.has(x)?'✓ ':'○ ')+x+'</span>').join('')+'</div>'}

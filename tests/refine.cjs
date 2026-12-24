@@ -242,6 +242,13 @@ console.log('Opened every guided activity and resumed a partial Terraform topic'
 saved.packetpark='{}'
 session(`
  const questions=[...bank,...tfChecks]
+ assert.equal(Object.keys(examples).length,94)
+ assert.deepEqual(Object.keys(examples).sort(),Object.keys(filmChecks).sort())
+ for(const [key,row] of Object.entries(examples)){
+  assert.equal(row.length,5,key)
+  assert.ok(row.every(t=>t.trim()),key)
+  assert.notEqual(row[2],row[3],key)
+ }
  assert.equal(bites.length,questions.length)
  assert.equal(plainChecks.length,112)
  assert.equal(new Set(plainChecks).size,112)
@@ -255,6 +262,7 @@ session(`
   const [s,q,a,b,w]=examples[l.key]
   assert.ok(s&&q&&a&&b&&a!==b&&w,l.key)
   const predict=Coach.view(l.key,1)
+  assert.ok(predict.includes(htmlSafe(s))&&predict.includes(htmlSafe(q)),l.key)
   assert.ok(predict.includes(htmlSafe(a))&&predict.includes(htmlSafe(b)))
   for(const [j,[title]] of Coach.notes(l.key).entries()){
    assert.ok(Coach.view(l.key,2,j).includes(htmlSafe(title)))
@@ -330,7 +338,7 @@ session(`
  assert.match(Coach.revision([{id:0,pick:0,flag:true}],true),/Infrastructure as code/)
  assert.match(Coach.revision([{id:0,pick:0,flag:false}],true),/another day/)
  assert.ok(!Coach.block('n0').includes('undefined'))
- assert.equal(plainChecks[97].includes('recipe'),true)
+ assert.match(plainChecks[97],/module setting.*code/)
  assert.ok(everydayTerms.every(t=>t.length===2&&t.every(Boolean)))
 `)
 
@@ -377,7 +385,7 @@ session(`
  const t=Trail.levels.find(l=>l.key==='t4')
  Trail.launch(t.id)
  assert.ok(main.innerHTML.includes("<h1>Reusable modules</h1>"))
- assert.ok($('#bodywork').innerHTML.includes('Check this topic'))
+ assert.ok($('#bodywork').innerHTML.includes('Take the quiz')&&$('#bodywork').innerHTML.includes('tfStart(4)'))
  assert.match(main.innerHTML,/Explanation style/)
  Layout.go(3)
  assert.match(main.innerHTML,/Flashcards/)
@@ -407,10 +415,10 @@ run(`
    assert.ok(!q.includes(htmlSafe(data[7])))
    for(let i=0;i<2;i++){
     const a=Clues.exercise(k,v,i)
-    assert.ok(a.includes(v===i?'✓ Correct':'Look again'))
+    assert.ok(a.includes(v===i?'✓ Correct':'Review the answer'))
     assert.ok(a.includes(htmlSafe(data[v*3+3])))
     assert.ok(a.includes(htmlSafe(data[7]))&&a.includes('https://'))
-    assert.equal(a.includes('Compare the two'),!!v)
+    assert.equal(a.includes('Side by side'),!!v)
    }
   }
  }
@@ -453,7 +461,7 @@ saved.packetpark='{}'
 run(`
  Clues.start()
  assert.ok(state.clues.run.rows.every(r=>Trail.chapters[0].levels.some(l=>l.key===r.k)))
- assert.ok(main.innerHTML.includes('Need an everyday example?'))
+ assert.ok(main.innerHTML.includes('Show a related case'))
  for(let i=0;i<5;i++){Clues.record(state.clues.run.rows[i].v);Clues.next()}
  assert.ok(main.innerHTML.includes('5 of 5 correct'))
  assert.equal(parkXP(),0)
@@ -531,9 +539,9 @@ run(`
    StampBook.answer(0);StampBook.advance()
   }
   assert.equal(StampBook.count(),route.i+1)
-  assert.ok(main.innerHTML.includes('stamp earned!'))
+  assert.ok(main.innerHTML.includes('stamp earned'))
  }
- assert.match(main.innerHTML,/Full collection/)
+ assert.match(main.innerHTML,/All 16 stamps collected/)
  assert.ok(StampBook.awards().includes('Collector'))
  assert.ok(StampBook.pass().includes('16/16'))
  StampBook.start(5)

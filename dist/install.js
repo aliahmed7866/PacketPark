@@ -22,7 +22,7 @@
     app: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'
   }
   const step = ([icon, text]) => '<li><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="'+(icon==='dots'?4:2)+'" stroke-linecap="round" stroke-linejoin="round"><path d="'+symbols[icon]+'"/></svg></span><div>'+text+'</div></li>'
-  const sharing = 'Open your original browser once to sync older progress. Use the same profile in the installed app.'
+  const sharing = 'Open your original browser once to sync your progress. Use the same profile in the app.'
   const pages = {
     ios: {
       title: 'Add to Home Screen',

@@ -83,7 +83,7 @@ const Layout=(()=>{
   const c=Study.focus()
   if(c?.id==='security')return tileLink(2,'Security+ quick five',state.plus.run?'Resume your saved attempt':'One question per domain','Plus.start(6)')
   if(c?.id==='terraform'||c?.id==='delivery')return tileLink(4,'Terraform quick five',learn.trial?'Open your timed test':'Five topic checks with feedback',learn.trial?'workshop(7)':'workshop(7);tfStart(-5)')
-  if(c&&!c.steps&&c.id!=='network')return tileLink(c.art,htmlSafe(c.title),'Recall your course cards',"Cards.start('d"+c.deck+"')")
+  if(c&&!c.steps&&c.id!=='network')return tileLink(c.art,htmlSafe(c.title),'Review flashcards',"Cards.start('d"+c.deck+"')")
   if(c?.steps)return tileLink(c.art,'Scenario flashcards',htmlSafe(c.title),"Cards.start('route-"+c.id+"')")
   return tileLink(0,'Network+ quiz','10 questions with feedback','quiz(shuffle(bank).slice(0,10))')
  }
@@ -106,7 +106,7 @@ const Layout=(()=>{
     row(0,'Network+ · 10 questions','With explanations','quiz(shuffle(bank).slice(0,10))')+
     row(2,'Security+ · 5 questions',state.plus.run?'Resume saved attempt':'One per domain','Plus.start(6)')+
     row(4,'Terraform · 5 questions',learn.trial?'Open your timed test':'With explanations',learn.trial?'workshop(7)':'workshop(7);tfStart(-5)')+
-    (state.miss.length?row(5,'Retry all Network+ lesson misses',state.miss.length+' to revisit','quiz(shuffle(state.miss.map(k=>bank[k])))'):'')+
+    (state.miss.length?row(5,'Retry missed Network+ questions',state.miss.length+' to revisit','quiz(shuffle(state.miss.map(k=>bank[k])))'):'')+
     domains.map((t,i)=>row(i+1,t,group(i).length*3+' questions','quiz(shuffle(group('+i+').flatMap(l=>l.qs)))')).join(''))+
    fold('Clues & stamps',Clues.entry()+StampBook.entry())+
    fold('Games & investigations',Islands.banner()+Rescue.entry()+row(0,'Packet Express','Follow a photo through the network','Trail.show(2)'))+

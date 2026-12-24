@@ -381,7 +381,7 @@ const Sims=(()=>{
  function finish(){
   const n=labList.indexOf(lab)
   const next=labList.slice(n+1).concat(labList.slice(0,n)).find(l=>score(l)<6)
-  return '<div class=simPrize>'+pixel(6,40)+'<b>All six solved!</b></div>'+btn(next?'Next lab · '+next.name+' →':'Back to the arcade →',next?link(next):'Sims.hub()','primary')
+  return '<div class=simPrize>'+pixel(6,40)+'<b>All six solved</b></div>'+btn(next?'Next lab · '+next.name+' →':'Back to the arcade →',next?link(next):'Sims.hub()','primary')
  }
  function actions(r,o){
   if(!r.free&&r.pick!==o.id)return btn('Try again','Sims.retry()','primary')+btn('Test a different setting','Sims.copy()','revWatch')
@@ -404,7 +404,7 @@ const Sims=(()=>{
  }
  function feedback(r,o){
   const win=r.pick===o.id
-  const top=r.free?(o.goal?r.star?'★ Goal reached!':'You found a working example. Try changing it and rebuilding it for a star.':'Experiment result'):win?'✓ You called it!':'Your guess · '+lab.answers[r.pick]
+  const top=r.free?(o.goal?r.star?'★ Goal reached':'Change a setting and meet the target again to earn a star.':'Experiment result'):win?'✓ Correct prediction':'You chose · '+lab.answers[r.pick]
   return '<div id=simResult role=status tabindex="-1" class="simFeedback '+(!r.free&&!win?'retry':'')+'"><small>'+top+'</small><h2>'+lab.answers[o.id]+'</h2>'+compare(r,o)+'<p>'+o.why+'</p>'+
    '<pre>'+htmlSafe(o.trace)+'</pre></div>'+actions(r,o)
  }

@@ -65,7 +65,7 @@ const Review=(()=>{
   const pool=queue(),free=pool.filter(x=>!x.busy),locked=pool.length-free.length
   const intro=live()?btn('Continue round →','Review.open()'):free.length?btn('Review '+Math.min(5,free.length)+' →','Review.start()'):btn('Go to practice →','Layout.go(3)')
   const head=live()?'Your round is saved':free.length?free.length+' ready to practise':locked?'Finish your saved test':'All caught up'
-  const copy=free.length?'Retry missed, skipped and flagged questions. If you guessed, tap “Keep for review” before checking.':'Your next missed or flagged question will appear here.'
+  const copy=free.length?'Retry questions you missed, skipped or flagged. If you guessed, tap “Keep for review” before you check the answer.':'Questions you miss, skip or flag will appear here.'
   const topics=Object.keys(names).map(c=>{
    const rows=free.filter(x=>x.course===c)
    if(!rows.length)return ''
@@ -102,7 +102,7 @@ const Review=(()=>{
   if(!live())return hub()
   const run=log.run,r=run.rows[run.at],q=get(r.id)
   if(q?.busy){
-   paint('Review queue',backLink()+'<div class=revPanel><h2>Finish your saved test first</h2><p>This question also appears in a test you have open. Your review round is paused until you submit it.</p>'+btn('Show saved tests','home()')+btn('Skip for now','Review.skip()','revWatch')+'</div>')
+   paint('Review queue',backLink()+'<div class=revPanel><h2>Finish your saved test first</h2><p>This question is in an unfinished test. Submit the test to see the answer, or skip this question for now.</p>'+btn('Show saved tests','home()')+btn('Skip for now','Review.skip()','revWatch')+'</div>')
    return
   }
   if(!q||(!r.mark&&!sources[q.type]().includes(q.i)))return skip()
@@ -191,7 +191,7 @@ const Review=(()=>{
   delete log.run;save()
   const n=ready().length
   const links=keys.map(k=>btn('Revisit · '+htmlSafe(Study.byKey.get(k).title),"Study.start('"+Study.owner(k).id+"','"+k+"')",'spLink')).join('')
-  paint('Review complete',backLink()+'<div class="revPanel revIntro">'+pixel(6,48)+'<small>Round complete</small><h2>'+solved+' of '+rows.length+' cleared</h2><p>'+(n?n+' ready to revisit. Try explaining the key clue out loud before your next round.':'No more questions ready. Come back after your next practice set.')+'</p>'+
+  paint('Review complete',backLink()+'<div class="revPanel revIntro">'+pixel(6,48)+'<small>Round complete</small><h2>'+solved+' of '+rows.length+' cleared</h2><p>'+(n?n+' left to review. Which detail led you to each answer?':'You’ve cleared the review queue.')+'</p>'+
    btn('Continue learning →','home()')+(n?btn('Review queue','Review.hub()','revWatch'):'')+'</div>'+links)
  }
  return {open,hub,entry,start,pick,flag,check,next,skip,queue,describe}

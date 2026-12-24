@@ -17,7 +17,7 @@ n13|1|Twenty orders wait at noon. Would the same queue at midnight mean the same
 n14|1|The shop stops at 12:07 and reopens at 12:37. How long were customers unable to order?|30 minutes|37 minutes|Count downtime from the failure. Count possible lost orders back to the last usable copy.
 n15|1|DHCP gave your phone its address. Who can help find the shop’s address?|A DNS resolver|The clock service|Your phone and the shop have different addresses. DNS looks up the destination by name.
 n16|2|With split tunnelling, must a personal website use the work tunnel?|It depends on the routes|Yes, all traffic uses it|Selected routes use the tunnel. Other traffic can leave through the local connection.
-n17|1|Sam’s pass opens the museum. Does it also unlock the display case?|Only with that permission|Yes, the pass proved identity|Authentication establishes identity. Authorisation determines which actions are allowed.
+n17|1|Sam’s pass opens the museum. Can Sam also open the display case?|Only with that permission|Yes, the pass proved identity|Authentication establishes identity. Authorisation determines which actions are allowed.
 n18|2|A crowd fills the entrance. Does the crowd alone prove an attack?|No, check the pattern and capacity|Yes, every crowd is hostile|A sale can also overwhelm a shop. Look for evidence before deciding why demand grew.
 n19|1|The first matching rule denies everyone. A pass holder arrives. What happens?|Denied at the first rule|Allowed by the later rule|With first-match processing, a matching denial ends the search.
 n20|2|A known good cable makes no difference. What did that test tell you?|The cable is less likely|The server is definitely faulty|A controlled comparison weakens one explanation. It does not prove another.

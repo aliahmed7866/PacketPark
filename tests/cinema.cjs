@@ -40,7 +40,7 @@ function test(withSpeech){
  assert.ok($('#filmStatus').textContent.includes('Captions'))
  Cinema.close();assert.equal(filmTestQueue.size,0)
  for(const f of films){
-  assert.ok(examples[f.key].length>=5)
+  assert.ok(filmChecks[f.key].length>=5)
   assert.ok(Coach.block(f.key).includes('Watch the animation'))
   assert.equal(f.actors.length,3);assert.ok(f.scenes.length>=3)
   Cinema.open(f.key,true)
@@ -66,12 +66,12 @@ function test(withSpeech){
    filmTestAdvance()
   }
   assert.match($('#filmQuiz').innerHTML,/filmChoices/)
-  const right=$('#filmQuiz').innerHTML.indexOf(htmlSafe(examples[f.key][2])+'</button>')<$('#filmQuiz').innerHTML.indexOf(htmlSafe(examples[f.key][3])+'</button>')?0:1
+  const right=$('#filmQuiz').innerHTML.indexOf(htmlSafe(filmChecks[f.key][2])+'</button>')<$('#filmQuiz').innerHTML.indexOf(htmlSafe(filmChecks[f.key][3])+'</button>')?0:1
   Cinema.answer(1-right)
   assert.ok(!state.cinema.seen[f.key])
   assert.match($('#filmQuiz').innerHTML,/Replay the clue/)
   Cinema.scene(f.scenes.length)
-  const correct=$('#filmQuiz').innerHTML.indexOf(htmlSafe(examples[f.key][2])+'</button>')<$('#filmQuiz').innerHTML.indexOf(htmlSafe(examples[f.key][3])+'</button>')?0:1
+  const correct=$('#filmQuiz').innerHTML.indexOf(htmlSafe(filmChecks[f.key][2])+'</button>')<$('#filmQuiz').innerHTML.indexOf(htmlSafe(filmChecks[f.key][3])+'</button>')?0:1
   Cinema.answer(correct);assert.ok(state.cinema.seen[f.key],f.key)
   Cinema.close();assert.equal(filmTestQueue.size,0)
  }
@@ -123,7 +123,7 @@ test(false)
  assert.ok(Object.keys(studioCuts).length>300)
  for(const [id,cuts] of Object.entries(studioCuts)){
   const [key,idx]=id.split('-')
-  const text=idx==='q'?examples[key][1]:idx==='why'?examples[key][4]:films.find(f=>f.key===key).scenes[idx].text
+  const text=idx==='q'?filmChecks[key][1]:idx==='why'?filmChecks[key][4]:films.find(f=>f.key===key).scenes[idx].text
   assert.equal(cuts.length+1,text.split(/(?<=[.!?])\\s+/).length,id)
   assert.ok(cuts.every((x,i)=>x>(cuts[i-1]||0)&&x<1))
  }
@@ -218,7 +218,7 @@ test(false)
   const q=storyQuestions[f.key]
   assert.ok(q.scene>0&&q.scene<f.scenes.length,f.key)
   assert.ok(q.question&&q.right&&q.wrong&&q.reason.length>30&&q.right!==q.wrong,f.key)
-  assert.notEqual(q.question,examples[f.key][1])
+  assert.notEqual(q.question,filmChecks[f.key][1]);assert.notEqual(examples[f.key][1],filmChecks[f.key][1])
   let count=0
   for(const [idx,cue] of f.scenes.entries()){
    if(illustratedScene(f,idx,true))count++
