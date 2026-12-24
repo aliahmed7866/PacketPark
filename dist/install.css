@@ -1,0 +1,37 @@
+/* The install guide lives inside the authenticated app. Keep controls clear
+   of device cutouts whether Safari shows a bottom bar or a side bar. */
+#installGuide{width:min(424px,94vw);max-width:calc(100vw - 18px - env(safe-area-inset-left) - env(safe-area-inset-right));max-height:90vh;max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain;padding:clamp(15px,4.5vw,22px);color:#172945;border:0;border-radius:24px;box-shadow:0 18px 60px #0b183e32;font:16px/1.42 system-ui}
+#installGuide::backdrop{background:#0e1b3e99}
+#installGuide .installTop,.installDevice,#installSteps li{display:flex;gap:12px;align-items:center}
+#installGuide .installTop img{display:block;flex:none;border-radius:14px}
+#installGuide .installTop small{display:block;font-size:13px;color:#12695f;font-weight:730}
+#installGuide h2{font-size:21px;margin:2px 0 0;line-height:1.16}
+#installClose{margin-left:auto;align-self:flex-start;flex:none;width:44px;height:44px;display:grid;place-items:center;font-size:24px;padding:0;background:#edf3fa;color:#364863}
+#installGuide .installDevice{margin:16px 0 12px;justify-content:space-between;font-size:14px;font-weight:650}
+#installDevice{margin:0;background:#f4f7fb;color:#21365b;width:auto;min-width:0;padding:8px 10px;border-radius:12px;border:1px solid #d1e0ef;font-size:16px;min-height:44px}
+#installSteps ol{padding:0;margin:12px 0 15px;display:grid;gap:13px}
+#installGuide p,#installSteps li{margin:0;font-size:15px;line-height:1.45}
+#installSteps li>span{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:13px;background:#e8f2ff;color:#195eac}
+#installSteps li:last-child>span{background:#ddf7ed;color:#037064}
+#installSteps svg{width:24px;height:24px}
+#installGuide .installNote{padding:12px 14px;background:#e9f8f4;border-radius:14px;font-size:14px;color:#194e4c;margin:0 0 6px}
+#installGuide details{box-shadow:none;background:none;padding:0;margin:0;border-radius:0;border:0;border-bottom:1px solid #e1e6ef}
+#installGuide summary{display:list-item;min-height:44px;padding:11px 0;color:#3d4096;font-weight:650;font-size:15px}
+#installGuide details p{margin-bottom:10px}
+#installGuide .installStatus{font-size:13px;color:#4a5e77;margin:12px 0}
+#installGuide form{margin:0}
+#installGuide #installDone{margin:0;width:100%;min-height:46px}
+#installGuide :is(button,summary,select):focus-visible{outline:3px solid #3083b5;outline-offset:2px}
+@media(max-width:360px){#installGuide .installTop{gap:8px}#installGuide h2{font-size:19px}#installGuide .installTop img{width:41px;height:41px}#installDevice{padding:7px 4px}}
+@media(max-width:720px){
+ body>aside{padding-top:calc(9px + env(safe-area-inset-top));padding-left:max(4vw,env(safe-area-inset-left));padding-right:max(4vw,env(safe-area-inset-right))}
+ body>main{padding-left:max(4vw,env(safe-area-inset-left));padding-right:max(4vw,env(safe-area-inset-right));padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+ body>aside nav{padding-left:calc(6px + env(safe-area-inset-left));padding-right:calc(6px + env(safe-area-inset-right))}
+}
+@media(min-width:721px){
+ body>aside{padding-top:calc(24px + env(safe-area-inset-top));padding-bottom:calc(20px + env(safe-area-inset-bottom));left:env(safe-area-inset-left)}
+ body>main{padding-top:calc(28px + env(safe-area-inset-top));padding-left:calc(4vw + env(safe-area-inset-left));padding-right:max(4vw,env(safe-area-inset-right));padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+}
+@supports(-webkit-touch-callout:none){
+ body>main :is(input:not([type=range],[type=checkbox],[type=radio]),select,textarea){font-size:max(16px,1em)}
+}

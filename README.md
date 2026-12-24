@@ -63,9 +63,18 @@ Start **Stamp Trail** from your pass or Practice. Each of the 16 routes awards a
 
 The 79 original scenarios include one for each of the 25 numbered [Network+ N10-009 objectives](https://assets.ctfassets.net/82ripq7fjls2/113XqW3JHT7AlIU33M63I0/af42da2af7383a38f318bad10aa9afbd/Network_Plus_N10-009_Exam_Objectives.pdf), one for each of the 37 [Terraform Associate 004 sub-objectives](https://developer.hashicorp.com/terraform/tutorials/certification-004/associate-review-004), and 17 for applied work including [Akamai Delivery Manager](https://techdocs.akamai.com/delivery-mgr/docs/welcome), automation and defensive testing. The tests check the objective IDs and lesson links. Use the chapters, labs and mock tests for deeper practice.
 
-## Install on Android
+## Install Packet Park
 
-After unlocking in Chrome, tap **Install app** and follow Chrome’s prompts. A connection is required. Choose 30 minutes, 1 day (default) or 7 days when unlocking. This browser remembers the duration. Only use long sessions on a locked personal device. The server enforces the selected limit, and activity does not automatically extend it. The service worker removes older public lesson caches on update.
+- **iPhone or iPad** · Open a private invitation in a regular Safari tab and finish joining there. While signed in, tap **Install app** to see the illustrated guide. In Safari choose **Share → Add to Home Screen**, enable **Open as Web App** if offered, then tap **Add**. Depending on the Safari layout, Share may be inside More or the page menu. If the action is missing, scroll down in Share and choose Edit Actions.
+- **Already installed before joining?** · Open the Home Screen icon. An unlinked app accepts a fresh invitation from the owner. Paste the complete link into the invitation field. The normal expiry, owner approval or setup PIN still applies. Used links cannot be redeemed again.
+- **Mac** · In Safari on macOS Sonoma or later, choose **Share → Add to Dock → Add**.
+- **Android** · After unlocking in Chrome, tap **Install app** and follow Chrome’s prompts.
+
+[iOS and iPadOS 17.2 or later](https://webkit.org/blog/14787/webkit-features-in-safari-17-2/) can copy the sign-in cookies when you install. Local study progress stays in the original browser. The installed app has separate storage. For consistent progress, keep using one place to study. If the installed copy is unlinked and you already have a pass, go back to the browser where you joined. On iPhone or iPad, optional owner alerts require the installed app and iOS or iPadOS 16.4 or later. See [Apple’s Home Screen instructions](https://support.apple.com/guide/iphone/iphea86e5236/ios).
+
+Run `node tests/safari.cjs`, `node tests/install.cjs` and `node tests/access.mjs` for simulated browser behaviour, Home Screen access, install metadata and pass checks. The final system Share menu and alert delivery need an Apple device to verify.
+
+A connection is required. Choose 30 minutes, 1 day (default) or 7 days when unlocking. This browser remembers the duration. Only use long sessions on a locked personal device. The server enforces the selected limit, and activity does not automatically extend it. The service worker removes older public lesson caches on update.
 
 ## Animated lessons
 

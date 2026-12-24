@@ -219,7 +219,8 @@ const Cinema=(()=>{
  }
  function phrases(line,id=index===f.scenes.length?'q':index){
   if(!usesTrack()||still())return esc(line)
-  const groups=line.split(/(?<=[.?!])\s+/)
+  // Avoid lookbehind so this file can also load in older Safari versions.
+  const groups=line.replace(/([.?!])\s+/g,'$1\0').split('\0')
   const breaks=typeof studioCuts==='undefined'?[]:studioCuts[f.key+'-'+id]||[]
   let pos=0
   return groups.map((s,i)=>{

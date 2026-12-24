@@ -34,7 +34,7 @@ const reply=(data,status=200,cookies=[])=>{
  return r
 }
 const err=(error,status=400)=>reply({error},status)
-const publicFiles=new Set(['/gate.js','/gate.css','/park-192.png','/park-512.png','/manifest.webmanifest','/sw.js'])
+const publicFiles=new Set(['/gate.js','/gate.css','/park-192.png','/park-512.png','/apple-touch-icon.png','/manifest.webmanifest','/sw.js'])
 const fail=()=>err('Access checks are unavailable. Please try again online.',503)
 function protect(r,app=false){
  let h=new Headers(r.headers)
@@ -152,7 +152,7 @@ async function handle(req,env,ctx){
    if(!named)await run('INSERT OR IGNORE INTO invite_checks(invite_id,checked) VALUES(?,?)',link.id,now)
    return reply({now,expires:link.expires},200,key&&!existing?[]:[deviceCookie(random())])
   }
-  if(!key||existing)return err('This browser did not keep your pass. Open the original link in regular Chrome with cookies enabled. No request was sent.',409)
+  if(!key||existing)return err('This browser did not keep your pass. Open the original link in a regular Safari or Chrome tab with cookies enabled. No request was sent.',409)
   if(!validProfile(b))return err('Use up to 24 letters, numbers, spaces, dots, dashes or underscores.')
   const until=now+5*MIN
   const inserted=await one("INSERT OR IGNORE INTO members(id,device,name,badge,role,state,until_ms,verifier,salt,created) SELECT id,?,?,?,'guest','pending',?,'requested','',? FROM ("+available+") RETURNING id",device,b.name.trim(),b.badge,until,now,proof,Date.now())
@@ -169,7 +169,7 @@ async function handle(req,env,ctx){
   return reply({ok:true},200,[deviceCookie(key),cookie(SESSION,fresh,life/1000)])
  }
  if(p==='/api/claim'){
-  if(b.checked===true&&!key)return err('Your browser blocked cookies. Open the original link in regular Chrome. Your pass is still unused.',409)
+  if(b.checked===true&&!key)return err('Your browser blocked cookies. Open the original link in a regular Safari or Chrome tab. Your pass is still unused.',409)
   // The random link and the one-time code must both be present. Neither is stored in clear text.
   if(!valid(b.token)||typeof b.code!=='string'||!/^\d{6}$/.test(b.code))return err('Open the private link and enter the six-digit setup PIN.')
   if(!goodPin(b.pin)||b.pin===b.code)return err('Choose a separate private six-digit PIN. Avoid repeats and counting patterns.')
@@ -248,7 +248,7 @@ async function handle(req,env,ctx){
    return reply({ok:true})
   }
   if(b.mode==='on'){
-   if(!allowedPush(b.endpoint))return err('Unsupported notification service. Try Chrome on Android.')
+   if(!allowedPush(b.endpoint))return err('Unsupported notification service. You can still check Guests in the app.')
    if(!await one('UPDATE owner_alerts SET endpoint=? WHERE owner_id=? AND public_key=? RETURNING owner_id',b.endpoint,user.id,b.key))return err('Reopen Guests and try again.',409)
    return reply({enabled:1})
   }

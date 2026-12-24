@@ -59,3 +59,14 @@ dialog.pass{padding:0;max-height:88dvh;overflow:auto;width:min(430px,calc(100vw 
 .pass #requestForm input{font-size:16px}
 .pass #copyNumber{margin-bottom:7px}
 
+/* iPhone and iPad in Safari and standalone mode. */
+.entrance{padding:calc(22px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(22px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
+.entrance main{width:min(416px,calc(100vw - 28px - env(safe-area-inset-left) - env(safe-area-inset-right)))}
+.entrance footer{text-align:center;max-width:min(396px,100%)}
+.entrance #appleStart{width:100%;margin:4px 0;padding:0;border:0;background:none}
+.entrance #appleStart summary{font-size:15px;min-height:44px;line-height:1.4;padding:12px 0;font-weight:700;color:#383d91;cursor:pointer}
+.entrance #appleStart p{font-size:15px;max-width:330px;line-height:1.45;margin:0 auto 6px}
+.entrance #appleStart[hidden]{display:none}
+.pass input:not(.pinLabel input){font-size:16px}
+.pass #inviteLink{display:block;width:100%;min-width:0;letter-spacing:.04em}
+dialog.pass{max-width:calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right));max-height:min(88dvh,calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}

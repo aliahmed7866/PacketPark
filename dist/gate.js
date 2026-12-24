@@ -3,6 +3,16 @@
 const $=id=>document.getElementById(id),user=window.parkMember
 let timer,refresh,token='',named=false,badge=0,busy=false,invite=null
 const issued=new Map()
+// iPadOS can report a desktop Mac browser. Only use these hints for wording.
+// Access always depends on the existing server session and invitation checks.
+const agent=navigator.userAgent||''
+const ios=/iPhone|iPod|iPad/i.test(agent)||(/Mac/.test(navigator.platform||agent)&&navigator.maxTouchPoints>1)
+const safari=/Safari\//.test(agent)&&!/Chrome|CriOS|Edg|FxiOS|OPiOS|Android/.test(agent)
+const installed=()=>!!navigator.standalone||!!window.matchMedia?.('(display-mode: standalone)').matches
+window.parkPlatform={ios,safari}
+const browser=ios||safari?'Safari':/Android|Chrome/.test(agent)?'Chrome':'your browser'
+const startHelp=$('appleStart')
+if(startHelp&&ios&&!installed()&&location.pathname!=='/setup')startHelp.hidden=false
 function preferred(){
  try{return ['short','day','week'].includes(localStorage['pp-stay'])?localStorage['pp-stay']:'day'}catch{return 'day'}
 }
@@ -10,7 +20,7 @@ function remember(stay){try{localStorage['pp-stay']=stay}catch{}}
 const sessionChoice=()=>'<label>Stay signed in on this device<select id="stay">'+[['short','30 minutes'],['day','1 day'],['week','7 days']].map(([v,label])=>'<option value="'+v+'" '+(preferred()===v?'selected':'')+'>'+label+'</option>').join('')+'</select></label><small class="stayTip">Use longer sessions only on your own locked device. Tap your avatar to lock early.</small>'
 const api=async(path,body={})=>{
  const res=await fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json','X-Park':'1'},body:JSON.stringify(body),cache:'no-store',signal:typeof AbortSignal!=='undefined'&&AbortSignal.timeout?AbortSignal.timeout(12000):undefined})
- const data=await res.json().catch(()=>{throw Error('Unable to reach Packet Park. Reopen the original link in a regular Chrome tab.')})
+ const data=await res.json().catch(()=>{throw Error('Unable to reach Packet Park. Reopen the original link in a regular browser tab.')})
  if(res.status===401&&user)lose()
  if(!res.ok)throw Object.assign(Error(data.error||'Please try again.'),{status:res.status})
  return data
@@ -85,7 +95,8 @@ function inviteHeader(title,desc){
  return '<h1>'+title+'</h1><div class="inviteTime">Link expires in <b id="countdown"></b></div><p>'+desc+'</p>'
 }
 function inviteFooter(){
- return '<details><summary>Opened in a messaging app?</summary><p>Before continuing, copy this link into a regular Chrome tab. Use the same browser for future visits. Incognito forgets your pass when you close it.</p>'+button('original','Copy full invitation')+'</details>'
+ if(installed())return '<small>Use the Home Screen icon on your next visit.</small>'
+ return '<details'+(ios&&!safari?' open':'')+'><summary>Opened in a messaging app?</summary><p>Before joining, copy this invitation into a regular tab in '+browser+'. Finish there before installing. Avoid private tabs so your pass stays on this device.</p>'+button('original','Copy full invitation')+'</details>'
 }
 function expired(){
  clearInterval(timer)
@@ -105,7 +116,7 @@ async function invitation(){
  if(named)claim()
  else{
   draw(inviteHeader('Join Packet Park','Request access first. You’ll choose your PIN after the owner approves.')+
-   '<form id="requestForm"><label>Display name (optional)<input id="guestNick" maxlength="24" autocomplete="nickname" placeholder="Guest"></label>'+submit('Request access')+'</form><small>Stay here for your request number. Use a regular browser, outside the messaging app.</small>'+inviteFooter())
+   '<form id="requestForm"><label>Display name (optional)<input id="guestNick" maxlength="24" autocomplete="nickname" placeholder="Guest"></label>'+submit('Request access')+'</form><small>Stay here until you see your request number.</small>'+inviteFooter())
   $('requestForm').onsubmit=act(async()=>{
    const name=$('guestNick').value.trim()||'Guest'
    const send=$('requestForm').querySelector('button')
@@ -122,9 +133,9 @@ async function invitation(){
    await gate({...result,badge:1})
   })
  }
- action('original',async()=>{
+ if($('original'))action('original',async()=>{
   await navigator.clipboard.writeText(location.origin+'/#join='+(named?'pass.':'')+token)
-  $('original').textContent='Copied · paste into Chrome'
+  $('original').textContent='Copied · paste into '+browser
  })
  countdown(meta.expires-meta.now,()=>{if(!busy)expired();else setTimeout(()=>{if(token&&$('countdown')&&$('countdown').textContent==='0:00')expired()},13000)})
 }
@@ -148,8 +159,24 @@ function signup(){
   location.reload()
  })
 }
+// Only shown to unlinked Home Screen users. Never navigate to a pasted URL
+// or store it in the address bar. Check and redeem through the usual flow.
+function inviteFromApp(){
+ draw('<h1>Join on this device</h1><p>If you already joined, open the browser where you signed in. Progress stays there.</p><p>New here? Paste the full invitation from the owner to finish joining inside this app.</p><form id="pasteInvite"><label>Private invitation link<input id="inviteLink" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="160" required></label>'+submit('Check invitation')+'</form>'+button('again','Check my pass'))
+ $('pasteInvite').onsubmit=act(async()=>{
+  const input=$('inviteLink'),link=input.value.trim()
+  input.value=''
+  const prefix=location.origin+'/#join='
+  const match=link.startsWith(prefix)&&/^(pass\.)?([a-f0-9]{64})$/.exec(link.slice(prefix.length))
+  if(!match)throw Error('Paste the complete Packet Park link from the owner, including the part after #join=.')
+  named=!!match[1]
+  token=match[2]
+  await invitation()
+ })
+ action('again',()=>location.reload())
+}
 function claim(){
- draw(inviteHeader('Activate your profile','Use the setup PIN sent separately by the owner. This pass activates directly without an approval request.')+'<form id="activate">'+pin('setupPin','One-time setup PIN','one-time-code')+'<hr><p>Choose a different PIN for future visits. Keep it private.</p>'+pinSet+sessionChoice()+submit('Activate and start learning →')+'</form><small>Use your own browser. Your pass and progress stay here.</small>'+inviteFooter())
+ draw(inviteHeader('Activate your profile','Use the setup PIN sent separately by the owner. This pass activates directly without an approval request.')+'<form id="activate">'+pin('setupPin','One-time setup PIN','one-time-code')+'<hr><p>Choose a different PIN for future visits. Keep it private.</p>'+pinSet+sessionChoice()+submit('Activate and start learning →')+'</form><small>Your pass and progress stay here.</small>'+inviteFooter())
  wirePins()
  $('activate').onsubmit=act(async()=>{
   const code=$('setupPin').value,pin=readPin(),stay=$('stay').value
@@ -196,8 +223,9 @@ async function gate(known){
   return
  }
  if(/^[a-f0-9]{64}$/.test(token))return invitation()
- if(token){draw('<h1>Incomplete invitation</h1><p>Copy the entire link from the owner’s message, including everything after #join=, into Chrome.</p>');return}
- draw('<h1>Invitation only</h1><p>New here? Ask the owner for a private invitation and open it in Chrome on your own device.</p><div class="note"><b>One person · Three minutes</b><br>Open your profile link with its setup PIN, or use an invitation that needs owner approval.</div><details><summary>Already have a profile?</summary><p>Use the same browser and device where you joined. If you cleared your cookies or changed phones, contact the owner.</p></details>'+button('again','Check my pass'))
+ if(token){draw('<h1>Incomplete invitation</h1><p>Copy the entire link from the owner’s message, including everything after #join=, into '+browser+'.</p>');return}
+ if(installed())return inviteFromApp()
+ draw('<h1>Invitation only</h1><p>New here? Ask the owner for a private invitation and open it in '+browser+' on your own device.</p><div class="note"><b>One person · Three minutes</b><br>Open your profile link with its setup PIN, or use an invitation that needs owner approval.</div><details><summary>Already have a profile?</summary><p>Use the same browser and device where you joined. If you cleared your cookies or changed phones, contact the owner.</p></details>'+button('again','Check my pass'))
  action('again',()=>location.reload())
 }
 function countdown(ms,done){
@@ -278,10 +306,14 @@ function wireAlerts(){
   try{
    const info=await api('alerts',{mode:'status'})
    if(!panel.isConnected)return
-   const supported='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window
+   const needsApp=ios&&!installed()
+   const supported=!needsApp&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window
    const blocked=supported&&Notification.permission==='denied'
    const active=info.enabled&&supported&&Notification.permission==='granted'
-   panel.innerHTML='<p>'+(blocked?'Notifications are blocked. Allow them in Chrome’s site settings, then reopen Guests.':!supported?'Use Chrome on Android to enable phone alerts.':active?'Enabled. Send a test to check delivery on this phone.':'Receive a private alert when someone requests access, even with the app closed. Guest names and codes stay out of notifications.')+'</p>'+
+   const help=needsApp?'On iPhone or iPad, tap Install app in the park and add it to your Home Screen. Open the icon, then return to Guests → Phone alerts. Requires iOS or iPadOS 16.4 or later.':
+    blocked?ios?'Allow Packet Park in Settings → Notifications, then reopen Guests.':'Allow notifications in your browser settings, then reopen Guests.':
+    !supported?ios?'Phone alerts require a Home Screen web app on iOS or iPadOS 16.4 or later. You can always check Guests.':'Phone alerts are unavailable here. You can still check requests in Guests.':''
+   panel.innerHTML='<p>'+(help?help:active?'Enabled. Send a test to check delivery on this phone.':'Receive a private alert when someone requests access, even with the app closed. Guest names and codes stay out of notifications.')+'</p>'+
     (active?button('tryAlert','Send test alert'):supported&&!blocked?button('allowAlert','Enable phone alerts','major'):'')+
     (info.enabled?button('stopAlert','Turn off alerts'):'')+'<small id="pushResult" role="status"></small>'
    const handle=(id,fn)=>{
