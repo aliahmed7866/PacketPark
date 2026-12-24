@@ -30,7 +30,7 @@ const Layout=(()=>{
   if(!root&&['#labs','#progress','#practice'].includes(location.hash))history.replaceState(null,'',location.pathname+(location.search||''))
   $('nav').innerHTML=sections.map(([label,,glyph],i)=>'<button '+(i===place?'class=active aria-current=page ':'')+'onclick="Layout.go('+i+')">'+icon(glyph)+'<span>'+label+'</span></button>').join('')
   main.className=root?'hub hub'+section:'activity'
-  const tools=root||['Review queue','Review complete'].includes(h)||body.startsWith('<section class=coursePage')||body.startsWith('<section class="sp spPanel')||['Stamp Trail','Read the clues','Case results','Application test','Can you apply it?','Test review','Exam room','Round complete'].includes(h)||body.includes('id=timer>')?'':readingTools()
+  const tools=root||['Review queue','Review complete','Simulator arcade'].includes(h)||body.startsWith('<section class=coursePage')||body.startsWith('<section class="sp spPanel')||['Stamp Trail','Read the clues','Case results','Application test','Can you apply it?','Test review','Exam room','Round complete'].includes(h)||body.includes('id=timer>')?'':readingTools()
   return '<header><h1>'+h+'</h1><button class="chip push" title="See progress" onclick="Layout.go(4)">'+Cards.badgeIcon()+' '+parkXP()+' XP</button></header>'+tools
  }
  function readingTools(){
@@ -52,6 +52,7 @@ const Layout=(()=>{
   const labs=plusLabs.map((lab,i)=>({l:{title:lab.title,key:'x'+i,kind:'Field lab'},rank:lab.title.toLowerCase().includes(s)?1:lab.goal.toLowerCase().includes(s)?3:0}))
   const routes=Study.all.map(c=>({l:{title:c.title,kind:c.steps?'Work scenario':'Course',course:c.id},rank:(c.title+' '+c.tag).toLowerCase().includes(s)?1:c.goal.toLowerCase().includes(s)?3:0}))
   const tools=[
+   ...Sims.search(),
    ['Two clocks, one shop','Interactive lab','Clocks.open()','dns ttl edge caching cache refresh purge'],
    ['Review queue','Practice','Review.open()','missed skipped flagged mistakes retry'],
    ['Flashcards','Practice','Cards.open()','recall decks'],
@@ -70,13 +71,13 @@ const Layout=(()=>{
  }
  function labHub(){
   const sims=labs.map((t,i)=>row([0,1,2,3,1,2,4,2,5,3][i],t,(state.labs.includes(i)?'✓ Passed · ':'')+descs[i],'lab('+i+')')).join('')
-  return '<div class=tileGrid>'+tileLink(3,'Akamai edge','DNS, certificates and caching','edge()')+
+  return Sims.entry()+'<div class=tileGrid>'+tileLink(3,'Akamai edge','DNS, certificates and caching','edge()')+
    tileLink(4,'Terraform','CLI, modules, state and HCP Terraform',"Study.open('terraform')")+
    tileLink(5,'Delivery Manager','Build a shop in nine Terraform tickets','releaseDM()')+
    tileLink(6,'Testing & release','HTTP, regression tests and AI review',"Study.open('testing')")+
    tileLink(2,'Security desk',cleared()+' of '+incidents.length+' cases solved','deskGo()')+
    tileLink(1,'Free play','Packet Express, games and mysteries','Trail.show(2)')+'</div>'+
-   Clocks.entry()+Plus.tile('labs')+row(3,'Automation lab','All workshops and the version sandbox','studio()')+fold('Network+ labs · '+state.labs.length+'/'+labs.length,sims)
+   Plus.tile('labs')+row(3,'Automation lab','All workshops and the version sandbox','studio()')+fold('Network+ labs · '+state.labs.length+'/'+labs.length,sims)
  }
  function quickSet(){
   const c=Study.focus()

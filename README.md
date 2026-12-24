@@ -8,6 +8,17 @@ An interactive study lab for Network+ N10-009, Security+ SY0-801, Terraform Asso
 
 [Five simulations](https://packetpark.pages.dev/#secplus/labs) cover change control, AI, recovery, edge log analysis and risk. [Practice](https://packetpark.pages.dev/#secplus/practice) draws on 108 original cases separate from the 27 checks. A 37-minute mini mock draws 37 items, distributed 6, 9, 7, 10 and 5 by domain. Its timer continues after you leave. Revisit missed or flagged questions after submission. Scores are for study only. Consult the [official objectives](https://assets.ctfassets.net/82ripq7fjls2/6TYWUym0Nudqa8nGEnegjG/efe4d00ab0b7980a594b83edf67db802/CompTIA_Security__SY0-801_Exam_Objectives__2.0_.pdf) for full scope.
 
+## Simulator arcade
+
+Open [Labs → Simulator arcade](https://packetpark.pages.dev/#sims). Each new lab has five predictions and an experiment. Try a setting, follow the moving packet, then change one thing. The result shows what stayed the same or changed. Each run starts from the displayed inputs. Under the hood explains the assumptions and links to references.
+
+- In [Which shop opens?](https://packetpark.pages.dev/#sims/launch), keep staging ready and switch from a tester to a shopper. Follow [Is version 2 live?](https://packetpark.pages.dev/#sims/rollout) to check when a release actually reaches production.
+- Compare Terraform plan, apply and refresh-only in [Three copies, one shop](https://packetpark.pages.dev/#sims/drift). In [Race the build](https://packetpark.pages.dev/#sims/order), connect a Delivery Manager environment to its workspace and try a slower schedule.
+- Trace separate HTTPS connections in [Two locks, one photo](https://packetpark.pages.dev/#sims/locks). Read the evidence in [Who sent the 403?](https://packetpark.pages.dev/#sims/denied), then distinguish sign-in and permission in [Can I deploy?](https://packetpark.pages.dev/#sims/access).
+- In [Pick the next hop](https://packetpark.pages.dev/#sims/routes), compare a specific network, a broader route and a default. Then revisit the two clocks below.
+
+All examples are local simulations. They use no credentials and issue no infrastructure requests. Checkmarks and stars are stored per profile in the current browser and count separately from course completion and XP. The diagrams support reduced motion. Run `node tests/sims.cjs` to check all 96 combinations, the eight goals, 40 predictions, saved progress and course links.
+
 ## Review and experiment
 
 [Review queue](https://packetpark.pages.dev/#review) brings together missed and flagged questions from Network+, Security+, Terraform and the application tests. Choose up to five at a time across subjects or expand a subject for a focused round. Each round saves your place and the order of the options on this profile in this browser. If you guessed, select **Keep for review** before checking. A correct answer without that selection clears the question. The original test score stays intact. Review holds back questions in unsubmitted test attempts. Flashcards follow a separate schedule.

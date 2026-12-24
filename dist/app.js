@@ -29,7 +29,7 @@ function parkXP(){return xpTotals().reduce((n,t)=>n+t[1],0)}
 function refreshXP(){let el=$('header .chip');if(el)el.innerHTML=Cards.badgeIcon()+' '+parkXP()+' XP'}
 function page(n,h,body,section=null){
 Plus.stop()
-if((location.hash==='#review'&&!body.startsWith('<section class=revPage'))||(location.hash==='#clocks'&&!body.startsWith('<section class=clocksPage')))history.replaceState(null,'',location.pathname+(location.search||''))
+if((location.hash.startsWith('#sims')&&!body.startsWith('<section class=simPage'))||(location.hash==='#review'&&!body.startsWith('<section class=revPage'))||(location.hash==='#clocks'&&!body.startsWith('<section class=clocksPage')))history.replaceState(null,'',location.pathname+(location.search||''))
 if(section!=null||['Free play','Automation lab','Exam room'].includes(h))Trail.leave()
 if(/^#(?:course|route)\//.test(location.hash)&&!Study.current()&&!body.startsWith('<section class=coursePage'))history.replaceState(null,'',location.pathname+(location.search||''))
 if(location.hash==='#routes'&&section!==1)history.replaceState(null,'',location.pathname+(location.search||''))

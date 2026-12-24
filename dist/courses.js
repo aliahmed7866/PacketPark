@@ -144,7 +144,7 @@ const Study=(()=>{
    return '<details class=courseBlock name=studyBlock '+(first?'open':'')+'><summary><span>'+htmlSafe(name)+'</span><small>'+n+' / '+items.length+'</small>'+icon(4)+'</summary>'+entries(items)+'</details>'
   }).join('')
   const films=btn((c.id==='security'?'Related animations':'Animated lessons')+' · '+filmKeys(c).length,"Cinema.collection('"+c.id+"')",'spLink')
-  const bonus=['edge','delivery','release','checkout'].includes(c.id)?Clocks.entry():''
+  const bonus=Sims.related(c)
   const extras=c.steps?btn('Scenario flashcards',"Cards.start('route-"+c.id+"')",'spLink')+films+Layout.fold('Courses in this scenario',[...new Set(c.list.map(owner))].map(v=>card(v,true)).join('')):
    Layout.fold('Practice & review',btn(c.extra,c.action,'spLink')+films+btn(['Network+','Akamai edge','Terraform','Security desk','','Security+','Delivery Manager','Testing & release'][c.deck]+' flashcards',"Cards.start('d"+c.deck+"')",'spLink')+
     (c.id==='edge'?btn('Go-live checklist','edge(4)','spLink'):'')+(c.id==='security'?btn('Domain weights & study guide',"Plus.to('')",'spLink'):'')+
