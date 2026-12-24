@@ -284,6 +284,7 @@ function updateCount(n){
 }
 function review(){
  if(user.role!=='owner')return
+ if($('goalDialog')?.open)$('goalDialog').close()
  if(!$('passDialog').open)profile()
  $('tabclub').click()
 }
@@ -359,15 +360,18 @@ function profile(security=false){
  const nav='<div class="passNav" role=group aria-label="Profile sections">'+panels.map(([id,t])=>button('tab'+id,t)).join('')+'</div>'
  const theme='<div class=skinRow role=group aria-label="Pass colours">'+skins.map((s,i)=>'<button type=button id="skin'+i+'" aria-label="'+s+'" class="sky'+i+'"></button>').join('')+'</div>'
  const banner='<div id="passScene"><div class=skyStars aria-hidden=true>✦ · ✧</div><span id="myFace">'+faces[user.badge]+'</span><div class=passLabel><small>'+(owner?'PARK OWNER':'PARK MEMBER')+' · '+user.id.slice(-6).toUpperCase()+'</small><h2 id="myName"></h2></div>'+button('close','✕','closepass')+'</div>'
- const overview='<section id="me">'+(book?book.pass()+theme:'')+'<div id="awards">'+(book?book.awards():'')+'</div>'+button('custom','Edit my name & avatar')+'</section>'
+ const goalLink='<button type="button" class="goalLink" aria-haspopup="dialog" aria-controls="goalDialog"><span><strong>Daily goal</strong><small></small></span><b>Change</b></button>'
+ const overview='<section id="me">'+goalLink+(book?book.pass()+theme:'')+'<div id="awards">'+(book?book.awards():'')+'</div>'+button('custom','Edit my name & avatar')+'</section>'
  const pinForm='<details id="editPin"><summary>'+(user.legacy?'Switch to 6 digits':'Change PIN')+'</summary><form id="security">'+pin('oldPin','Current PIN','current-password',user.legacy)+pinSet+submit('Update my PIN')+'</form></details>'
- const settings='<section id="settings" hidden><form id="edit">'+badgeForm+submit('Save changes')+'</form>'+pinForm+'<p>Progress is saved separately in this browser. Clearing site data removes it. To change how long you stay signed in, lock and choose a duration when you return.</p></section>'
+ const settings='<section id="settings" hidden>'+goalLink+'<form id="edit">'+badgeForm+submit('Save changes')+'</form>'+pinForm+'<p>Progress is saved separately in this browser. Clearing site data removes it. To change how long you stay signed in, lock and choose a duration when you return.</p></section>'
  dialog.innerHTML='<div class="pad">'+banner+nav+warn+overview+(owner?'<section id="club" hidden></section>':'')+settings+'<div class="stayRow"><small id="sessionEnd"></small>'+button('signout','Lock now')+'</div></div>'
  $('myName').textContent=user.name
+ window.parkGoals?.bindProfile(dialog)
  updateCount(waiting)
  showExpiry(user.deadline)
  $('close').onclick=()=>dialog.close()
  $('close').setAttribute('aria-label','Close profile')
+ $('close').innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>'
  action('signout',async()=>{await api('lock');invite=null;lose()})
  badges()
  function display(which){
@@ -597,6 +601,7 @@ if(!user){
   }
  }catch{}
  window.editParkPin=()=>profile(true)
+ window.saveParkGoal=(mode,initial)=>api('daily-goal',{mode,initial})
  $('passDialog').onclose=()=>{clearInterval(timer);clearInterval(refresh);sequence++;reviewLink=false;issued.clear();invite=null;$('passDialog').innerHTML=''}
  let deadline=0
  async function check(){
@@ -605,6 +610,7 @@ if(!user){
    const s=await api('status')
    if(s.state!=='open'||s.id!==user.id)return lose()
    if(user.name!==s.name||user.badge!==s.badge)identity(s)
+   window.parkGoals?.receive(s.dailyGoal)
    showExpiry(s.deadline)
    if(user.role==='owner'&&before===revision){
     const changed=waiting!==s.requests

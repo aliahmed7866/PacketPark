@@ -38,12 +38,6 @@ article .tileLink:hover,article .todayLink:hover{border-color:#9d95e4;background
 .hub0 .pathSky h2{margin:12px 0 20px}
 .hub0 .pathArt{width:38%;max-width:280px}
 .hub0 .pathLaunch{gap:18px;padding:22px}
-.hub0 .goalPicker{margin:0 0 14px}
-.goalPicker>summary{font-weight:550;color:#556784;letter-spacing:0}
-.goalPicker>summary b{color:#1a2d4f}
-.goalPicker>summary svg{margin-left:0}
-.goalPicker .changeGoal{margin-left:auto;color:#493bb7;font-weight:700;font-size:14px}
-.goalPicker[open] .changeGoal{visibility:hidden}
 .hub .pathAlert{margin-top:0}
 .hub .finder input{padding:14px 16px;border-radius:14px;margin:0;font-size:16px}
 .finder{margin:16px 0}
@@ -90,7 +84,6 @@ html[data-depth="2"] .lessonDetail .groupBox>summary{color:#4135ae}
  .groupBox .row small,.tidyRows .row small{font-size:13px}
  .groupBox .row strong,.tidyRows .row strong{font-size:16px;line-height:1.3}
  .tidyRows{padding:0 14px}
- .goalPicker>summary{font-size:15px}
  .tileGrid,.todayLinks{grid-template-columns:1fr;gap:10px}
  .todayLink,.tileLink{padding:14px;gap:12px}
  .smallBadge,.miniArt{width:55px}
@@ -100,14 +93,9 @@ html[data-depth="2"] .lessonDetail .groupBox>summary{color:#4135ae}
  .tools select,.openWords{font-size:14px}
  .pathContext button{font-size:14px}
  .hub .groupTitle{font-size:18px;margin:19px 0 10px}
- .groupBox .pathModes{grid-template-columns:repeat(3,minmax(0,1fr))}
- .goalPicker .pathModes button{display:grid;justify-items:center;align-content:center;font-size:14px}
- .goalPicker .pathModes .pixel{display:none}
  .lessonDetail .groupBox>div{padding-inline:10px}
 }
 @media(max-width:380px){
- .goalPicker>summary{font-size:14px;gap:6px;padding-inline:12px}
- .changeGoal{font-size:0!important}
  .hub0 .pathSky{padding-inline:13px}
  .openWords{padding-inline:4px}
  .miniArt,.smallBadge{width:46px}
@@ -142,6 +130,5 @@ article .coach{border-color:#d5e4e9;box-shadow:0 2px 0 #e0ebee}
 article .coach :is(.ccHead,.ccTabs){background:#edf5f6;color:#143c50}
 article .coach .ccTabs button[aria-pressed=true],article .pathText,article .pathLevel.current small{color:#006660}
 article .pathChapter.currentChapter{border-color:#14837c}
-article .pathLevel.current,article .pathModes button[aria-pressed=true]{color:#006660;background:#e6f6f3;border-color:#14837c;box-shadow:none}
-article .pathModes button[aria-pressed=true] small{color:#155561}
+article .pathLevel.current{color:#006660;background:#e6f6f3;border-color:#14837c;box-shadow:none}
 article .pathSteps .current,article .pathLevel.current b,article .pathTabs button[aria-pressed=true]{background:#06746e;box-shadow:none;color:#fff}

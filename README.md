@@ -57,7 +57,7 @@ For optional background delivery use **Guests → Phone alerts → Enable phone 
 
 ## My pass and Stamp Trail
 
-Tap your avatar to see XP, completed levels, streak and stamps. Pick one of four pass colours or tap a milestone to learn how to earn it. **Settings** contains the name, avatar and PIN controls.
+Tap your avatar to see XP, completed levels, streak and stamps. Pick one of four pass colours or tap a milestone to learn how to earn it. Use **Daily goal → Change** under **My pass** or **Settings** to adjust your target. **Settings** also contains the name, avatar and PIN controls.
 
 Start **Stamp Trail** from your pass or Practice. Each of the 16 routes awards a stamp once you answer all its questions correctly. Missed questions return with shuffled choices. Use **Study this topic** for a refresher. The current round and stamps are saved locally per profile. These practice rounds do not affect mock test scores.
 
@@ -112,7 +112,7 @@ The audio build uses [Kokoro ONNX](https://github.com/thewh1teagle/kokoro-onnx) 
 
 [Work scenarios](https://packetpark.pages.dev/#routes) connect the same activities across subjects. Investigate a [checkout failure](https://packetpark.pages.dev/#route/checkout), [release a cache rule](https://packetpark.pages.dev/#route/release), or practise incident recovery, identity and automation. Each step explains what to look for. Completing a shared activity counts everywhere it appears and awards completion credit once.
 
-Under **Daily goal**, choose **Learn** for one new step, **Review** for five different flashcards, or **Stretch** for both. Security+ lessons and field labs count too. Your preference carries over. A day ends at local midnight. Missing a day resets your streak and preserves completed work.
+On the first visit to **Today**, a new learner picks a daily goal. Choose **Learn** for one new step, **Review** for five different flashcards, or **Stretch** for both. Security+ lessons and field labs count too. The target follows your signed-in profile. Today shows the next step and progress counters. Open your avatar and select **My pass → Daily goal → Change** to edit it. Changing your target preserves earned stars. Progress and streaks stay in the current browser for each profile. A day ends at local midnight. Missing a day resets your streak and preserves completed work.
 
 [**Labs**](https://packetpark.pages.dev/#labs) groups Akamai edge, Terraform and automation, Security desk and the ten Network+ simulations. [Free play](https://packetpark.pages.dev/#free) includes Packet Express, Packet Islands and Trace Rescue.
 
@@ -172,6 +172,8 @@ Design references include the [IES learning practice guide](https://ies.ed.gov/n
 ## Hosting
 
 This is a Cloudflare Pages Direct Upload project. Never publish the static directory on its own. The access check runs in `access/worker.mjs` as the Pages advanced-mode module (`_worker.js`) for every route. The production binding `ACCESS` points to D1 with `access/schema.sql`. Both environments must fail closed. Only production on the configured hostname is supported. Deploy all dist assets and the Worker together, then verify the unauthenticated gate. A GitHub push alone does not deploy anything.
+
+Apply the `CREATE TABLE IF NOT EXISTS learning_goals` statement in `access/schema.sql` to the bound database before deploying the updated worker. Existing browsers import the saved target once, including the old default of Learn. An existing profile preference takes priority. Run `node tests/goals.cjs` and `node tests/access.mjs` to test migration, editing and access.
 
 Apply the idempotent `invite_checks` definition in `access/schema.sql` before upgrading the invitation flow. It records the first successful manual link check until the next invitation replaces it. For existing databases created before named guest passes, add `confirmed_until INTEGER NOT NULL DEFAULT 0` to `members` once and apply the idempotent table and trigger definitions in `access/schema.sql` before updating the Worker. Fresh installations use the schema as supplied.
 

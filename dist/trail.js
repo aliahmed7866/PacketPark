@@ -1,6 +1,14 @@
 // A level is a view of an existing achievement. The journal only records when it was earned.
 const Trail=(()=>{
- const journal=state.trail??={mode:1,days:{}}
+ // Older journals have a saved mode but no setup flag. Keep that preference.
+ const journal=state.trail??={mode:1,days:{},goalChosen:false}
+ if(journal.goalChosen==null)journal.goalChosen=[0,1,2].includes(journal.mode)
+ if(![0,1,2].includes(journal.mode))journal.mode=1
+ const stored=window.parkMember?.dailyGoal
+ if([0,1,2].includes(stored?.mode)){
+  journal.mode=stored.mode
+  journal.goalChosen=true
+ }
  const day=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000}
  const date=(n,opts)=>new Date(n*86400000).toLocaleDateString('en-GB',{...opts,timeZone:'UTC'})
  const chapters=[
@@ -51,7 +59,6 @@ const Trail=(()=>{
  const marks=()=>levels.filter(l=>l.done()).map(l=>l.key)
  const next=()=>levels.find(l=>!l.done())
  const count=c=>c.levels.filter(l=>l.done()).length
- const modes=[['Review','5 cards',1],['Learn','1 level',0],['Stretch','Both',6]]
  const label=l=>'Chapter '+(l.chapter.i+1)+' · Level '+l.n
  const number=l=>l.chapter.i+1+'.'+l.n
  const cards=()=>Object.values(state.flash.record).filter(r=>r.last===day()).length
@@ -106,12 +113,9 @@ const Trail=(()=>{
   let tag=s.complete?date(day(),{weekday:'long',day:'numeric',month:'short'}):review?'Daily review':c?Study.label(c,l):label(l)
   let task=s.complete?(s.earned?s.earned+' level'+(s.earned===1?'':'s')+' cleared. ':'')+s.n+' card'+(s.n===1?'':'s')+' reviewed. '+(l?'Up next · '+htmlSafe(l.title):c?'Route complete!':'All chapters complete!'):review?(due?'Due cards come first. ':'')+'Try answering before you flip. Rate five different cards.':c?Study.text(c,l):l.goal
   let action=s.complete?(l?'Next level →':c?'Choose another course':'Practise again'):review?(s.n||state.flash.rounds.daily?.date===day()?'Resume review →':'Start review →'):l.partial()||c?'Resume level →':'Start level →'
-  let choices='<div class=pathModes role=group aria-label="Choose a daily goal">'+modes.map(([name,sub,p],i)=>'<button '+(!s.l&&!s.earned&&i?'disabled ':'')+'aria-pressed="'+(s.mode===i)+'" onclick="Trail.choose('+i+')">'+pixel(p,31)+'<span>'+name+'<small>'+sub+'</small></span></button>').join('')+'</div>'
   let counter=(s.mode!==0?'<span class="'+(s.earned?'met':'')+'">'+(s.earned?'✓':'○')+' '+Math.min(1,s.earned)+'/1 level</span>':'')+(s.mode!==1?'<span class="'+(s.n>=5?'met':'')+'">'+(s.n>=5?'✓':'○')+' '+Math.min(5,s.n)+'/5 cards</span>':'')
   let hero='<div class="pathHero '+(s.complete?'pathWon':'')+'"><div class=pathSky>'+art(s.complete?6:review?1:c?c.art:l.chapter.art,s.complete)+'<div><div class=tag>'+tag+'</div><h2>'+title+'</h2><div class=pathCounters>'+counter+'</div></div></div><div class=pathLaunch><p>'+task+'</p>'+btn(action,'Trail.go()')+'</div></div>'
-  const goal=['5 flashcards','1 level','1 level + 5 cards'][s.mode]
-  const prefs='<details class="groupBox goalPicker"><summary><span>Daily goal</span><b>'+goal+'</b><span class=changeGoal>Change</span>'+icon(4)+'</summary><div>'+choices+'<small>Pick a goal for today. We’ll remember it for tomorrow. Changing your goal keeps any star you’ve earned.</small></div></details>'
-  return '<div id=todayPath>'+hero+Study.rail()+prefs+Cinema.entry(null,true)+'<div class=todayLinks>'+(c?btn('<span class=smallBadge>'+pixel(3,32)+'</span><span class=grow><strong>Work scenarios</strong><small>Apply skills from several courses</small></span>'+icon(4),'Study.indexPage(1)','todayLink'):l?rail(l):Checkpoint.entry())+
+  return '<div id=todayPath>'+hero+Study.rail()+Cinema.entry(null,true)+'<div class=todayLinks>'+(c?btn('<span class=smallBadge>'+pixel(3,32)+'</span><span class=grow><strong>Work scenarios</strong><small>Apply skills from several courses</small></span>'+icon(4),'Study.indexPage(1)','todayLink'):l?rail(l):Checkpoint.entry())+
     btn('<span class=smallBadge>'+pixel(6,32)+'</span><span class=grow><strong>'+(streak()?streak()+' day'+(streak()===1?'':'s')+' in a row':'Start a streak')+'</strong><small>'+(streak()?'View weekly progress':'Meet your daily goal to earn a star')+'</small></span>'+icon(4),'Layout.go(4)','todayLink')+'</div></div>'
  }
  function rail(l){
@@ -141,6 +145,7 @@ const Trail=(()=>{
   const pending=[state.plus?.run,examState.active,learn.trial,state.checkpoints?.run].filter(Boolean).length
   const alerts=pending>1?Layout.fold(pending+' saved tests · timers keep running',hot):hot
   page(0,'Today',pinUpgrade()+alerts+today()+(state.revisit?.run?Review.entry():''),0)
+  if(!pending&&(!location.hash||location.hash==='#today'))window.parkGoals?.firstVisit()
  }
  function map(c,id){
   if(location.hash!=='#chapters')history.pushState(null,'','#chapters')
@@ -149,9 +154,15 @@ const Trail=(()=>{
   if(id!=null)$('#way'+id)?.focus?.({preventScroll:true})
  }
  function choose(i){
-  if(!modes[i])return
-  journal.mode=i;show()
-  document.querySelector?.('.goalPicker summary')?.focus?.({preventScroll:true})
+  if(![0,1,2].includes(i))return
+  journal.mode=i
+  journal.goalChosen=true
+  save()
+  // Editing a preference must not restart a lesson, test or current card.
+  const path=$('#todayPath')
+  if(path&&main.className==='hub hub0')path.outerHTML=today()
+  const weekView=$('.pathWeek')
+  if(weekView&&main.className==='hub hub4')weekView.outerHTML=week()
  }
  function go(){
   let s=snapshot()

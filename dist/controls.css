@@ -1,0 +1,90 @@
+/* The one-time picker and the same editor inside My pass. */
+#goalDialog{
+ width:min(412px,calc(100vw - 28px));
+ max-width:calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right));
+ max-height:92vh;max-height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+ overflow:auto;overscroll-behavior:contain;background:#fff;color:#172945;
+ padding:clamp(16px,5vw,23px);border:0;border-radius:23px;box-shadow:0 18px 60px #0b183e32
+}
+#goalDialog::backdrop{background:#0e1b3e99}
+#dailyForm{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+#goalTitle{font-size:24px}
+#goalHelp,.goalTip,#goalError,.goalNotice{font-size:15px;line-height:1.43;color:#455d75}
+#goalHelp{margin-top:-7px}
+#goalError:empty{display:none}
+#goalError{color:#a0282b}
+.goalTip,.goalNotice{background:#e8f6f3;border-radius:12px;padding:10px 12px}
+.goalNotice{margin-bottom:12px}
+#dailyForm fieldset{display:grid;gap:9px;min-width:0;border:0;padding:0;margin:0}
+#dailyForm .goalOption{
+ display:grid;grid-template-columns:44px minmax(0,1fr) 21px;gap:11px;align-items:center;
+ padding:11px 12px;margin:0;min-height:74px;background:#fff;border:2px solid #dce5ef;
+ border-radius:16px;cursor:pointer;line-height:1.3
+}
+.goalOption .goalArt{display:grid;place-items:center;background:#eff1ff;border-radius:12px;height:44px}
+.goalOption:nth-child(2) .goalArt{background:#fff1cd}
+.goalOption:nth-child(3) .goalArt{background:#e4f3ff}
+.goalOption strong,.goalOption small{display:block}
+.goalOption small{font-weight:500;color:#435a72;font-size:14px;margin-top:3px}
+#dailyForm .goalOption input{
+ grid-column:3;grid-row:1;appearance:auto;accent-color:#06756b;cursor:pointer;
+ min-height:0;width:20px;height:20px;padding:0;margin:0;box-shadow:none
+}
+#dailyForm .goalOption:has(:checked){border-color:#008276;background:#ebfaf6}
+#dailyForm .goalOption:has(:focus-visible){outline:3px solid #387bc2;outline-offset:2px}
+.goalButtons{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}
+.goalButtons button,#installGuide #installDone{
+ display:flex;align-items:center;justify-content:center;width:100%;margin:0;padding:11px 8px;
+ border-radius:13px;min-height:48px;line-height:1.25;color:white;background:#006f65;box-shadow:none
+}
+.goalButtons .goalCancel{color:#324362;background:#ecf1f7}
+#dailyForm button:disabled{opacity:.7;cursor:wait}
+#passDialog .goalLink{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;
+ text-align:left;background:#e5f7f3;color:#124f4b;border:1px solid #b7e5df;margin:0 0 12px
+}
+.goalLink small,.goalLink strong{display:block}
+#passDialog .goalLink small{font-weight:500;color:#295f5e}
+.goalLink b{font-size:14px;border-radius:9px;background:#fff;padding:7px 11px}
+#passDialog .passNav{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+#passDialog .passNav button{display:flex;align-items:center;justify-content:center;min-width:0;min-height:44px;margin:0;line-height:1.2}
+#passDialog .passStats{align-items:stretch;gap:0}
+#passDialog .passStats span{min-width:0;padding-inline:3px}
+#passDialog .skinRow button{display:grid;place-items:center;min-height:44px;padding:0}
+#passDialog .passAwards button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px}
+#passDialog .passAwards small{line-height:1.2;overflow-wrap:anywhere}
+#passScene{padding-right:56px}
+#passScene .closepass,#installGuide #installClose{
+ display:grid;place-items:center;align-self:center;margin:0;padding:0;line-height:1;
+ width:44px;height:44px;min-height:44px;border-radius:13px
+}
+#passScene .closepass{top:8px}
+.closepass svg,#installClose svg{width:21px;height:21px;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;fill:none}
+#installGuide .installTop{display:grid;grid-template-columns:auto minmax(0,1fr) 44px;gap:10px}
+#installGuide .installDevice{display:grid;grid-template-columns:auto minmax(0,1fr)}
+#installDevice{width:100%}
+#installGuide form{position:sticky;bottom:0;background:white;box-shadow:0 8px 0 8px white;padding-top:4px}
+#passport>span{display:grid;place-items:center}
+.hub header .chip{display:inline-flex;align-items:center;justify-content:center}
+#todayPath>:is(.courseCard,.filmEntry),#todayPath .todayLink{
+ display:grid;grid-template-columns:50px minmax(0,1fr) 20px;align-items:center;
+ gap:13px;padding:15px 16px;line-height:1.35
+}
+#todayPath :is(.courseCard,.todayLink,.filmEntry)>:first-child{margin:0;justify-self:center;max-width:100%}
+#todayPath :is(.courseCard,.todayLink,.filmEntry)>:last-child{margin:0;justify-self:center}
+@media(max-width:720px){
+ body>aside{align-items:center;gap:8px}
+ body>aside #installer{min-height:44px;line-height:1.2}
+ body>aside nav button{display:flex;align-items:center;justify-content:center;flex-direction:column;line-height:1.2;gap:4px;min-width:0;margin:0}
+ body>aside nav button svg{display:block;margin:0}
+ #todayPath .pathLaunch .primary{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:0}
+ #todayPath>:is(.courseCard,.filmEntry),#todayPath .todayLink{grid-template-columns:44px minmax(0,1fr) 18px;gap:11px;padding:13px}
+}
+@media(max-width:360px){
+ #dailyForm .goalOption{padding:9px 8px;gap:8px}
+ #passDialog .passNav{gap:2px}
+ #passDialog .passNav button{font-size:13px}
+ #passDialog .goalLink{padding:10px}
+ #passDialog .goalLink b{padding:6px 8px}
+ #todayPath>:is(.courseCard,.filmEntry),#todayPath .todayLink{gap:8px;padding:11px}
+}

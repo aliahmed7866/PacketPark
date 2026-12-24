@@ -111,7 +111,7 @@ assert.match(Rescue.report(),/24 \\/ 24 rescue stars/)
 `)
 run(`
 home()
-assert.match(main.innerHTML,/Daily goal/)
+assert.doesNotMatch(main.innerHTML,/goalPicker|pathModes|Trail\.choose|Change daily goal/)
 Trail.show(2)
 assert.match(main.innerHTML,/Packet Express/)
 for(let i of [2,0,1,3]){

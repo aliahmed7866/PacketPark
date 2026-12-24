@@ -32,3 +32,10 @@ CREATE TABLE IF NOT EXISTS owner_alerts (
  endpoint TEXT, last_test INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS invite_checks (invite_id TEXT PRIMARY KEY, checked INTEGER NOT NULL);
+
+-- Only the daily target is shared by a member's signed-in browser contexts.
+CREATE TABLE IF NOT EXISTS learning_goals (
+ member_id TEXT PRIMARY KEY REFERENCES members(id) ON DELETE CASCADE,
+ mode INTEGER NOT NULL CHECK(mode IN (0,1,2)),
+ revision INTEGER NOT NULL DEFAULT 1
+);

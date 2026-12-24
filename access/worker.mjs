@@ -84,6 +84,7 @@ async function handle(req,env,ctx){
  const stmt=(sql,...args)=>args.length?db.prepare(sql).bind(...args):db.prepare(sql)
  const one=(...args)=>stmt(...args).first()
  const run=(...args)=>stmt(...args).run()
+ const readGoal=id=>one('SELECT mode,revision FROM learning_goals WHERE member_id=?',id)
  const now=Date.now()
  const key=read(req,DEVICE),session=read(req,SESSION)
  const device=key?await sha('device:'+key):'',sid=session?await sha('session:'+session):''
@@ -97,6 +98,7 @@ async function handle(req,env,ctx){
    if(!source.ok)return fail()
    const html=await source.text()
    if(!html.includes('/*PROFILE*/'))return fail()
+   user.dailyGoal=await readGoal(user.id)
    const data=JSON.stringify(user).replaceAll('<','\\u003c')
    return protect(new Response(html.replace('/*PROFILE*/','window.parkMember='+data+';'),{headers:{'Content-Type':'text/html; charset=utf-8','X-Park-View':'member'}}),true)
   }
@@ -121,11 +123,14 @@ async function handle(req,env,ctx){
   return reply({ok:true},200,[end])
  }
  if(p==='/api/status'){
-  const u=device?await one('SELECT id,name,badge,role,state,deadline,until_ms,session,verifier=\'approved\' AS setup,substr(verifier,1,3)<>\'v2:\' AS legacy FROM members WHERE device=?',device):null
+  const u=device?await one(`SELECT id,name,badge,role,state,deadline,until_ms,session,
+   verifier='approved' AS setup,substr(verifier,1,3)<>'v2:' AS legacy,g.mode,g.revision
+   FROM members LEFT JOIN learning_goals g ON g.member_id=members.id WHERE device=?`,device):null
   if(!u||u.state==='revoked'||(u.state==='pending'&&u.until_ms<=now))return reply({state:'new'})
   const state=u.state==='pending'?(u.setup?'finish':'pending'):sid&&u.session===sid&&u.deadline>now?'open':'locked'
   const activity=state==='open'&&u.role==='owner'?await one("SELECT count(*) AS requests FROM members WHERE role='guest' AND state='pending' AND verifier<>'approved' AND until_ms>?",now):{}
-  return reply({state,...activity,name:u.name,badge:u.badge,id:u.id,role:u.role,legacy:u.legacy,until:u.until_ms,deadline:u.deadline,now})
+  const preference=state==='open'?{dailyGoal:u.mode==null?null:{mode:u.mode,revision:u.revision}}:{}
+  return reply({state,...activity,...preference,name:u.name,badge:u.badge,id:u.id,role:u.role,legacy:u.legacy,until:u.until_ms,deadline:u.deadline,now})
  }
  if(p==='/api/pair'){
   if(await one("SELECT 1 FROM members WHERE role='owner'"))return err('Owner setup is already complete.',409)
@@ -226,6 +231,19 @@ async function handle(req,env,ctx){
  }
  const user=await auth()
  if(!user)return locked()
+ if(p==='/api/daily-goal'){
+  if(![0,1,2].includes(b.mode)||typeof b.initial!=='boolean'||Object.keys(b).some(k=>!['mode','initial'].includes(k)))return err('Choose a daily goal.')
+  // A first visit or an old browser can initialise a missing preference,
+  // but must never overwrite a choice saved from another window.
+  const updated=await one(`INSERT INTO learning_goals(member_id,mode)
+   SELECT id,? FROM members WHERE id=? AND session=? AND device=? AND state='active' AND deadline>?
+   ON CONFLICT(member_id) DO UPDATE SET mode=excluded.mode,revision=learning_goals.revision+1
+   WHERE ?=0 RETURNING mode,revision`,b.mode,user.id,sid,device,Date.now(),Number(b.initial))
+  if(updated)return reply(updated)
+  if(!b.initial||!(await auth()))return locked()
+  const current=await readGoal(user.id)
+  return current?reply(current):locked()
+ }
  if(p==='/api/profile'){
   if(!validProfile(b))return err('Use up to 24 letters, numbers, spaces, dots, dashes or underscores.')
   await run("UPDATE members SET name=?,badge=? WHERE id=? AND state='active'",b.name.trim(),b.badge,user.id)
