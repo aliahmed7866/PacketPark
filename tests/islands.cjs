@@ -3,7 +3,7 @@ const src=['islands-data','islands'].map(n=>fs.readFileSync('dist/'+n+'.js','utf
 let lastPage=''
 const state={done:[1],labs:[1],flash:{pins:['n0']}}
 const el={scrollIntoView(){}}
-const env={assert,state,console,location:{hash:'#islands'},window:{},scrollY:0,scrollTo(){},
+const env={assert,state,console,htmlSafe:s=>String(s),location:{hash:'#islands'},window:{},scrollY:0,scrollTo(){},
  page:(n,t,html)=>{lastPage=html},last:()=>lastPage,save(){},islandArt:()=>'',parkXP:()=>0,
  shuffle:a=>a.slice().sort(()=>Math.random()-.5),$:()=>el,dText:a=>a,
  back:()=>'',row:()=>'',btn:x=>x,icon:()=>'',pixel:()=>'',Cards:{badgeIcon:()=>'',entry:()=>''}}

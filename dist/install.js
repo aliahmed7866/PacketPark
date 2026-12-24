@@ -22,7 +22,7 @@
     app: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'
   }
   const step = ([icon, text]) => '<li><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="'+(icon==='dots'?4:2)+'" stroke-linecap="round" stroke-linejoin="round"><path d="'+symbols[icon]+'"/></svg></span><div>'+text+'</div></li>'
-  const separate = 'Study from the new icon after installing. Progress saved in Safari stays in Safari. The app saves its own progress on this device.'
+  const sharing = 'Open your original browser once to sync older progress. Use the same profile in the installed app.'
   const pages = {
     ios: {
       title: 'Add to Home Screen',
@@ -32,7 +32,7 @@
         ['plus','Scroll down and tap <b>Add to Home Screen</b>.'],
         ['check','Turn on <b>Open as Web App</b> if shown, then tap <b>Add</b>.']
       ],
-      note: separate,
+      note: sharing,
       help: ['Can’t find the option?', 'Scroll to the bottom of the Share menu, tap Edit Actions and add the Home Screen action. If you’re in a messaging app, open the original link in Safari instead.'],
       more: ['Will my pass carry over?', 'On iOS or iPadOS 17.2 or later, install from Safari while signed in so your pass can carry over. If you see the PIN screen, use your existing PIN. If you see the invitation screen, tap Link this device. Get a code from your avatar → Settings → Devices in the browser where you joined.']
     },
@@ -43,7 +43,7 @@
         ['dock','Choose <b>Add to Dock</b>. You can also find it in the File menu.'],
         ['check','Keep the name <b>Packet Park</b> and click <b>Add</b>.']
       ],
-      note: separate
+      note: sharing
     },
     android: {
       title: 'Install on Android',
@@ -52,7 +52,7 @@
         ['plus','Choose <b>Install and create shortcut</b> or <b>Add to Home screen</b>.'],
         ['check','Tap <b>Install</b>, then open Packet Park from your apps.']
       ],
-      note: 'Progress is saved in this browser on this device.',
+      note: sharing,
       help: ['Only see a shortcut?', 'Open the site in a regular Chrome tab outside your messaging app. If it’s already installed, check your app drawer.']
     },
     desktop: {
@@ -62,7 +62,7 @@
         ['plus','Select the install icon in the address bar or choose the install option in the browser menu.'],
         ['check','Confirm <b>Install</b> and launch Packet Park from your apps.']
       ],
-      note: 'Progress is saved in this browser on this device.'
+      note: sharing
     }
   }
   function render() {

@@ -3,7 +3,8 @@ const icon=i=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 const labs=['Follow a packet','Subnet workshop','Route selector','VLAN bridge','Wi-Fi planner','Recovery drill','Firewall gate','Help desk','Power budget','Port arcade'],descs=['Take a web request from your laptop to a remote server.','Carve a LAN into usable blocks.','Pick the next hop from a routing table.','Connect two labs across a trunk.','Untangle neighbouring channels.','Keep lost work and downtime within limits.','Order rules and test traffic.','Investigate a broken connection.','Fit devices within a switch’s PoE limit.','Match services to their destination ports.']
 let state={done:[],miss:[],labs:[]},local=true
 const progressKey=window.parkMember?'pp-progress-'+window.parkMember.id:'packetpark'
-try{
+if(window.parkSync?.enabled)Object.assign(state,window.parkSync.read())
+else try{
  const prior=localStorage[progressKey]??(window.parkMember?.role==='owner'?localStorage.packetpark:null)
  Object.assign(state,JSON.parse(prior||'{}'))
  if(window.parkMember?.role==='owner'&&prior&&!localStorage[progressKey]){
@@ -11,7 +12,7 @@ try{
   if(localStorage[progressKey]===prior)localStorage.removeItem('packetpark')
  }
 }catch{local=false}
-function save(){window.parkJourney?.sync();try{localStorage[progressKey]=JSON.stringify(state)}catch{local=false}}
+function save(){window.parkJourney?.sync();if(window.parkSync?.enabled)return window.parkSync.saved();try{localStorage[progressKey]=JSON.stringify(state)}catch{local=false}}
 const done=i=>lessons[i].qs.every(q=>state.done.includes(q.key)),count=()=>lessons.filter(l=>done(l.i)).length,group=d=>lessons.filter(l=>l.d===d),shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},pick=a=>a[Math.floor(Math.random()*a.length)],btn=(t,f,c='primary')=>'<button class="'+c+'" onclick="'+f.replaceAll('"','&quot;')+'">'+t+'</button>',track=(n,t)=>'<div class=track><i style="width:'+100*n/t+'%"></i></div>',tile=i=>'<span class=tile style="background:'+colors[i]+'33">'+pixel(i)+'</span>',row=(i,t,s,f,e='')=>btn(tile(i)+'<span class=grow><strong>'+t+'</strong><small>'+s+'</small></span>'+e+icon(4),f,'row'),back=(t,f)=>btn('‹ &nbsp; '+t,f,'back')
 $('#brand').innerHTML=pixel(0)+'Packet Park'
 function xpTotals(){
@@ -40,8 +41,8 @@ if(location.hash==='#rescue'&&!body.startsWith('<div class=rescue>'))history.rep
 if(location.hash==='#islands'&&!body.startsWith('<div class="voyage">'))history.replaceState(null,'',location.pathname+location.search)
 if((n!==6&&location.hash.startsWith('#security'))||(['#cards','#switch'].includes(location.hash)&&!body.startsWith('<div class=fc>')))history.replaceState(null,'',location.pathname+location.search)
 
-main.innerHTML=Layout.render(n,h,body,section)+'<div id=pathContext>'+Trail.context()+'</div>'+body+'<div id=pathEnd>'+Trail.footer()+'</div>'+(!local?'<p>Storage unavailable. Progress lasts this session.</p>':'')
-scrollTo(0,0);park()}
+main.innerHTML=Layout.render(n,h,body,section)+'<div id=pathContext>'+Trail.context()+'</div>'+body+'<div id=pathEnd>'+Trail.footer()+'</div>'+(!local?'<p>Browser storage unavailable. Check sync in Progress before closing.</p>':'')
+scrollTo(0,0);park();window.parkSync?.rendered()}
 function domainRow(d){let a=group(d),n=a.filter(l=>done(l.i)).length;return row(d+1,domains[d],a.length+' lessons · '+weights[d]+'% of exam','showDomain('+d+')','<span class=stat><small>'+n+' / '+a.length+'</small>'+track(n,a.length)+'</span>')}
 function home(){Trail.show()}
 function playground(){
@@ -65,12 +66,23 @@ function stats(){page(3,'Progress',Layout.progress(),4)}
 function practice(){page(2,'Practice',Layout.practiceHub(),3)}
 let queue,pos,score,origin,wrong,locked
 function quizFor(i){let qs=lessons[i].qs;quiz(Trail.isLesson(i)&&!done(i)?qs.filter(q=>!state.done.includes(q.key)):qs,i)}
-function quiz(a,i=-1){queue=a;pos=score=0;origin=i;wrong=[];question()}
+function quiz(a,i=-1){queue=a;pos=score=0;origin=i;wrong=[];saveQuick();question()}
+function saveQuick(){
+ if(pos===queue.length)delete state.quick
+ else state.quick={ids:queue.map(q=>q.key),at:pos,score,origin,wrong:wrong.map(q=>q.key)}
+ save()
+}
+function resumeQuick(){
+ const q=state.quick
+ if(!q)return practice()
+ queue=q.ids.map(i=>bank[i]);pos=q.at;score=q.score;origin=q.origin;wrong=q.wrong.map(i=>bank[i])
+ question()
+}
 function question(){
 if(pos===queue.length){let n=origin+1;page(2,'Round complete','<div class=card>'+pixel(6,55)+'<h2>'+score+' / '+pos+' correct</h2><p>'+(wrong.length?'Review the explanations and try those again.':'All clear. Ready for the next step?')+'</p>'+ (wrong.length?btn('Retry missed','quiz(wrong,origin)'):Trail.isLesson(origin)?'':origin>=0&&n<25?btn('Next lesson','lesson('+n+')'):btn('More practice','practice()'))+back('Today','home()')+'</div>'+(wrong.length?Review.entry():'')+wrong.map(q=>'<details><summary>'+Coach.ask('n'+q.key,q.ask)+'</summary><p>'+q.a[0]+' · '+Coach.why('n'+q.key,q.why)+'</p></details>').join(''));return}
 locked=false;let q=queue[pos];page(2,'Knowledge check',back(origin<0?'Practice':'Lesson',origin<0?'practice()':'lesson('+origin+')')+'<div class=card><div class=tag>'+ (pos+1)+' / '+queue.length+' · Objective '+lessons[q.i].id+'</div>'+track(pos,queue.length)+'<h2 class=section>'+Coach.ask('n'+q.key,q.ask)+'</h2>'+shuffle([0,1,2]).map(j=>btn(q.a[j],'answer('+j+',this)','option')).join('')+'<div id=feedback></div></div>')}
 function answer(j,b){if(locked)return;locked=true;let q=queue[pos++];document.querySelectorAll('.option').forEach(e=>{e.disabled=true;if(e.textContent===q.a[0])e.classList.add('good')})
-if(j){wrong.push(q);b.classList.add('bad');if(!state.miss.includes(q.key))state.miss.push(q.key)}else{score++;if(!state.done.includes(q.key))state.done.push(q.key);state.miss=state.miss.filter(k=>k!==q.key)}save();$('.chip').innerHTML=Cards.badgeIcon()+' '+parkXP()+' XP';$('#feedback').innerHTML='<div class="'+(j?'bad':'good')+'"><b>'+(j?'Answer · '+q.a[0]:'Correct!')+'</b><br>'+Coach.why('n'+q.key,q.why)+'</div>'+btn(pos===queue.length?'See results':'Next question','question()');$('#feedback').scrollIntoView({block:'nearest'})}
+if(j){wrong.push(q);b.classList.add('bad');if(!state.miss.includes(q.key))state.miss.push(q.key)}else{score++;if(!state.done.includes(q.key))state.done.push(q.key);state.miss=state.miss.filter(k=>k!==q.key)}saveQuick();$('.chip').innerHTML=Cards.badgeIcon()+' '+parkXP()+' XP';$('#feedback').innerHTML='<div class="'+(j?'bad':'good')+'"><b>'+(j?'Answer · '+q.a[0]:'Correct!')+'</b><br>'+Coach.why('n'+q.key,q.why)+'</div>'+btn(pos===queue.length?'See results':'Next question','question()');$('#feedback').scrollIntoView({block:'nearest'})}
 let mode,source,step,run,story,scenario
 function lab(i,from=-1){Trail.follow('l'+i);mode=i;source=from;step=0;page(1,labs[i],(Trail.isGuided()?'':back(from<0?'All labs':'Return to lesson',from<0?'list()':'lesson('+from+')'))+Coach.block('l'+i)+guide(...labTips[i])+ (i===1?info('Try a subnet diagram',prefixPicture()):'')+'<div class=card id=work></div><div id=result></div>');[packet,subnet,route,vlan,wifi,recover,gate,desk,power,ports][i]()}
 function finish(ok,msg){let first=!state.labs.includes(mode);if(ok&&first){state.labs.push(mode);save();$('.chip').innerHTML=Cards.badgeIcon()+' '+parkXP()+' XP'}

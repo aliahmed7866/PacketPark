@@ -174,3 +174,27 @@ article header .chip{flex:none}
 @media(prefers-reduced-motion:reduce){
  :is(.studyTabs,.spTabs,.passNav,aside nav) button:active,article.hub button:active{transform:none}
 }
+
+/* Profile progress and its recovery actions use the same inset on both surfaces. */
+#passDialog .studySync,article .studySync{
+ display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;
+ gap:10px;padding:12px var(--row-inset,var(--row-pad));margin:0 0 12px;
+ border:1px solid #c2e1dc;background:#edf9f6;border-radius:16px;color:#115f56;text-align:left
+}
+.studySync>svg{display:block;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#passDialog .studySync strong,article .studySync strong{display:block;font-weight:740;font-size:16px;letter-spacing:-.02em;line-height:1.3}
+#passDialog .studySync small,article :is(.studySync,.studyCopies) small{
+ display:block;line-height:1.4;font-size:13px;margin:3px 0 0;color:#425976;overflow-wrap:anywhere
+}
+#passDialog .studySync[data-state=warn],article .studySync[data-state=warn]{border-color:#efdaa9;background:#fff8e8;color:#844413}
+#passDialog .studySync button,article :is(.studySync,.studyCopies) button{
+ padding:9px 12px;width:auto;min-width:52px;min-height:44px;color:#0c5c55;background:white;
+ border:1px solid #c4dfdb;border-radius:12px;font-size:14px;margin:0;box-shadow:none;font-weight:720
+}
+.studySync button:disabled{opacity:.65}
+article .studyCopies{background:#fff;border:1px solid #d9e3ee;border-radius:17px;padding:5px var(--row-pad);margin-top:14px}
+article .studyCopies>div{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #d9e3ee}
+article .studyCopies>div>span{min-width:0;flex:1;font-weight:700}
+article .studyCopies>button:last-child{margin-bottom:12px}
+article .studyCopies p{font-size:14px;line-height:1.5}
+@media(max-width:365px){#passDialog .studySync,article .studySync{gap:8px;grid-template-columns:21px minmax(0,1fr) auto}.studySync>svg{width:21px;height:21px}}

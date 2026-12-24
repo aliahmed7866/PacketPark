@@ -1,5 +1,4 @@
-// Preferences follow the signed-in pass. Only the target is synchronised.
-// Streaks, earned stars, lessons and answers stay in the existing local journal.
+// The daily target has a separate revision and takes precedence over journal copies.
 window.parkGoals=(()=>{
  const journal=state.trail,member=window.parkMember
  const choices=[

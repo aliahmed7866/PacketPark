@@ -4,7 +4,7 @@ An interactive study lab for Network+ N10-009, Security+ SY0-801, Terraform Asso
 
 ## Security+
 
-[Start Security+](https://packetpark.pages.dev/#secplus) for 27 introductory lessons across all five SY0-801 domains. Each has three depths, key terms, a teach-back prompt, a check and links to related material. The track has its own map and leaves the original 92 level IDs intact. Progress belongs to each profile on the current browser.
+[Start Security+](https://packetpark.pages.dev/#secplus) for 27 introductory lessons across all five SY0-801 domains. Each has three depths, key terms, a teach-back prompt, a check and links to related material. The track has its own map and leaves the original 92 level IDs intact. Progress belongs to each profile across linked devices.
 
 [Five simulations](https://packetpark.pages.dev/#secplus/labs) cover change control, AI, recovery, edge log analysis and risk. [Practice](https://packetpark.pages.dev/#secplus/practice) draws on 108 original cases separate from the 27 checks. A 37-minute mini mock draws 37 items, distributed 6, 9, 7, 10 and 5 by domain. Its timer continues after you leave. Revisit missed or flagged questions after submission. Scores are for study only. Consult the [official objectives](https://assets.ctfassets.net/82ripq7fjls2/6TYWUym0Nudqa8nGEnegjG/efe4d00ab0b7980a594b83edf67db802/CompTIA_Security__SY0-801_Exam_Objectives__2.0_.pdf) for full scope.
 
@@ -17,11 +17,11 @@ Open [Labs → Simulator arcade](https://packetpark.pages.dev/#sims). Each new l
 - Trace separate HTTPS connections in [Two locks, one photo](https://packetpark.pages.dev/#sims/locks). Read the evidence in [Who sent the 403?](https://packetpark.pages.dev/#sims/denied), then distinguish sign-in and permission in [Can I deploy?](https://packetpark.pages.dev/#sims/access).
 - In [Pick the next hop](https://packetpark.pages.dev/#sims/routes), compare a specific network, a broader route and a default. Then revisit the two clocks below.
 
-All examples are local simulations. They use no credentials and issue no infrastructure requests. Checkmarks and stars are stored per profile in the current browser and count separately from course completion and XP. The diagrams support reduced motion. Run `node tests/sims.cjs` to check all 96 combinations, the eight goals, 40 predictions, saved progress and course links.
+All examples are local simulations. They use no credentials and issue no infrastructure requests. Checkmarks and stars are stored per profile and count separately from course completion and XP. The diagrams support reduced motion. Run `node tests/sims.cjs` to check all 96 combinations, the eight goals, 40 predictions, saved progress and course links.
 
 ## Review and experiment
 
-[Review queue](https://packetpark.pages.dev/#review) brings together missed and flagged questions from Network+, Security+, Terraform and the application tests. Choose up to five at a time across subjects or expand a subject for a focused round. Each round saves your place and the order of the options on this profile in this browser. If you guessed, select **Keep for review** before checking. A correct answer without that selection clears the question. The original test score stays intact. Review holds back questions in unsubmitted test attempts. Flashcards follow a separate schedule.
+[Review queue](https://packetpark.pages.dev/#review) brings together missed and flagged questions from Network+, Security+, Terraform and the application tests. Choose up to five at a time across subjects or expand a subject for a focused round. Each round saves your place and the order of the options on this profile. If you guessed, select **Keep for review** before checking. A correct answer without that selection clears the question. The original test score stays intact. Review holds back questions in unsubmitted test attempts. Flashcards follow a separate schedule.
 
 [Two clocks, one shop](https://packetpark.pages.dev/#clocks) is a fictional shop migration with six predictions. Try the experiment at 12:01. Change only the DNS lookup, then only the cached photo. Notice how a customer can reach the new address and still see an old image. Every test restarts from noon. A saved DNS record has 120 seconds left and the edge response has 300. This single-edge simulation excludes browser caching, prefetch and stale serving. It makes no live configuration changes. The extra exercise tracks solved predictions separately from the 124 course steps.
 
@@ -33,7 +33,7 @@ Run `node tests/practice.cjs` from the repository root to exercise the 372 exist
 
 [Network+ exam room](https://packetpark.pages.dev/#exam) includes 80 scenarios across 25 objectives and four multi-step tickets. The 15-minute set samples two scenarios per domain and two tickets. The [Security+ practice room](https://packetpark.pages.dev/#secplus/practice) has four practice cases per objective. Each room has an untimed five-question mix and a **Practise by domain or topic** menu.
 
-Timed and short sets prioritise fewer previous answers within each domain. Topic and domain sessions include the full selected set. A submitted blank counts against the score and enters review but stays fresh for selection. Counts belong to each browser profile. Older Network+ profiles retain their recorded attempts. Earlier Security+ builds kept individual choices only for the last submission, so earlier aggregate scores stay visible but cannot reconstruct a complete per-question history.
+Timed and short sets prioritise fewer previous answers within each domain. Topic and domain sessions include the full selected set. A submitted blank counts against the score and enters review but stays fresh for selection. Counts belong to each learner profile. Older Network+ profiles retain their recorded attempts. Earlier Security+ builds kept individual choices only for the last submission, so earlier aggregate scores stay visible but cannot reconstruct a complete per-question history.
 
 The [CertBase directory](https://github.com/certbasepro/comptia-certification-questions) was a reference for comparing catalogue scope. The additions are original exercises mapped to Packet Park’s N10-009 and SY0-801 lessons. No CertBase questions or external requests are needed. Run `node tests/catalogue.cjs` for coverage, ID stability, sampling, scoring and profile tests.
 
@@ -45,19 +45,29 @@ Only the owner can create or manage guests. Access management requires a success
 
 - **Create a guest profile** lets you choose a name and avatar. Share the single-use link and give the six-digit setup PIN separately, for example by phone. Both expire after three minutes. Five incorrect attempts disable the pass. Anyone with both can activate it without another approval. The guest chooses a different private PIN on their own device and is signed in immediately. The owner can prepare several passes at once. Closing the profile panel hides the credentials. Cancel and reissue any lost pass.
 - **Invite with manual approval** sends a single three-minute link. The guest opens it in a regular browser, optionally enters a display name and taps **Request access**. A checked link is still unused until the guest sees **Request sent** with an eight-character number. The owner checks that number privately and approves the device within five minutes. The guest has a further five minutes on that same browser to choose their own PIN. They can edit their name and avatar after joining. Creating another manual link cancels the previous unused manual link.
-- Open **Guests** and search by name or short pass ID. Expand an active pass to update its name or avatar while keeping the same PIN, device and progress. You can also revoke access there. Each browser profile can hold one active pass. Learning data is stored per member ID on that browser. A new guest pass has a new ID and does not restore old progress.
+- Open **Guests** and search by name or short pass ID. Expand an active pass to update its name or avatar while keeping the same PIN, device and progress. You can also revoke access there. Each browser profile can hold one active pass. Learning data is stored per member ID. A new guest pass has a new ID and does not restore old progress.
 
-Use a personal browser profile. Clearing cookies loses the device pass. Guests need a new invitation after revocation. The owner can import the old local progress on their original browser. Progress and study notes are stored locally without encryption. Do not use sensitive data. The access controls cover this hosted app, not previously published source or copies.
+Use a personal browser profile. Clearing cookies loses the device pass. Guests need a new invitation after revocation. The original owner can import pre-profile progress from the original browser. Linked devices keep local copies of learning data, including notes, in browser storage. Do not use sensitive data. The access controls cover this hosted app, not previously published source or copies.
 
 ## Use one profile on multiple devices
 
 1. On a device where you are signed in, open **Avatar → Settings → Devices → Add a device**. Confirm your existing six-digit PIN and tap **Get code**. Older profiles need to upgrade their PIN first.
 2. On the new device, open [Packet Park](https://packetpark.pages.dev/) in a regular browser or the installed app and tap **Link this device**. Enter the 12-character code and the same PIN. Give the device a name and choose how long to stay signed in.
-3. Tap **Link and sign in**. Both devices can stay signed in. The profile, avatar, role and daily goal are shared. Lesson progress, scores, notes and streaks stay local to each browser.
+3. Tap **Link and sign in**. Both devices can stay signed in. The profile, avatar, role, daily goal and study record follow you to the new device.
 
 Keep the code and PIN private. A device code expires after three minutes, five attempts, cancellation or its first successful use. Only one code is current per profile. Replacing the code or ending the issuing session invalidates it. A code links a device to your own profile, including its permissions. Guests need their own invitation from the owner.
 
-**Devices** lists linked browsers and their sign-in state. **Lock now** ends the current session. **Remove** requires your PIN and withdraws the other browser’s pass. Changing your PIN removes all other devices. Revoking a guest ends access on every device. These actions leave locally stored learning data intact. If you clear cookies, use another linked browser to get a new code. A PIN alone cannot restore a lost pass.
+**Devices** lists linked browsers and their sign-in state. **Lock now** ends the current session. **Remove** requires your PIN and withdraws the other browser’s pass. Changing your PIN removes all other devices. Revoking a guest ends access on every device. These actions leave local learning data on that device. If you clear cookies, use another linked browser to get a new code. A PIN alone cannot restore a lost pass.
+
+### Bring your progress across
+
+Open each browser and installed app you used to study, online and signed in to the same profile. Check **Progress** or **Avatar → Settings** for **Progress synced** on each one. Wait for this message before clearing any site data. Original saves stay in their browsers as recovery copies. A new guest invitation creates a separate profile.
+
+Completed lessons, lab work, Delivery Manager tickets, XP, streaks, drills, saved notes, mock results, review queues, flashcard schedules and unfinished rounds sync automatically. Short Network+ and Terraform quizzes resume in **Practice**. Timed tests keep their original deadlines. Video position and unsubmitted flashcard guesses stay on the current screen.
+
+When both devices are open, updates arrive with the normal access check or when you return to the app. You can tap **Sync** to check immediately. Open lessons update when you return to a main tab so you can finish what you are doing. In **Progress → Backups** you can switch between conflicting notes or unfinished attempts, or export your own study record. Use fictional case notes only and keep exports private.
+
+If a connection drops, leave browser data intact. Unlock the same profile online to retry. When browser storage is unavailable, keep the app open until it confirms an online save. If a save needs attention, export a copy before closing.
 
 ## Access request alerts
 
@@ -69,7 +79,7 @@ For optional background delivery use **Guests → Phone alerts → Enable phone 
 
 Tap your avatar to see XP, completed levels, streak and stamps. Pick one of four pass colours or tap a milestone to learn how to earn it. Use **Daily goal → Change** under **My pass** or **Settings** to adjust your target. **Settings** also contains the name, avatar and PIN controls.
 
-Start **Stamp Trail** from your pass or Practice. Each of the 16 routes awards a stamp once you answer all its questions correctly. Missed questions return with shuffled choices. Use **Study this topic** for a refresher. The current round and stamps are saved locally per profile. These practice rounds do not affect mock test scores.
+Start **Stamp Trail** from your pass or Practice. Each of the 16 routes awards a stamp once you answer all its questions correctly. Missed questions return with shuffled choices. Use **Study this topic** for a refresher. The current round and stamps are saved per profile. These practice rounds do not affect mock test scores.
 
 The 79 original scenarios include one for each of the 25 numbered [Network+ N10-009 objectives](https://assets.ctfassets.net/82ripq7fjls2/113XqW3JHT7AlIU33M63I0/af42da2af7383a38f318bad10aa9afbd/Network_Plus_N10-009_Exam_Objectives.pdf), one for each of the 37 [Terraform Associate 004 sub-objectives](https://developer.hashicorp.com/terraform/tutorials/certification-004/associate-review-004), and 17 for applied work including [Akamai Delivery Manager](https://techdocs.akamai.com/delivery-mgr/docs/welcome), automation and defensive testing. The tests check the objective IDs and lesson links. Use the chapters, labs and mock tests for deeper practice.
 
@@ -80,7 +90,7 @@ The 79 original scenarios include one for each of the 25 numbered [Network+ N10-
 - **Mac** · In Safari on macOS Sonoma or later, choose **Share → Add to Dock → Add**.
 - **Android** · After unlocking in Chrome, tap **Install app** and follow Chrome’s prompts.
 
-[iOS and iPadOS 17.2 or later](https://webkit.org/blog/14787/webkit-features-in-safari-17-2/) can copy the sign-in cookies when you install. Local study progress stays in the original browser. The installed app has separate storage. For consistent progress, keep using one place to study. If the installed copy is unlinked, tap **Link this device** and generate a code in the original browser. If both contexts inherited the same pass, they share one session and lock together. On iPhone or iPad, optional owner alerts require the installed app and iOS or iPadOS 16.4 or later. See [Apple’s Home Screen instructions](https://support.apple.com/guide/iphone/iphea86e5236/ios).
+[iOS and iPadOS 17.2 or later](https://webkit.org/blog/14787/webkit-features-in-safari-17-2/) can copy the sign-in cookies when you install. Safari and the installed app have separate storage. Open each once while signed in to import older work. If the installed copy is unlinked, tap **Link this device** and generate a code in the original browser. If both contexts inherited the same pass, they share one session and lock together. On iPhone or iPad, optional owner alerts require the installed app and iOS or iPadOS 16.4 or later. See [Apple’s Home Screen instructions](https://support.apple.com/guide/iphone/iphea86e5236/ios).
 
 Run `node tests/safari.cjs`, `node tests/install.cjs` and `node tests/access.mjs` for simulated browser behaviour, Home Screen access, install metadata and pass checks. The final system Share menu and alert delivery need an Apple device to verify.
 
@@ -116,17 +126,17 @@ The audio build uses [Kokoro ONNX](https://github.com/thewh1teagle/kokoro-onnx) 
 
 ## Daily learning
 
-[Today](https://packetpark.pages.dev/) starts in the original chapter order. Start a step in a course or work scenario and Today will remember your choice for that profile in this browser. Browsing another outline keeps your place. Finish a step to move forward, then return to earlier gaps. To reset the order, go to **Courses → Original chapter map → Follow the original order**.
+[Today](https://packetpark.pages.dev/) starts in the original chapter order. Start a step in a course or work scenario and Today will remember your choice for that profile. Browsing another outline keeps your place. Finish a step to move forward, then return to earlier gaps. To reset the order, go to **Courses → Original chapter map → Follow the original order**.
 
 [Courses](https://packetpark.pages.dev/#chapters) groups 124 steps into seven courses. There are three certification courses ([Network+](https://packetpark.pages.dev/#course/network), [Security+](https://packetpark.pages.dev/#course/security) and [Terraform Associate](https://packetpark.pages.dev/#course/terraform)) and four practical courses ([Akamai edge](https://packetpark.pages.dev/#course/edge), [Delivery Manager](https://packetpark.pages.dev/#course/delivery), [Security investigations](https://packetpark.pages.dev/#course/desk) and [Testing & release](https://packetpark.pages.dev/#course/testing)). Search across courses, lessons and labs, or open an outline for related animations and practice.
 
 [Work scenarios](https://packetpark.pages.dev/#routes) connect the same activities across subjects. Investigate a [checkout failure](https://packetpark.pages.dev/#route/checkout), [release a cache rule](https://packetpark.pages.dev/#route/release), or practise incident recovery, identity and automation. Each step explains what to look for. Completing a shared activity counts everywhere it appears and awards completion credit once.
 
-On the first visit to **Today**, a new learner picks a daily goal. Choose **Learn** for one new step, **Review** for five different flashcards, or **Stretch** for both. Security+ lessons and field labs count too. The target follows your signed-in profile. Today shows the next step and progress counters. Open your avatar and select **My pass → Daily goal → Change** to edit it. Changing your target preserves earned stars. Progress and streaks stay in the current browser for each profile. A day ends at local midnight. Missing a day resets your streak and preserves completed work.
+On the first visit to **Today**, a new learner picks a daily goal. Choose **Learn** for one new step, **Review** for five different flashcards, or **Stretch** for both. Security+ lessons and field labs count too. The target follows your signed-in profile. Today shows the next step and progress counters. Open your avatar and select **My pass → Daily goal → Change** to edit it. Changing your target preserves earned stars. Progress and streaks sync across linked devices. A day ends at local midnight. Missing a day resets your streak and preserves completed work.
 
 [**Labs**](https://packetpark.pages.dev/#labs) groups Akamai edge, Terraform and automation, Security desk and the ten Network+ simulations. [Free play](https://packetpark.pages.dev/#free) includes Packet Express, Packet Islands and Trace Rescue.
 
-[**Practice**](https://packetpark.pages.dev/#practice) separates flashcards and short quizzes from exam practice. [**Progress**](https://packetpark.pages.dev/#progress) shows your week, completed activities and scores for this profile and browser.
+[**Practice**](https://packetpark.pages.dev/#practice) separates flashcards and short quizzes from exam practice. [**Progress**](https://packetpark.pages.dev/#progress) shows your week, completed activities and scores for this profile.
 
 ## Understanding a level
 
@@ -142,7 +152,7 @@ Run `node tests/refine.cjs` to check the 92 examples, 112 simplified study quest
 
 Each of the 92 levels and two additional Akamai workshops has a pair of original scenarios. Open **Read the clues**, decide from the evidence and tap **Change one clue**. Compare both outcomes and explain why the answer changed. **Take it further** reveals the technical principle and a reference for further study. Chapter search includes these examples.
 
-In [Practice](https://packetpark.pages.dev/#practice), choose **Read the clues** for five short cases. Rounds prioritise missed decisions, then less-practised topics, favouring your current chapter and completed levels when tied. Each round is saved on this device. Expand the everyday example for a hint and use the results to jump back to a lesson. This optional practice does not change your XP or count as an exam or level pass.
+In [Practice](https://packetpark.pages.dev/#practice), choose **Read the clues** for five short cases. Rounds prioritise missed decisions, then less-practised topics, favouring your current chapter and completed levels when tied. Each round is saved to your profile. Expand the everyday example for a hint and use the results to jump back to a lesson. This optional practice does not change your XP or count as an exam or level pass.
 
 ## Packet Express
 
@@ -152,7 +162,7 @@ Tap the four illustrated stops in Free play. Follow a photo request through DNS,
 
 [Play the daily mystery](https://packetpark.pages.dev/#rescue) or choose one of eight simulated customer incidents. Compare evidence across DNS, browser TLS, edge and origin, select a diagnosis and a response, then verify the outcome. Open the field guide for a free lead. Best scores count once per mystery, up to 24 stars or 240 XP. The progress page shows the last seven days and XP by activity.
 
-The learning path recommends a next step based on unfinished tests, due cards and corrections. Progress stays in the browser. Previously saved Delivery Manager tickets count when their stored step shows verification. A later ticket no longer grants earlier ones.
+The learning path recommends a next step based on unfinished tests, due cards and corrections. Progress syncs with your profile. Previously saved Delivery Manager tickets count when their stored step shows verification. A later ticket no longer grants earlier ones.
 
 Run `node tests/refine.cjs` from the repository root to check saved progress, screen rendering, all eight mysteries, simulated releases, timers and duplicate rewards. Run all six suites with Node 24 using `for test in tests/*.cjs tests/*.mjs; do node "$test" || exit 1; done`.
 
@@ -160,11 +170,11 @@ Run `node tests/refine.cjs` from the repository root to check saved progress, sc
 
 [Set sail with Pip](https://packetpark.pages.dev/#islands). Connect matching pairs, put network events in order and sort four parcels per island. Six islands cover transport, DNS, TLS, caching, delivery changes and incident review. Collect 18 stars to open a mixed lighthouse challenge. Clear a voyage without hints or mistakes for a crown. Replays preserve the best result and each star pays 10 XP once.
 
-Sound is opt-in. Progress and outfits are saved locally. Run `node tests/islands.cjs` to exercise all three puzzle types and replay scoring.
+Sound is opt-in. Progress and outfits sync with your profile. Run `node tests/islands.cjs` to exercise all three puzzle types and replay scoring.
 
 ## Recall practice
 
-[Play the daily mix](https://packetpark.pages.dev/#cards) or try [Which switch?](https://packetpark.pages.dev/#switch). The eight decks contain 268 cards covering 75 Network+ checks, 37 Terraform prompts, 14 edge scenarios, 10 Delivery Manager prompts, 12 testing and release decisions, 12 security scenarios, 27 Security+ prompts and 81 glossary terms. Save any term from the glossary. Practice answers are self-graded. The app saves ratings and deck progress locally, without storing the typed guess.
+[Play the daily mix](https://packetpark.pages.dev/#cards) or try [Which switch?](https://packetpark.pages.dev/#switch). The eight decks contain 268 cards covering 75 Network+ checks, 37 Terraform prompts, 14 edge scenarios, 10 Delivery Manager prompts, 12 testing and release decisions, 12 security scenarios, 27 Security+ prompts and 81 glossary terms. Save any term from the glossary. Practice answers are self-graded. The app saves ratings and deck progress to your profile, without storing the typed guess.
 
 Misses return once per round and again the next day. Correct recalls on scheduled days progress through 1, 3, 7, 14 and 30 days. These are product defaults, not a proven optimal schedule. The day changes at local midnight. Early practice cannot extend the interval. The game contrasts similar concepts in six untimed turns. Review the difference after each decision.
 
@@ -175,7 +185,7 @@ Design references include the [IES learning practice guide](https://ies.ed.gov/n
 [Open the live desk](https://packetpark.pages.dev/#security) or [filter the practice logs](https://packetpark.pages.dev/#security/logs). All events and identities are fictional. Keep work data and secrets out of your notes.
 
 - Choose two supporting records, decide how to respond and verify the result across 12 simulated incidents.
-- Compare your handover with the worked example. Drafts stay in this browser and can be exported as text.
+- Compare your handover with the worked example. Drafts sync with your profile and can be exported as text.
 - Review assisted cases the next UTC day. A clean first run schedules review in three days and a clean repeat in seven.
 - Run `node tests/security.cjs` from the repository root to check the case logic and log answers.
 
@@ -184,6 +194,8 @@ Design references include the [IES learning practice guide](https://ies.ed.gov/n
 This is a Cloudflare Pages Direct Upload project. Never publish the static directory on its own. The access check runs in `access/worker.mjs` as the Pages advanced-mode module (`_worker.js`) for every route. The production binding `ACCESS` points to D1 with `access/schema.sql`. Both environments must fail closed. Only production on the configured hostname is supported. Deploy all dist assets and the Worker together, then verify the unauthenticated gate. A GitHub push alone does not deploy anything.
 
 Before upgrading to multiple devices, apply the additive statements in `access/schema.sql` starting with `linked_devices` through the last trigger, including the `park_passes` view. They retain original passes, PIN verifiers and sessions. Test with `node tests/access.mjs` and `node tests/safari.cjs`. This migration is separate from any optional guest reservation.
+
+Before releasing cross-device progress, apply only the additive `CREATE TABLE IF NOT EXISTS learning_progress` statement at the end of `access/schema.sql` on an existing up-to-date installation. This adds one versioned document per member in the existing ACCESS database. It leaves existing profiles and goals in place. The Worker checks the live session and expected revision for every update. The progress request limit is 768 KiB. Run `node tests/progress.mjs` with Node 22.13+ for migration, conflicts, interrupted transfers, access control, and multi-device resumption using SQLite and the real Worker.
 
 Apply the `CREATE TABLE IF NOT EXISTS learning_goals` statement in `access/schema.sql` to the bound database before deploying the updated worker. Existing browsers import the saved target once, including the old default of Learn. An existing profile preference takes priority. Run `node tests/goals.cjs` and `node tests/access.mjs` to test migration, editing and access.
 

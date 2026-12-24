@@ -184,7 +184,7 @@ const Clues=(()=>{
  function draw(){
   const {rows,at}=book.run,{k,v,choice}=rows[at]
   const intro=back('Practice','Layout.go(3)')+'<div class=clueMark>Case '+(at+1)+' of 5 · '+htmlSafe(level(k).chapter.title)+'</div>'+track(at+(choice!==null?1:0),5)
-  page(2,'Read the clues',intro+'<div class="cluePanel clueRound" tabindex="-1" data-mixed="1" data-key="'+k+'" data-variant="'+v+'">'+exercise(k,v,choice,true)+'</div><p class=saveTip>Leave anytime. Your round is saved on this device.</p>')
+  page(2,'Read the clues',intro+'<div class="cluePanel clueRound" tabindex="-1" data-mixed="1" data-key="'+k+'" data-variant="'+v+'">'+exercise(k,v,choice,true)+'</div><p class=saveTip>Leave anytime. Your round syncs with your profile.</p>')
  }
  function next(){
   const r=book.run

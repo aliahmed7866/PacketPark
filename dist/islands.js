@@ -105,7 +105,7 @@ const Islands=(()=>{
  function repaint(r){
   let w=puzzle(r),j=r.done.length,complete=j===4
   $('#isField').innerHTML='<div class=isCounter><small>'+['Tap left, then its match on the right.','Tap the next step in order.','Send the parcel to one dock.'][r.stage]+'</small><b>'+(r.combo>=2?'×'+r.combo+' combo':j+'/4')+'</b></div>'+[wiring,sequence,sorter][r.stage](r,w)
-  $('#isFeedback').innerHTML=(r.message?'<div class="isCoach '+r.status+'">'+r.message+'</div>':'')+
+  $('#isFeedback').innerHTML=(r.message?'<div class="isCoach '+r.status+'">'+htmlSafe(r.message)+'</div>':'')+
    (complete?'<div class=isReward>'+pixel(6,30)+'<b>'+(r.newStar?'Star earned · +10 XP':'Round clear!')+'</b>'+btn(r.stage===2?'Finish →':'Next →','Islands.advance('+r.i+')')+'</div>':
     '<div class=isHelp>'+btn('Hint','Islands.hint('+r.i+')','active')+'<small>Hints keep your stars. Go without for a crown.</small></div>')
   if(complete)$('#isFeedback').scrollIntoView({block:'nearest'})
@@ -159,7 +159,7 @@ const Islands=(()=>{
   delete journal.runs[i];save();ring([523,659,784,1047,1319])
   const next=nextStop(),topic=islandLevels[i]
   const unlocked=r.rewards||[]
-  base('Voyage complete','<div class=isFinish>'+islandArt(i,true)+'<div class=tag>'+names[i]+' · +'+r.points+' XP</div><h2>'+(perfect?'♛ Perfect voyage!':i===6?'Beacon restored!':'Three stars aboard!')+'</h2>'+rating(i)+'<p>12 moves solved · '+r.mistakes+(r.mistakes===1?' retry':' retries')+' · '+r.hints+(r.hints===1?' hint':' hints')+'</p>'+(unlocked.length?'<b>New look · '+unlocked.join(' & ')+'</b>':'')+
+  base('Voyage complete','<div class=isFinish>'+islandArt(i,true)+'<div class=tag>'+names[i]+' · +'+r.points+' XP</div><h2>'+(perfect?'♛ Perfect voyage!':i===6?'Beacon restored!':'Three stars aboard!')+'</h2>'+rating(i)+'<p>12 moves solved · '+r.mistakes+(r.mistakes===1?' retry':' retries')+' · '+r.hints+(r.hints===1?' hint':' hints')+'</p>'+(unlocked.length?'<b>New look · '+unlocked.map(htmlSafe).join(' & ')+'</b>':'')+
    '<div class=isEnd>'+btn('Back to map','Islands.map()')+btn('Replay','Islands.start('+i+')','active')+'</div></div>'+
    (i!==next?row(1,'Sail to '+names[next],next===6?'Final challenge':islandLevels[next].tag,'Islands.start('+next+')'):'')+
    (topic?row(5,topic.practice,'Try the related simulation',topic.link):Cards.entry()))

@@ -43,7 +43,7 @@ const Plus=(()=>{
   render('Security+',tab('')+hero('SY0-801 · '+levels()+' passed',u?esc(u.title):'All lessons passed',u?'Learn one idea, then make a decision.':'Apply what you know to a new case.',action)+
    (data.run?link('Resume Security+ practice →','test'):'')+
    btn('View the course with all five labs →',"Study.open('security')",'spLink')+heading('Your route','5 domains')+domainMap()+
-   Layout.fold('Study guide & references','<p>Start in any domain. Pass a lesson check for 10 XP or a lab for 30 XP, once each. Lesson checks count towards today’s learning goal. Progress stays with this profile in this browser.</p><p>Independent study material for SY0-801. Each lesson covers a numbered objective at an introductory level. Use the official outline for the full list of skills.</p>'+refs.map(([t,url])=>'<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+t+' ↗</a>').join('')),0)
+   Layout.fold('Study guide & references','<p>Start in any domain. Pass a lesson check for 10 XP or a lab for 30 XP, once each. Lesson checks count towards today’s learning goal. Progress syncs with this profile across linked devices.</p><p>Independent study material for SY0-801. Each lesson covers a numbered objective at an introductory level. Use the official outline for the full list of skills.</p>'+refs.map(([t,url])=>'<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+t+' ↗</a>').join('')),0)
  }
  function render(title,body,n=0,read=false){
   page(n,title,'<section class="sp '+(read?'spRead':'spPanel')+'">'+body+'</section>')
@@ -204,7 +204,7 @@ const Plus=(()=>{
   r.score=r.rows.filter(s=>s.a===0).length;r.timeout=!!expired(r)
   if(!r.kind){
    data.best=Math.max(data.best||0,r.score)
-   data.history=[r.score,...data.history].slice(0,5)
+   data.history=[r.score,...data.history]
   }
   data.last=r;data.run=null;save();to('results',true)
  }
@@ -229,7 +229,7 @@ const Plus=(()=>{
  }
  function progress(){
   return Layout.fold('Security+ · '+levels()+' lessons',Catalogue.summary(data,practiceCases)+heading('Field labs',data.labs.length+' / 5')+heading('Best timed mock',data.best===null?'No attempts':data.best+' / 37')+
-   (data.history.length?'<p>Recent timed scores out of 37, newest first · '+data.history.join(' · ')+'</p>':'')+
+   (data.history.length?'<p>Recent timed scores out of 37, newest first · '+data.history.slice(0,5).join(' · ')+'</p>':'')+
    link('Open Security+ →','')+link('Practice · '+data.review.length+' to revisit','practice'))
  }
  function to(path='',replace=false){

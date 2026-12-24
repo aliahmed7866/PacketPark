@@ -64,6 +64,11 @@ const Trail=(()=>{
  const cards=()=>Object.values(state.flash.record).filter(r=>r.last===day()).length
  let active=null,selected=-1,renderedDay
  let last=new Set(marks()),knownPlus=new Set(state.plus?.done||[]),knownLabs=new Set(state.plus?.labs||[])
+ function rebase(){
+  last=new Set(marks())
+  knownPlus=new Set(state.plus?.done||[])
+  knownLabs=new Set(state.plus?.labs||[])
+ }
  function snapshot(){
   const log=journal.days[day()],earned=(log?.keys.length||0)+(log?.plus?.length||0)+(log?.plusLabs?.length||0),n=cards()
   const course=Study.focus(),l=course?Study.next(course):next()
@@ -246,6 +251,6 @@ const Trail=(()=>{
   if(active&&active.key!==key)active=levels.find(l=>l.key===key)||null
   return active
  }
- return {show,map,decks,launch,go,choose,follow,isReview:()=>active==='daily',context,footer,sync,summary,topics,leave,chapters,levels,next,snapshot,streak,isTopic:i=>active?.key==='t'+i,isLesson:i=>active?.key==='n'+i,isGuided:()=>!!active||!!Study.current()}
+ return {show,map,decks,launch,go,choose,follow,rebase,isReview:()=>active==='daily',context,footer,sync,summary,topics,leave,chapters,levels,next,snapshot,streak,isTopic:i=>active?.key==='t'+i,isLesson:i=>active?.key==='n'+i,isGuided:()=>!!active||!!Study.current()}
 })()
 window.parkJourney=Trail

@@ -171,7 +171,7 @@ async function linkHere(){
   '<form id="connectForm"><label>One-time device code<input id="deviceCode" required maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX XXXX XXXX"></label>'+
   pin('devicePin','Your existing 6-digit PIN','current-password')+
   '<label>Device name<input id="deviceLabel" maxlength="24" required autocomplete="off"></label>'+sessionChoice()+
-  '<p class="deviceHint">Your profile and daily goal are shared. Lessons, notes and scores stay in each browser.</p>'+
+  '<p class="deviceHint">Your lessons, notes, scores and daily goal sync automatically when you link the same profile.</p>'+
   submit('Link and sign in')+'</form>'+button('linkBack','Back'))
  const field=$('deviceCode')
  $('deviceLabel').value=browserLabel()
@@ -320,7 +320,7 @@ function inviteFromApp(){
  action('again',()=>location.reload())
 }
 function claim(){
- draw(inviteHeader('Activate your profile','Use the setup PIN sent separately by the owner. This pass activates directly without an approval request.')+'<form id="activate">'+pin('setupPin','One-time setup PIN','one-time-code')+'<hr><p>Choose a different PIN for future visits. Keep it private.</p>'+pinSet+sessionChoice()+submit('Activate and start learning →')+'</form><small>Your pass and progress stay here.</small>'+inviteFooter())
+ draw(inviteHeader('Activate your profile','Use the setup PIN sent separately by the owner. This pass activates directly without an approval request.')+'<form id="activate">'+pin('setupPin','One-time setup PIN','one-time-code')+'<hr><p>Choose a different PIN for future visits. Keep it private.</p>'+pinSet+sessionChoice()+submit('Activate and start learning →')+'</form><small>Your progress syncs with this profile.</small>'+inviteFooter())
  wirePins()
  $('activate').onsubmit=act(async()=>{
   const code=$('setupPin').value,pin=readPin(),stay=$('stay').value
@@ -511,16 +511,17 @@ function profile(security=false){
  const goalLink='<button type="button" class="goalLink" aria-haspopup="dialog" aria-controls="goalDialog"><span><strong>Daily goal</strong><small></small></span><b>Change</b></button>'
  const overview='<section id="me">'+goalLink+(book?book.pass()+theme:'')+'<div id="awards">'+(book?book.awards():'')+'</div>'+button('custom','Edit my name & avatar')+'</section>'
  const pinForm=passFold('editPin',user.legacy?'Switch to 6 digits':'Change PIN','<p>Changing your PIN removes every other device. Link them again with the new PIN.</p><form id="security">'+pin('oldPin','Current PIN','current-password',user.legacy)+pinSet+submit('Update my PIN')+'</form>')
- const settings='<section id="settings" hidden>'+goalLink+devicesPanel+'<form id="edit">'+badgeForm+submit('Save changes')+'</form>'+pinForm+'<p>Progress is saved separately in this browser. Clearing site data removes it. To change how long you stay signed in, lock and choose a duration when you return.</p></section>'
+ const settings='<section id="settings" hidden>'+goalLink+(window.parkSync?.panel()||'')+devicesPanel+'<form id="edit">'+badgeForm+submit('Save changes')+'</form>'+pinForm+'<p>Open Packet Park once on each older device to bring its progress across. Wait for “Progress synced” before clearing any browser data. To change how long you stay signed in, lock and choose a duration when you return.</p></section>'
  dialog.innerHTML='<div class="pad"><div class="profileTop">'+banner+nav+'</div>'+warn+overview+(owner?'<section id="club" hidden></section>':'')+settings+'<div class="stayRow"><small id="sessionEnd"></small>'+button('signout','Lock now')+'</div></div>'
  $('myName').textContent=user.name
  window.parkGoals?.bindProfile(dialog)
+ window.parkSync?.paint()
  updateCount(waiting)
  showExpiry(user.deadline)
  $('close').onclick=()=>dialog.close()
  $('close').setAttribute('aria-label','Close profile')
  $('close').innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>'
- action('signout',async()=>{await api('lock');invite=null;lose()})
+ action('signout',async()=>{await window.parkSync?.flush();await api('lock');invite=null;lose()})
  badges()
  wireDevices()
  function display(which){
@@ -808,6 +809,7 @@ if(!user){
    if(s.state!=='open'||s.id!==user.id)return lose()
    if(user.name!==s.name||user.badge!==s.badge)identity(s)
    window.parkGoals?.receive(s.dailyGoal)
+   window.parkSync?.observe(s.progressRevision)
    showExpiry(s.deadline)
    if(user.role==='owner'&&before===revision){
     const changed=waiting!==s.requests

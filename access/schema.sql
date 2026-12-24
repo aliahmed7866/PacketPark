@@ -33,7 +33,7 @@ CREATE TABLE IF NOT EXISTS owner_alerts (
 );
 CREATE TABLE IF NOT EXISTS invite_checks (invite_id TEXT PRIMARY KEY, checked INTEGER NOT NULL);
 
--- Only the daily target is shared by a member's signed-in browser contexts.
+-- The daily target has its own revision so a stale journal cannot change it.
 CREATE TABLE IF NOT EXISTS learning_goals (
  member_id TEXT PRIMARY KEY REFERENCES members(id) ON DELETE CASCADE,
  mode INTEGER NOT NULL CHECK(mode IN (0,1,2)),
@@ -83,3 +83,11 @@ BEGIN
  DELETE FROM linked_devices WHERE member_id=NEW.id;
  DELETE FROM device_links WHERE member_id=NEW.id;
 END;
+
+-- A single versioned study record per member, shared by their linked devices.
+CREATE TABLE IF NOT EXISTS learning_progress (
+ member_id TEXT PRIMARY KEY REFERENCES members(id) ON DELETE CASCADE,
+ revision INTEGER NOT NULL CHECK(revision>0),
+ payload TEXT NOT NULL CHECK(json_valid(payload)),
+ updated_ms INTEGER NOT NULL
+);

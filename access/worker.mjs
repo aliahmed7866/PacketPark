@@ -79,6 +79,84 @@ async function sendAlert(one,run,ttl=240){
  if([404,410].includes(res.status))await run('UPDATE owner_alerts SET endpoint=NULL WHERE owner_id=? AND endpoint=?',record.owner_id,endpoint)
  return res.ok
 }
+// Only the study document is accepted here. No credentials or account metadata.
+// Free text is limited to plain-text notes, narration choices and lab output.
+// IDs used in interactive controls must be simple tokens, even inside arrays.
+const studyFields=new Set('done miss labs edge paths incidents express exam build depth deskBook flash islands rescue examples clues trail checkpoints stamps cinema plus study revisit clocks simulators savedCopies quick'.split(' '))
+function studyRecord(data){
+ const record=x=>x&&typeof x==='object'&&!Array.isArray(x)
+ if(!record(data)||Object.keys(data).some(k=>!studyFields.has(k)))return false
+ for(const k of studyFields)if(!['paths','incidents','savedCopies','quick'].includes(k)&&!Object.hasOwn(data,k))return false
+ const scores={done:75,miss:75,labs:10,edge:4,paths:9,incidents:3,express:4,
+  'exam.seen':84,'exam.correct':84,'exam.miss':84,'build.done':17,'build.correct':37,'build.review':37,
+  'build.release.verified':9,'deskBook.drills':4,'plus.done':27,'plus.needs':27,'plus.labs':5,'plus.review':135,
+  'checkpoints.pending':100,'clocks.won':6,'stamps.won':16}
+ for(const [path,n] of Object.entries(scores)){
+  const v=path.split('.').reduce((o,k)=>o?.[k],data)
+  if(v===undefined&&['paths','incidents'].includes(path))continue
+  if(!Array.isArray(v)||v.length>n||!v.every(i=>Number.isInteger(i)&&i>=0&&i<n)||new Set(v).size!==v.length)return false
+ }
+ for(const k of Object.keys(data))if(!(k in scores)&&k!=='depth'&&!record(data[k]))return false
+ if(data.depth!=null&&![0,1,2].includes(data.depth))return false
+ if(data.trail&&!record(data.trail.days))return false
+ if(data.flash&&(!record(data.flash.record)||!record(data.flash.rounds)||!Array.isArray(data.flash.pins)))return false
+ if(!record(data.deskBook.cases)||!record(data.islands.stars)||!record(data.rescue.stars))return false
+ for(const row of Object.values(data.simulators))if(!record(row)||!Array.isArray(row.won))return false
+ for(const section of [data.deskBook.cases,data.flash.record,data.trail.days])if(!Object.values(section).every(record))return false
+ for(const section of [data.exam.runs,data.build.runs,data.build.release.cards,data.plus.history,data.rescue.days,data.revisit.recent])if(!Array.isArray(section))return false
+ const shortRound=(q,max)=>{
+  const ids=a=>Array.isArray(a)&&a.every(i=>Number.isInteger(i)&&i>=0&&i<max)
+  return record(q)&&ids(q.ids)&&ids(q.wrong)&&q.ids.length>0&&q.ids.length<=max&&
+   Number.isInteger(q.at)&&q.at>=0&&q.at<=q.ids.length&&Number.isInteger(q.score)&&q.score>=0&&q.score+q.wrong.length===q.at&&
+   (max===75?Number.isInteger(q.origin)&&q.origin>=-1&&q.origin<25:Number.isInteger(q.chapter)&&q.chapter>=-5&&q.chapter<8&&[0,7].includes(q.activity))
+ }
+ const check=(x,path,depth)=>{
+  if(path==='quick'||path==='build.practice')return shortRound(x,path==='quick'?75:37)
+  if(depth>16)return false
+  if(x===null||typeof x==='boolean')return true
+  if(typeof x==='number')return Number.isFinite(x)&&Math.abs(x)<=Number.MAX_SAFE_INTEGER
+  if(typeof x==='string'){
+   if(/^deskBook\.cases\.\d+\.note$/.test(path))return x.length<=64000
+   if(/^build\.release\.cards\.\d+\.trace\.\d+$/.test(path)||path==='cinema.voice')return x.length<=8192
+   if(/^(exam\.(active|last|runs\.\d+)\.(name|date)|flash\.rounds\.[\w-]+\.title|plus\.(run|last)\.title|islands\.runs\.\d+\.(message|rewards\.\d+)|build\.runs\.\d+)$/.test(path))return x.length<=2048
+   return /^[a-zA-Z0-9_.-]{0,100}$/.test(x)
+  }
+  if(Array.isArray(x))return x.length<=4096&&x.every((v,i)=>check(v,path+'.'+i,depth+1))
+  if(!record(x))return false
+  for(const k of Object.keys(x)){
+   if(!/^[a-zA-Z0-9_-]{1,80}$/.test(k)||k in Object.prototype||k==='prototype')return false
+   if(!check(x[k],path?path+'.'+k:k,depth+1))return false
+  }
+  return true
+ }
+ // Conflict copies must pass exactly the same rules as the original slot.
+ const {savedCopies,...live}=data
+ if(!check(live,'',0))return false
+ for(const [slot,items] of Object.entries(savedCopies||{})){
+  if(!/^(exam_last|build_lastTest|plus_last|checkpoints_last_[01]|quick|build_practice|exam_active|plus_run|build_trial|checkpoints_run|revisit_run|clues_run|rescue_run|deskBook_cases_\d+_(note|run)|flash_rounds_[\w-]+|stamps_runs_\d+|islands_runs_\d+|build_release_cards_\d+)$/.test(slot))return false
+  if(!Array.isArray(items)||items.length>256||!items.every(v=>check(v,slot.replaceAll('_','.'),0)))return false
+ }
+ return true
+}
+// Even a valid, current client must never drop earned course credit.
+function retainsCredit(old,next){
+ const at=(s,path)=>path.split('.').reduce((o,k)=>o?.[k],s)
+ const earned='done labs edge paths incidents express exam.seen exam.correct build.done build.correct build.release.verified deskBook.drills plus.done plus.labs clocks.won stamps.won'
+ for(const path of earned.split(' ')){
+  if(at(old,path)?.some(i=>!at(next,path)?.includes(i)))return false
+ }
+ for(const [key,row] of Object.entries(old.simulators)){
+  if(row.star&&!next.simulators[key]?.star)return false
+  if(row.won?.some(i=>!next.simulators[key]?.won?.includes(i)))return false
+ }
+ for(const [id,c] of Object.entries(old.deskBook.cases))if(c.done&&!next.deskBook.cases[id]?.done)return false
+ for(const k of ['islands','rescue']){
+  for(const [id,n] of Object.entries(old[k].stars))if((next[k].stars?.[id]||0)<n)return false
+ }
+ for(const [id,card] of Object.entries(old.flash.record))if(card.known&&!next.flash.record[id]?.known)return false
+ for(const [day,log] of Object.entries(old.trail.days))if(log.goal!=null&&next.trail.days[day]?.goal==null)return false
+ return true
+}
 async function handle(req,env,ctx){
  const url=new URL(req.url),p=url.pathname
  if(url.origin!==SITE)return new Response('Use packetpark.pages.dev',{status:404})
@@ -104,8 +182,13 @@ async function handle(req,env,ctx){
    const html=await source.text()
    if(!html.includes('/*PROFILE*/'))return fail()
    user.dailyGoal=await readGoal(user.id)
+   // Keep the original gate available if just the progress store is unavailable.
+   try{
+    const snapshot=await one("SELECT revision,payload FROM learning_progress WHERE member_id=?",user.id)
+    user.progress=snapshot?{revision:snapshot.revision,data:JSON.parse(snapshot.payload)}:{revision:0,data:null}
+   }catch{user.progress=null}
    const data=JSON.stringify(user).replaceAll('<','\\u003c')
-   return protect(new Response(html.replace('/*PROFILE*/','window.parkMember='+data+';'),{headers:{'Content-Type':'text/html; charset=utf-8','X-Park-View':'member'}}),true)
+   return protect(new Response(html.replace('/*PROFILE*/',()=>'window.parkMember='+data+';'),{headers:{'Content-Type':'text/html; charset=utf-8','X-Park-View':'member'}}),true)
   }
   if(!user)return err('Unlock Packet Park to continue.',401)
   if(/^\/voice-[a-z]\d{1,2}-(?:[0-5]|q|why)\.mp3$/.test(p)){
@@ -116,7 +199,7 @@ async function handle(req,env,ctx){
   return err('Unavailable',404)
  }
  if(req.method!=='POST'||!p.startsWith('/api/')||req.headers.get('Origin')!==SITE||req.headers.get('Content-Type')!=='application/json'||req.headers.get('X-Park')!=='1'||(req.headers.has('Sec-Fetch-Site')&&req.headers.get('Sec-Fetch-Site')!=='same-origin'))return err('Request refused.',403)
- if(!req.headers.has('content-length')||Number(req.headers.get('content-length'))>2048)return err('Invalid request.',413)
+ if(!req.headers.has('content-length')||Number(req.headers.get('content-length'))>(p==='/api/progress'?768*1024:2048))return err('Invalid request.',413)
  let b
  try{b=await req.json()}catch{return err('Invalid request.')}
  if(!b||typeof b!=='object')return err('Invalid request.')
@@ -133,12 +216,12 @@ async function handle(req,env,ctx){
  }
  if(p==='/api/status'){
   const u=device?await one(`SELECT id,name,badge,role,state,deadline,until_ms,session,
-   verifier='approved' AS setup,substr(verifier,1,3)<>'v2:' AS legacy,g.mode,g.revision
-   FROM park_passes AS members LEFT JOIN learning_goals g ON g.member_id=members.id WHERE device=?`,device):null
+   verifier='approved' AS setup,substr(verifier,1,3)<>'v2:' AS legacy,g.mode,g.revision,p.revision AS study_revision
+   FROM park_passes AS members LEFT JOIN learning_goals g ON g.member_id=members.id LEFT JOIN learning_progress p ON p.member_id=members.id WHERE device=?`,device):null
   if(!u||u.state==='revoked'||(u.state==='pending'&&u.until_ms<=now))return reply({state:'new'})
   const state=u.state==='pending'?(u.setup?'finish':'pending'):sid&&u.session===sid&&u.deadline>now?'open':'locked'
   const activity=state==='open'&&u.role==='owner'?await one("SELECT count(*) AS requests FROM members WHERE role='guest' AND state='pending' AND verifier<>'approved' AND until_ms>?",now):{}
-  const preference=state==='open'?{dailyGoal:u.mode==null?null:{mode:u.mode,revision:u.revision}}:{}
+  const preference=state==='open'?{progressRevision:u.study_revision||0,dailyGoal:u.mode==null?null:{mode:u.mode,revision:u.revision}}:{}
   return reply({state,...activity,...preference,name:u.name,badge:u.badge,id:u.id,role:u.role,legacy:u.legacy,until:u.until_ms,deadline:u.deadline,now})
  }
  if(p==='/api/pair'){
@@ -306,6 +389,35 @@ async function handle(req,env,ctx){
  }
  const user=await auth()
  if(!user)return locked()
+ // A foreign profile ID is only a stale-tab guard. Cookie authentication
+ // determines every query, including the recheck inside the atomic write.
+ if(p==='/api/progress'){
+  if(b.profile!==user.id)return err('Reopen your profile to sync.',403)
+  const current=async status=>{
+   const row=await one(`SELECT p.revision,p.payload FROM (${canUse}) a
+    LEFT JOIN learning_progress p ON p.member_id=a.id`,user.id,sid,device,Date.now())
+   if(!row)return locked()
+   return reply({revision:row.revision||0,data:row.payload?JSON.parse(row.payload):null},status)
+  }
+  if(Object.keys(b).length===1)return current(200)
+  if(!Number.isSafeInteger(b.revision)||b.revision<0||Object.keys(b).length!==3||!studyRecord(b.data))return err('Unsupported study data.',422)
+  if(b.revision){
+   const prior=await one('SELECT payload FROM learning_progress WHERE member_id=? AND revision=?',user.id,b.revision)
+   if(!prior)return current(409)
+   if(!retainsCredit(JSON.parse(prior.payload),b.data))return err('Missing saved achievements.',422)
+  }
+  const payload=JSON.stringify(b.data)
+  const t=Date.now()
+  const result=b.revision===0?
+   await one(`INSERT INTO learning_progress(member_id,revision,payload,updated_ms)
+    SELECT id,1,?,? FROM (${canUse}) WHERE 1 ON CONFLICT(member_id) DO NOTHING RETURNING revision`,
+    payload,t,user.id,sid,device,t):
+   await one(`UPDATE learning_progress SET payload=?,updated_ms=?,revision=revision+1
+    WHERE member_id=? AND revision=? AND EXISTS(${canUse}) RETURNING revision`,
+    payload,t,user.id,b.revision,user.id,sid,device,t)
+  // Never silently replace a newer version. The caller merges and retries.
+  return result?reply(result):current(409)
+ }
  if(p==='/api/devices'){
   const rows=(await stmt(`SELECT browser_id AS id,label,created,device=? AS current,
    session IS NOT NULL AND deadline>? AS unlocked FROM park_passes WHERE id=? AND state='active' ORDER BY current DESC,created DESC`,device,now,user.id).all()).results

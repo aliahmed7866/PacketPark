@@ -93,7 +93,9 @@ const Layout=(()=>{
   const retries=Review.entry(true)
   const tests=state.checkpoints
   const status=tests.run?'Resume your saved test':tests.pending.length?tests.pending.length+' questions to revisit':'Network+ and Terraform scenarios'
-  return '<h2 class=groupTitle>Quick practice</h2>'+retries+'<div class=tileGrid>'+
+  const resume=(q,name,action)=>q?row(6,'Continue '+name,q.at===q.ids.length?'See your results':q.at+' of '+q.ids.length+' answered',action):''
+  const rounds=resume(state.quick,'Network+ quiz','resumeQuick()')+resume(state.build?.practice,'Terraform practice','tfResumeRound()')
+  return '<h2 class=groupTitle>Quick practice</h2>'+rounds+retries+'<div class=tileGrid>'+
    tileLink(1,'Flashcards',Object.keys(state.flash.rounds).length?'Resume a round':due?due+' due for review':'Review a deck or play a game','Cards.open()')+
    quickSet()+'</div>'+
    btn('<span class="spMark spMark1">'+icon(6)+'</span><span><strong>Network+ exam room</strong><small>'+(examState.active?'Resume your session':scenarios.length+' cases · '+tickets.length+' tickets and timed practice')+'</small></span>'+icon(4),'examHub()','spTile')+
@@ -112,11 +114,11 @@ const Layout=(()=>{
  }
  function progress(){
   const network='<p>'+state.done.length+' of 75 checks passed · '+state.miss.length+' to review</p>'+track(state.done.length,75)+domains.map((_,i)=>domainRow(i)).join('')
-  return Study.progress()+Review.entry()+Trail.summary()+Plus.progress()+
+  return (window.parkSync?.panel()||'')+Study.progress()+Review.entry()+Trail.summary()+Plus.progress()+
    fold('Tests & review',Checkpoint.entry()+progressEdge()+tfRow())+
    fold('Network+ · '+count()+' of 25 lessons',network)+
    fold('Stamps, XP & rewards',StampBook.entry()+parkStrip()+Rescue.report()+Islands.banner()+Cards.entry()+'<small>Each first correct answer earns 10 XP, each first Network+ lab pass earns 30 XP and a first card recall earns 5 XP. Replays help you practise.</small>')+
-   '<p class=saveTip>Progress is saved in this browser on this device.</p>'
+   (window.parkSync?.tools()||'')
  }
  return {go,route,render,readingTools,fold,quickSearch,find,labHub,practiceHub,progress,tileLink}
 })()
