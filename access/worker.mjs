@@ -21,6 +21,11 @@ async function verifier(secret,pin,salt){
  return (pin.length===6?'v2:':'')+hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:encoder.encode(salt),iterations:100000,hash:'SHA-256'},key,256))
 }
 const goodPin=p=>typeof p==='string'&&/^\d{6}$/.test(p)&&!/(\d)\1{5}/.test(p)&&!['01234567890123456789','98765432109876543210'].some(v=>v.includes(p))&& !/^(.{1,4})\1+$/.test(p)
+// 12 symbols from a 32-character alphabet, readable in three groups.
+// The short-lived pairing proof uses the code and PIN together, never the PIN alone.
+const deviceCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>'23456789ABCDEFGHJKLMNPQRSTUVWXYZ'[x&31]).join('')
+const usableCode=s=>typeof s==='string'&&/^[23456789A-HJ-NP-Z]{12}$/.test(s)
+const codeHash=code=>sha('link-device:'+code)
 function setupCode(){
  // Rejection sampling gives each permitted six-digit code the same chance.
  let n
@@ -88,7 +93,7 @@ async function handle(req,env,ctx){
  const now=Date.now()
  const key=read(req,DEVICE),session=read(req,SESSION)
  const device=key?await sha('device:'+key):'',sid=session?await sha('session:'+session):''
- const auth=()=>device&&sid?one("SELECT id,role,name,badge,deadline,confirmed_until,substr(verifier,1,3)<>'v2:' AS legacy FROM members WHERE device=? AND session=? AND deadline>? AND state='active'",device,sid,now):null
+ const auth=()=>device&&sid?one("SELECT id,role,name,badge,deadline,confirmed_until,substr(verifier,1,3)<>'v2:' AS legacy FROM park_passes WHERE device=? AND session=? AND deadline>? AND state='active'",device,sid,now):null
  if(req.method==='GET'){
   if(p==='/setup')return asset('/')
   const user=await auth()
@@ -118,14 +123,18 @@ async function handle(req,env,ctx){
  const deviceCookie=v=>cookie(DEVICE,v,31536000)
  const end=cookie(SESSION,'',0)
  const locked=()=>err('Unlock this profile again.',401)
+ const hasPass=()=>device&&one("SELECT 1 FROM park_passes WHERE device=? AND (state='active' OR (state='pending' AND until_ms>?))",device,now)
+ const canUse="SELECT id FROM park_passes WHERE id=? AND session=? AND device=? AND state='active' AND deadline>?"
+ const validIssuer=`EXISTS(SELECT 1 FROM park_passes p WHERE p.id=device_links.member_id AND p.device=device_links.issuer
+  AND p.session=device_links.issuer_session AND p.state='active' AND p.deadline>?)`
  if(p==='/api/lock'){
-  if(sid&&device)await run('UPDATE members SET session=NULL,deadline=0,confirmed_until=0 WHERE device=? AND session=?',device,sid)
+  if(sid&&device)await db.batch(['members','linked_devices'].map(t=>stmt('UPDATE '+t+' SET session=NULL,deadline=0,confirmed_until=0 WHERE device=? AND session=?',device,sid)))
   return reply({ok:true},200,[end])
  }
  if(p==='/api/status'){
   const u=device?await one(`SELECT id,name,badge,role,state,deadline,until_ms,session,
    verifier='approved' AS setup,substr(verifier,1,3)<>'v2:' AS legacy,g.mode,g.revision
-   FROM members LEFT JOIN learning_goals g ON g.member_id=members.id WHERE device=?`,device):null
+   FROM park_passes AS members LEFT JOIN learning_goals g ON g.member_id=members.id WHERE device=?`,device):null
   if(!u||u.state==='revoked'||(u.state==='pending'&&u.until_ms<=now))return reply({state:'new'})
   const state=u.state==='pending'?(u.setup?'finish':'pending'):sid&&u.session===sid&&u.deadline>now?'open':'locked'
   const activity=state==='open'&&u.role==='owner'?await one("SELECT count(*) AS requests FROM members WHERE role='guest' AND state='pending' AND verifier<>'approved' AND until_ms>?",now):{}
@@ -144,7 +153,7 @@ async function handle(req,env,ctx){
   const named=p==='/api/invitation'&&b.named===true
   const proof=await sha((named?'guest-link:':'invite:')+b.token)
   const available="SELECT id,expires FROM invites WHERE digest=? AND expires>? AND cancelled=0 AND NOT EXISTS(SELECT 1 FROM members WHERE members.id=invites.id)"
-  const existing=device?await one('SELECT id,state,until_ms,verifier FROM members WHERE device=?',device):null
+  const existing=device?await one('SELECT id,state,until_ms,verifier FROM park_passes WHERE device=?',device):null
   if(existing&&(existing.state==='active'||(existing.state==='pending'&&existing.until_ms>now))){
    if(p==='/api/request'&&existing.state==='pending'&&existing.verifier==='requested'&&await one('SELECT id FROM invites WHERE id=? AND digest=?',existing.id,proof))
     return reply({state:'pending',id:existing.id,until:existing.until_ms,now})
@@ -178,7 +187,7 @@ async function handle(req,env,ctx){
   // The random link and the one-time code must both be present. Neither is stored in clear text.
   if(!valid(b.token)||typeof b.code!=='string'||!/^\d{6}$/.test(b.code))return err('Open the private link and enter the six-digit setup PIN.')
   if(!goodPin(b.pin)||b.pin===b.code)return err('Choose a separate private six-digit PIN. Avoid repeats and counting patterns.')
-  if(device&&await one("SELECT 1 FROM members WHERE device=? AND (state='active' OR (state='pending' AND until_ms>?))",device,now))return err('This browser is already linked.',409)
+  if(await hasPass())return err('This browser is already linked.',409)
   const digest=await sha('guest-link:'+b.token),proof=await sha('guest-code:'+b.token+':'+b.code)
   const denied=()=>err('Check the setup PIN or ask the owner for a fresh link. Codes expire after three minutes or five incorrect attempts.',403)
   // Reserve only wrong guesses. The final insert also checks the budget and expiry.
@@ -197,7 +206,7 @@ async function handle(req,env,ctx){
  if(p==='/api/owner'||p==='/api/join'){
   if(!validProfile(b)||!goodPin(b.pin))return err('Use a name and exactly six digits. Avoid repeats and counting patterns.')
   const owner=p==='/api/owner'
-  if(device&&await one("SELECT 1 FROM members WHERE device=? AND (state='active' OR (state='pending' AND until_ms>?))",device,now))return err('This browser is already linked.',409)
+  if(await hasPass())return err('This browser is already linked.',409)
   if(!owner&&!valid(b.token))return err('A fresh invitation is required.')
   const proof=owner?(await sha('pair:'+key)).slice(0,24):await sha('invite:'+b.token)
   const check=owner?"SELECT ? AS id FROM pairing WHERE code=? AND expires>? AND NOT EXISTS(SELECT 1 FROM members WHERE role='owner')":"SELECT id FROM invites WHERE digest=? AND expires>? AND cancelled=0 AND NOT EXISTS(SELECT 1 FROM members WHERE members.id=invites.id)"
@@ -210,33 +219,109 @@ async function handle(req,env,ctx){
   if(!owner&&ctx)ctx.waitUntil(sendAlert(one,run).catch(()=>false))
   return reply({ok:true},200,[deviceCookie(seed),end])
  }
- if(p==='/api/unlock'||p==='/api/pin'){
-  if(!key||typeof b.pin!=='string'||!/^(?:\d{6}|\d{8,12})$/.test(b.pin))return locked()
-  const change=p==='/api/pin'
-  if(change&&!(await auth()))return locked()
+ if(p==='/api/prepare-device'||p==='/api/connect-device'){
+  if(await hasPass())return err('This browser already has a pass or a request.',409)
+  if(p==='/api/prepare-device')return reply({ok:true},200,[deviceCookie(random()),end])
+  if(!key)return err('Allow cookies and reopen Link this device in a regular browser.',409)
+  if(!usableCode(b.code)||typeof b.pin!=='string'||!/^\d{6}$/.test(b.pin)||!validProfile({name:b.label,badge:0}))return err('Enter the 12-character code, your six-digit PIN and a device name.')
+  const denied=()=>err('Check the code and PIN. Get a new code if it expired or you tried five times.',403)
+  const digest=await codeHash(b.code)
+  // Reserve a guess before verification. Never accept a caller-supplied member ID or role.
+  const link=await one(`UPDATE device_links SET attempts=attempts+1
+   WHERE digest=? AND attempts<5 AND expires>? AND ${validIssuer}
+   RETURNING member_id,proof,salt`,digest,now,now)
+  if(!link||await verifier('pair:'+b.code,b.pin,link.salt)!==link.proof)return denied()
+  const seed=random(),salt=random(16),fresh=random(),life=duration(b.stay)
+  const hash=await verifier(seed,b.pin,salt),mark=await sha('device:'+seed),sessionHash=await sha('session:'+fresh)
+  // The trigger consumes the code atomically with the insert. Recheck the
+  // issuing session in case it was locked while we were deriving the verifier.
+  const t=Date.now()
+  const row=await one(`INSERT OR IGNORE INTO linked_devices
+   (id,member_id,label,device,verifier,salt,session,deadline,confirmed_until,created)
+   SELECT ?,member_id,?,?,?,?,?,?,?,? FROM device_links
+   WHERE digest=? AND member_id=? AND proof=? AND expires>? AND ${validIssuer}
+   RETURNING id`,random(12),b.label.trim(),mark,hash,salt,sessionHash,t+life,t+ADMIN,t,
+   digest,link.member_id,link.proof,t,t)
+  if(!row)return denied()
+  return reply({ok:true},200,[deviceCookie(seed),cookie(SESSION,fresh,life/1000)])
+ }
+ if(['/api/unlock','/api/pin','/api/link-device','/api/remove-device'].includes(p)){
+  const change=p==='/api/pin',link=p==='/api/link-device',remove=p==='/api/remove-device',unlock=p==='/api/unlock'
+  const current=unlock?null:await auth()
+  if(!unlock&&!current)return locked()
+  if(!key||typeof b.pin!=='string'||!/^(?:\d{6}|\d{8,12})$/.test(b.pin))return err('Enter your current PIN.')
   if(change&&(!goodPin(b.next)||b.next===b.pin))return err('Choose a new six-digit PIN without counting or repeating patterns.')
-  // Reserve an attempt before checking the PIN, also for simultaneous requests.
-  const attempt=await one("UPDATE members SET tries=CASE WHEN retry>0 THEN 1 ELSE tries+1 END,retry=CASE WHEN retry=0 AND tries>=4 THEN ? ELSE 0 END WHERE device=? AND state='active' AND retry<=? RETURNING salt,verifier,tries",now+15*MIN,device,now)
-  if(!attempt)return err('Unavailable or temporarily locked. Try again in 15 minutes.',429)
+  if(link&&current.legacy)return err('Switch to a six-digit PIN before adding devices.')
+  if(remove&&(typeof b.id!=='string'||!/^[a-f0-9]{24}$/.test(b.id)))return err('Choose a device from your profile.')
+  const record=await one("SELECT id,extra FROM park_passes WHERE device=? AND state='active'",device)
+  const limited=()=>err('Unavailable or temporarily locked. Try again in 15 minutes.',429)
+  if(!record)return limited()
+  const table=record.extra?'linked_devices':'members'
+  // PIN throttling and lockout are scoped to this registered browser.
+  const attempt=await one(`UPDATE ${table} SET tries=CASE WHEN retry>0 THEN 1 ELSE tries+1 END,
+    retry=CASE WHEN retry=0 AND tries>=4 THEN ? ELSE 0 END
+    WHERE device=? AND retry<=? AND EXISTS(SELECT 1 FROM park_passes WHERE device=? AND state='active')
+    RETURNING salt,verifier,tries`,now+15*MIN,device,now,device)
+  if(!attempt)return limited()
   const hash=await verifier(key,b.pin,attempt.salt)
   if(hash!==attempt.verifier){
-   if(attempt.tries>=5)await run('UPDATE members SET session=NULL,deadline=0 WHERE device=? AND retry>?',device,now)
+   if(attempt.tries>=5)await run('UPDATE '+table+' SET session=NULL,deadline=0,confirmed_until=0 WHERE device=? AND retry>?',device,now)
    return err(attempt.tries>=5?'Locked for 15 minutes.':'Incorrect PIN. '+(5-attempt.tries)+' attempts left.',403)
   }
-  const fresh=random(),salt=change?random(16):attempt.salt,newHash=change?await verifier(key,b.next,salt):hash
-  const life=duration(b.stay)
-  let result=await one("UPDATE members SET verifier=?,salt=?,tries=0,retry=0,session=?,deadline=?,confirmed_until=? WHERE device=? AND state='active' AND verifier=? AND (?=0 OR session=?) RETURNING id",newHash,salt,await sha('session:'+fresh),now+life,now+ADMIN,device,hash,Number(change),sid)
+  if(link||remove){
+   const args=()=>[current.id,sid,device,Date.now()]
+   if(!await one(`UPDATE ${table} SET tries=0,retry=0 WHERE device=? AND verifier=? AND EXISTS(${canUse}) RETURNING device`,device,hash,...args()))return locked()
+   if(remove){
+    // The original member row also holds profile identity. Retire just
+    // its browser credential, without changing the ID or other sessions.
+    const removed=b.id===current.id?
+     await one(`UPDATE members SET device='removed:'||id,verifier='',session=NULL,deadline=0,confirmed_until=0,tries=0,retry=0
+       WHERE id=? AND device<>? AND device NOT LIKE 'removed:%' AND EXISTS(${canUse}) RETURNING id`,current.id,device,...args()):
+     await one(`DELETE FROM linked_devices WHERE id=? AND member_id=? AND device<>? AND EXISTS(${canUse}) RETURNING id`,b.id,current.id,device,...args())
+    return removed?reply({ok:true}):err('Choose a different linked browser. Use Lock now for this one.',409)
+   }
+   const code=deviceCode(),salt=random(16),proof=await verifier('pair:'+code,b.pin,salt)
+   const expires=Date.now()+3*MIN
+   const issued=await one(`INSERT OR REPLACE INTO device_links(member_id,digest,proof,salt,issuer,issuer_session,expires)
+    SELECT id,?,?,?,?,?,? FROM (${canUse}) RETURNING member_id`,await codeHash(code),proof,salt,device,sid,expires,...args())
+   if(!issued)return locked()
+   return reply({code,expires,now:Date.now()})
+  }
+  const fresh=random(),sessionHash=await sha('session:'+fresh),life=duration(b.stay)
+  let result
+  if(change){
+   const salt=random(16),newHash=await verifier(key,b.next,salt)
+   // A PIN change keeps this browser, even if it was previously secondary.
+   // The database trigger invalidates every other verifier and outstanding code.
+   result=await one(`UPDATE members SET device=?,verifier=?,salt=?,tries=0,retry=0,session=?,deadline=?,confirmed_until=?
+    WHERE id=? AND state='active' AND EXISTS(SELECT 1 FROM park_passes WHERE id=? AND device=? AND session=? AND deadline>? AND verifier=?) RETURNING id`,
+    device,newHash,salt,sessionHash,now+life,now+ADMIN,current.id,current.id,device,sid,Date.now(),hash)
+  }else{
+   result=await one(`UPDATE ${table} SET tries=0,retry=0,session=?,deadline=?,confirmed_until=?
+    WHERE device=? AND verifier=? AND EXISTS(SELECT 1 FROM park_passes WHERE device=? AND state='active') RETURNING device`,
+    sessionHash,now+life,now+ADMIN,device,hash,device)
+  }
   if(!result)return locked()
   return reply({ok:true},200,[deviceCookie(key),cookie(SESSION,fresh,life/1000)])
  }
  const user=await auth()
  if(!user)return locked()
+ if(p==='/api/devices'){
+  const rows=(await stmt(`SELECT browser_id AS id,label,created,device=? AS current,
+   session IS NOT NULL AND deadline>? AS unlocked FROM park_passes WHERE id=? AND state='active' ORDER BY current DESC,created DESC`,device,now,user.id).all()).results
+  const pending=await one(`SELECT expires FROM device_links WHERE member_id=? AND expires>? AND attempts<5 AND ${validIssuer}`,user.id,now,now)
+  return reply({devices:rows,expires:pending?.expires||0,now})
+ }
+ if(p==='/api/cancel-device'){
+  await run(`DELETE FROM device_links WHERE member_id=? AND EXISTS(${canUse})`,user.id,user.id,sid,device,now)
+  return reply({ok:true})
+ }
  if(p==='/api/daily-goal'){
   if(![0,1,2].includes(b.mode)||typeof b.initial!=='boolean'||Object.keys(b).some(k=>!['mode','initial'].includes(k)))return err('Choose a daily goal.')
   // A first visit or an old browser can initialise a missing preference,
   // but must never overwrite a choice saved from another window.
   const updated=await one(`INSERT INTO learning_goals(member_id,mode)
-   SELECT id,? FROM members WHERE id=? AND session=? AND device=? AND state='active' AND deadline>?
+   SELECT id,? FROM (${canUse}) WHERE 1
    ON CONFLICT(member_id) DO UPDATE SET mode=excluded.mode,revision=learning_goals.revision+1
    WHERE ?=0 RETURNING mode,revision`,b.mode,user.id,sid,device,Date.now(),Number(b.initial))
   if(updated)return reply(updated)

@@ -34,7 +34,7 @@
       ],
       note: separate,
       help: ['Can’t find the option?', 'Scroll to the bottom of the Share menu, tap Edit Actions and add the Home Screen action. If you’re in a messaging app, open the original link in Safari instead.'],
-      more: ['Will my pass carry over?', 'On iOS or iPadOS 17.2 or later, install from Safari while signed in so your pass can carry over. If you see the PIN screen, use your existing PIN. If it asks for an invitation again, return to the browser where you joined.']
+      more: ['Will my pass carry over?', 'On iOS or iPadOS 17.2 or later, install from Safari while signed in so your pass can carry over. If you see the PIN screen, use your existing PIN. If you see the invitation screen, tap Link this device. Get a code from your avatar → Settings → Devices in the browser where you joined.']
     },
     mac: {
       title: 'Add to Dock',

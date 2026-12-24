@@ -159,10 +159,142 @@ function signup(){
   location.reload()
  })
 }
+// Pairing is separate from invitations. It never adds a member or asks for a name to look up.
+const linkIcon='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><rect x="2" y="4" width="15" height="12" rx="2"/><path d="M6 20h5m-2-4v4"/><rect x="14" y="9" width="8" height="13" rx="2" fill="#e3f6f2"/><path d="M17.5 19h1"/></svg>'
+const existingPass=()=>button('linkHere',linkIcon+'<span>Link this device</span>','linkHere')
+const normalCode=s=>s.replace(/[\s-]/g,'').toUpperCase()
+const groups=s=>s.match(/.{1,4}/g)?.join(' ')||''
+const browserLabel=()=>installed()?'Home Screen app':ios?(/iPhone/.test(agent)?'iPhone':'iPad'):/Android/.test(agent)?'Android':/Win/.test(agent)?'Windows':/Mac/.test(agent)?'Mac':'My browser'
+async function linkHere(){
+ await api('prepare-device')
+ draw('<h1>Link this device</h1><p>On your signed-in device, open your <b>avatar → Settings → Devices</b> and tap <b>Add a device</b>.</p>'+
+  '<form id="connectForm"><label>One-time device code<input id="deviceCode" required maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX XXXX XXXX"></label>'+
+  pin('devicePin','Your existing 6-digit PIN','current-password')+
+  '<label>Device name<input id="deviceLabel" maxlength="24" required autocomplete="off"></label>'+sessionChoice()+
+  '<p class="deviceHint">Your profile and daily goal are shared. Lessons, notes and scores stay in each browser.</p>'+
+  submit('Link and sign in')+'</form>'+button('linkBack','Back'))
+ const field=$('deviceCode')
+ $('deviceLabel').value=browserLabel()
+ field.oninput=()=>{field.value=field.value.toUpperCase()}
+ wirePins()
+ action('linkBack',()=>gate())
+ $('connectForm').onsubmit=act(async()=>{
+  const code=normalCode(field.value),label=$('deviceLabel').value.trim(),stay=$('stay').value
+  if(!/^[23456789A-HJ-NP-Z]{12}$/.test(code))throw Error('Enter all 12 characters shown on your other device.')
+  if(!label)throw Error('Give this device a short name.')
+  const value=$('devicePin').value
+  $('devicePin').value='';wirePins()
+  await api('connect-device',{code,pin:value,label,stay})
+  remember(stay);field.value=''
+  history.replaceState(null,'','/')
+  location.reload()
+ })
+}
+const devicesPanel='<details id="devices"><summary>'+linkIcon+'<span>Devices</span></summary><div id="deviceBody"></div></details>'
+let deviceTick,deviceCheck,deviceView=0
+function stopDevices(){
+ deviceView++
+ clearInterval(deviceTick);clearInterval(deviceCheck)
+ const node=$('deviceBody')
+ if(node)node.replaceChildren()
+}
+function wireDevices(){
+ const panel=$('devices')
+ panel.ontoggle=()=>{
+  stopDevices()
+  if(panel.open)showDevices().catch(error)
+ }
+}
+async function showDevices(message=''){
+ stopDevices()
+ const node=$('deviceBody'),view=deviceView
+ if(!node||!$('devices').open)return
+ node.innerHTML='<p role="status">Checking devices…</p>'
+ let data
+ try{data=await api('devices')}
+ catch(e){
+  if(view===deviceView){node.innerHTML=button('deviceRetry','Try again');action('deviceRetry',()=>showDevices())}
+  throw e
+ }
+ if(view!==deviceView||!node.isConnected)return
+ const hint='<small>Lock now signs out only this browser. Remove a lost device to block it until you link it again.</small>'
+ const add=user.legacy?'<p>Switch to a six-digit PIN below before adding devices.</p>':button('addDevice','Add a device','major')
+ const pending=data.expires>data.now?'<p>A code is waiting. Getting a new one replaces it.</p>'+button('cancelGrant','Cancel active code'):''
+ node.innerHTML='<div id="deviceStatus" role="status"></div><div id="deviceAction">'+add+pending+'</div><h3>Linked devices · '+data.devices.length+'</h3>'+
+  data.devices.map((d,i)=>'<div class="deviceRow"><span><b>'+esc(d.label)+'</b><small>'+(d.current?'This device':d.unlocked?'Signed in':'Locked')+' · '+new Date(d.created).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+'</small></span>'+
+  (d.current?'':button('removeDevice'+i,'Remove','danger'))+'</div>').join('')+hint
+ $('deviceStatus').textContent=message
+ if(!user.legacy)action('addDevice',()=>confirmDevice(null))
+ if($('cancelGrant'))action('cancelGrant',cancelGrant)
+ data.devices.forEach((d,i)=>{
+  if(d.current)return
+  $('removeDevice'+i).setAttribute('aria-label','Remove '+d.label)
+  action('removeDevice'+i,()=>confirmDevice(d))
+ })
+}
+async function cancelGrant(){
+ await api('cancel-device')
+ await showDevices('Code cancelled.')
+}
+function confirmDevice(remove){
+ clearInterval(deviceTick);clearInterval(deviceCheck)
+ const area=$('deviceAction')
+ const description=remove?'Remove <b>'+esc(remove.label)+'</b>? This signs it out and removes its pass. Its local data stays on that device.':
+  'Get a single-use code for <b>your own device</b>. Keep the code and your PIN private. The code lasts three minutes.'
+ area.innerHTML='<form id="deviceAuth"><p>'+description+'</p>'+pin('confirmDevicePin','Confirm your PIN','current-password',user.legacy)+
+  '<div class="deviceActions">'+button('backDevices','Cancel')+submit(remove?'Remove':'Get code')+'</div></form>'
+ wirePins()
+ action('backDevices',()=>showDevices())
+ $('deviceAuth').onsubmit=act(async()=>{
+  const field=$('confirmDevicePin'),value=field.value
+  field.value='';wirePins()
+  if(remove){
+   await api('remove-device',{id:remove.id,pin:value})
+   if(area.isConnected)await showDevices('Device removed.')
+   return
+  }
+  const grant=await api('link-device',{pin:value})
+  if(area.isConnected)showCode(area,grant)
+ })
+ area.scrollIntoView({block:'nearest'})
+ $('confirmDevicePin').focus()
+}
+function showCode(area,grant){
+ const end=Date.now()+grant.expires-grant.now,view=deviceView
+ area.innerHTML='<div class="linkTicket"><b>On your other device</b><p>Open packetpark.pages.dev or the installed app. Tap <b>Link this device</b> and enter this code with your usual PIN.</p>'+
+  '<code id="linkCode">'+groups(grant.code)+'</code><p>Expires in <b id="deviceTime"></b> · One use</p>'+
+  '<div class="deviceActions">'+button('cancelGrant','Cancel code')+button('copyGrant','Copy code')+'</div></div>'
+ action('cancelGrant',cancelGrant)
+ action('copyGrant',async()=>{
+  try{await navigator.clipboard.writeText(grant.code);if($('copyGrant'))$('copyGrant').textContent='Copied'}
+  catch{throw Error('Select the code above to copy it.')}
+ })
+ const tick=()=>{
+  if(view!==deviceView)return
+  const secs=Math.max(0,Math.ceil((end-Date.now())/1000))
+  if(!secs){showDevices('Code expired. Get a new one if needed.').catch(error);return}
+  $('deviceTime').textContent=Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0')
+ }
+ let polling=false
+ const check=async()=>{
+  if(busy||polling||document.hidden||view!==deviceView)return
+  polling=true
+  try{
+   const result=await api('devices')
+   if(view!==deviceView||busy)return
+   if(result.expires!==grant.expires)await showDevices('Code closed. Check your linked devices below.')
+  }catch{/* The local countdown continues if the network is unavailable. */}
+  finally{polling=false}
+ }
+ deviceTick=setInterval(tick,1000);tick()
+ deviceCheck=setInterval(check,5000)
+ area.scrollIntoView({block:'nearest'})
+}
 // Only shown to unlinked Home Screen users. Never navigate to a pasted URL
 // or store it in the address bar. Check and redeem through the usual flow.
 function inviteFromApp(){
- draw('<h1>Join on this device</h1><p>If you already joined, open the browser where you signed in. Progress stays there.</p><p>New here? Paste the full invitation from the owner to finish joining inside this app.</p><form id="pasteInvite"><label>Private invitation link<input id="inviteLink" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="160" required></label>'+submit('Check invitation')+'</form>'+button('again','Check my pass'))
+ draw('<h1>Join on this device</h1><p>Already have a profile?</p>'+existingPass()+'<p>New here? Paste the full invitation from the owner to finish joining inside this app.</p><form id="pasteInvite"><label>Private invitation link<input id="inviteLink" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="160" required></label>'+submit('Check invitation')+'</form>'+button('again','Check my pass'))
+ action('linkHere',linkHere)
  $('pasteInvite').onsubmit=act(async()=>{
   const input=$('inviteLink'),link=input.value.trim()
   input.value=''
@@ -204,7 +336,7 @@ async function gate(known){
   return
  }
  if(s.state==='locked'){
-  draw('<div class="iconface">'+faces[s.badge]+'</div><h1 id="welcome"></h1><p>'+(token?'This browser already has a pass. Open the invitation on an unlinked device.':s.legacy?'Use your current PIN. Switch to six digits from your profile after unlocking.':'Enter your six-digit PIN to return to the park.')+'</p><form id="signin">'+pin('unlock',s.legacy?'Current PIN':'6-digit PIN','current-password',s.legacy)+sessionChoice()+submit('Unlock Packet Park →')+'</form><details><summary>Forgot your PIN?</summary><p>Guests can ask the owner to revoke this pass and issue a fresh invitation. Owners need to pair again through the Cloudflare account.</p></details>')
+  draw('<div class="iconface">'+faces[s.badge]+'</div><h1 id="welcome"></h1><p>'+(token?'This browser already has a pass. Open the invitation on an unlinked device.':s.legacy?'Use your current PIN. Switch to six digits from your profile after unlocking.':'Enter your six-digit PIN to return to the park.')+'</p><form id="signin">'+pin('unlock',s.legacy?'Current PIN':'6-digit PIN','current-password',s.legacy)+sessionChoice()+submit('Unlock Packet Park →')+'</form><details><summary>Forgot your PIN?</summary><p>Guests can ask the owner to revoke this pass and issue a fresh invitation. If you remember your PIN and have another linked browser, you can manage devices from its Settings. Owners without access need help through Cloudflare.</p></details>')
   wirePins()
   $('welcome').textContent='Welcome, '+s.name
   $('signin').onsubmit=act(async()=>{
@@ -225,7 +357,8 @@ async function gate(known){
  if(/^[a-f0-9]{64}$/.test(token))return invitation()
  if(token){draw('<h1>Incomplete invitation</h1><p>Copy the entire link from the owner’s message, including everything after #join=, into '+browser+'.</p>');return}
  if(installed())return inviteFromApp()
- draw('<h1>Invitation only</h1><p>New here? Ask the owner for a private invitation and open it in '+browser+' on your own device.</p><div class="note"><b>One person · Three minutes</b><br>Open your profile link with its setup PIN, or use an invitation that needs owner approval.</div><details><summary>Already have a profile?</summary><p>Use the same browser and device where you joined. If you cleared your cookies or changed phones, contact the owner.</p></details>'+button('again','Check my pass'))
+ draw('<h1>Invitation only</h1><p>New here? Ask the owner for a private invitation and open it in '+browser+' on your own device.</p><div class="note"><b>One person · Three minutes</b><br>Open your profile link with its setup PIN, or use an invitation that needs owner approval.</div><h3>Already have a profile?</h3>'+existingPass()+button('again','Check my pass'))
+ action('linkHere',linkHere)
  action('again',()=>location.reload())
 }
 function countdown(ms,done){
@@ -362,8 +495,8 @@ function profile(security=false){
  const banner='<div id="passScene"><div class=skyStars aria-hidden=true>✦ · ✧</div><span id="myFace">'+faces[user.badge]+'</span><div class=passLabel><small>'+(owner?'PARK OWNER':'PARK MEMBER')+' · '+user.id.slice(-6).toUpperCase()+'</small><h2 id="myName"></h2></div>'+button('close','✕','closepass')+'</div>'
  const goalLink='<button type="button" class="goalLink" aria-haspopup="dialog" aria-controls="goalDialog"><span><strong>Daily goal</strong><small></small></span><b>Change</b></button>'
  const overview='<section id="me">'+goalLink+(book?book.pass()+theme:'')+'<div id="awards">'+(book?book.awards():'')+'</div>'+button('custom','Edit my name & avatar')+'</section>'
- const pinForm='<details id="editPin"><summary>'+(user.legacy?'Switch to 6 digits':'Change PIN')+'</summary><form id="security">'+pin('oldPin','Current PIN','current-password',user.legacy)+pinSet+submit('Update my PIN')+'</form></details>'
- const settings='<section id="settings" hidden>'+goalLink+'<form id="edit">'+badgeForm+submit('Save changes')+'</form>'+pinForm+'<p>Progress is saved separately in this browser. Clearing site data removes it. To change how long you stay signed in, lock and choose a duration when you return.</p></section>'
+ const pinForm='<details id="editPin"><summary>'+(user.legacy?'Switch to 6 digits':'Change PIN')+'</summary><p>Changing your PIN removes every other device. Link them again with the new PIN.</p><form id="security">'+pin('oldPin','Current PIN','current-password',user.legacy)+pinSet+submit('Update my PIN')+'</form></details>'
+ const settings='<section id="settings" hidden>'+goalLink+devicesPanel+'<form id="edit">'+badgeForm+submit('Save changes')+'</form>'+pinForm+'<p>Progress is saved separately in this browser. Clearing site data removes it. To change how long you stay signed in, lock and choose a duration when you return.</p></section>'
  dialog.innerHTML='<div class="pad">'+banner+nav+warn+overview+(owner?'<section id="club" hidden></section>':'')+settings+'<div class="stayRow"><small id="sessionEnd"></small>'+button('signout','Lock now')+'</div></div>'
  $('myName').textContent=user.name
  window.parkGoals?.bindProfile(dialog)
@@ -374,8 +507,9 @@ function profile(security=false){
  $('close').innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>'
  action('signout',async()=>{await api('lock');invite=null;lose()})
  badges()
+ wireDevices()
  function display(which){
-  if(which!=='settings'){$('security').reset();$('editPin').open=false;wirePins()}
+  if(which!=='settings'){stopDevices();$('devices').open=false;$('security').reset();$('editPin').open=false;wirePins()}
   if(owner&&which!=='club'){
    clearInterval(timer);sequence++;stamp='';$('club').replaceChildren()
   }
@@ -602,7 +736,7 @@ if(!user){
  }catch{}
  window.editParkPin=()=>profile(true)
  window.saveParkGoal=(mode,initial)=>api('daily-goal',{mode,initial})
- $('passDialog').onclose=()=>{clearInterval(timer);clearInterval(refresh);sequence++;reviewLink=false;issued.clear();invite=null;$('passDialog').innerHTML=''}
+ $('passDialog').onclose=()=>{stopDevices();clearInterval(timer);clearInterval(refresh);sequence++;reviewLink=false;issued.clear();invite=null;$('passDialog').innerHTML=''}
  let deadline=0
  async function check(){
   try{

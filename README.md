@@ -47,7 +47,17 @@ Only the owner can create or manage guests. Access management requires a success
 - **Invite with manual approval** sends a single three-minute link. The guest opens it in a regular browser, optionally enters a display name and taps **Request access**. A checked link is still unused until the guest sees **Request sent** with an eight-character number. The owner checks that number privately and approves the device within five minutes. The guest has a further five minutes on that same browser to choose their own PIN. They can edit their name and avatar after joining. Creating another manual link cancels the previous unused manual link.
 - Open **Guests** and search by name or short pass ID. Expand an active pass to update its name or avatar while keeping the same PIN, device and progress. You can also revoke access there. Each browser profile can hold one active pass. Learning data is stored per member ID on that browser. A new guest pass has a new ID and does not restore old progress.
 
-Use a personal browser profile. Clearing cookies loses the device pass. Guests need a new invitation after revocation. Profiles are browser-bound. The owner can import the old local progress on their original browser. Progress and study notes are stored locally without encryption. Do not use sensitive data. The access controls cover this hosted app, not previously published source or copies.
+Use a personal browser profile. Clearing cookies loses the device pass. Guests need a new invitation after revocation. The owner can import the old local progress on their original browser. Progress and study notes are stored locally without encryption. Do not use sensitive data. The access controls cover this hosted app, not previously published source or copies.
+
+## Use one profile on multiple devices
+
+1. On a device where you are signed in, open **Avatar → Settings → Devices → Add a device**. Confirm your existing six-digit PIN and tap **Get code**. Older profiles need to upgrade their PIN first.
+2. On the new device, open [Packet Park](https://packetpark.pages.dev/) in a regular browser or the installed app and tap **Link this device**. Enter the 12-character code and the same PIN. Give the device a name and choose how long to stay signed in.
+3. Tap **Link and sign in**. Both devices can stay signed in. The profile, avatar, role and daily goal are shared. Lesson progress, scores, notes and streaks stay local to each browser.
+
+Keep the code and PIN private. A device code expires after three minutes, five attempts, cancellation or its first successful use. Only one code is current per profile. Replacing the code or ending the issuing session invalidates it. A code links a device to your own profile, including its permissions. Guests need their own invitation from the owner.
+
+**Devices** lists linked browsers and their sign-in state. **Lock now** ends the current session. **Remove** requires your PIN and withdraws the other browser’s pass. Changing your PIN removes all other devices. Revoking a guest ends access on every device. These actions leave locally stored learning data intact. If you clear cookies, use another linked browser to get a new code. A PIN alone cannot restore a lost pass.
 
 ## Access request alerts
 
@@ -70,7 +80,7 @@ The 79 original scenarios include one for each of the 25 numbered [Network+ N10-
 - **Mac** · In Safari on macOS Sonoma or later, choose **Share → Add to Dock → Add**.
 - **Android** · After unlocking in Chrome, tap **Install app** and follow Chrome’s prompts.
 
-[iOS and iPadOS 17.2 or later](https://webkit.org/blog/14787/webkit-features-in-safari-17-2/) can copy the sign-in cookies when you install. Local study progress stays in the original browser. The installed app has separate storage. For consistent progress, keep using one place to study. If the installed copy is unlinked and you already have a pass, go back to the browser where you joined. On iPhone or iPad, optional owner alerts require the installed app and iOS or iPadOS 16.4 or later. See [Apple’s Home Screen instructions](https://support.apple.com/guide/iphone/iphea86e5236/ios).
+[iOS and iPadOS 17.2 or later](https://webkit.org/blog/14787/webkit-features-in-safari-17-2/) can copy the sign-in cookies when you install. Local study progress stays in the original browser. The installed app has separate storage. For consistent progress, keep using one place to study. If the installed copy is unlinked, tap **Link this device** and generate a code in the original browser. If both contexts inherited the same pass, they share one session and lock together. On iPhone or iPad, optional owner alerts require the installed app and iOS or iPadOS 16.4 or later. See [Apple’s Home Screen instructions](https://support.apple.com/guide/iphone/iphea86e5236/ios).
 
 Run `node tests/safari.cjs`, `node tests/install.cjs` and `node tests/access.mjs` for simulated browser behaviour, Home Screen access, install metadata and pass checks. The final system Share menu and alert delivery need an Apple device to verify.
 
@@ -172,6 +182,8 @@ Design references include the [IES learning practice guide](https://ies.ed.gov/n
 ## Hosting
 
 This is a Cloudflare Pages Direct Upload project. Never publish the static directory on its own. The access check runs in `access/worker.mjs` as the Pages advanced-mode module (`_worker.js`) for every route. The production binding `ACCESS` points to D1 with `access/schema.sql`. Both environments must fail closed. Only production on the configured hostname is supported. Deploy all dist assets and the Worker together, then verify the unauthenticated gate. A GitHub push alone does not deploy anything.
+
+Before upgrading to multiple devices, apply the additive statements in `access/schema.sql` starting with `linked_devices` through the last trigger, including the `park_passes` view. They retain original passes, PIN verifiers and sessions. Test with `node tests/access.mjs` and `node tests/safari.cjs`. This migration is separate from any optional guest reservation.
 
 Apply the `CREATE TABLE IF NOT EXISTS learning_goals` statement in `access/schema.sql` to the bound database before deploying the updated worker. Existing browsers import the saved target once, including the old default of Learn. An existing profile preference takes priority. Run `node tests/goals.cjs` and `node tests/access.mjs` to test migration, editing and access.
 

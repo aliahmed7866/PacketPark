@@ -24,7 +24,7 @@ async function launch(ua=apple,opts={}){
  screen.matches=!!opts.display
  win.matchMedia=()=>screen
  const el=id=>els[id]??=surface()
- const location={origin,pathname:'/',search:'',hash:opts.hash||''}
+ const location={origin,pathname:'/',search:'',hash:opts.hash||'',reload(){this.reloaded=true}}
  const document={getElementById(id){
   if(id==='original'&&!el('entry').innerHTML.includes('id="original"'))return null
   if(id==='pinTip'&&!el('entry').innerHTML.includes('id="pinTip"'))return null
@@ -35,6 +35,8 @@ async function launch(ua=apple,opts={}){
    const data=JSON.parse(opt.body)
    calls.push({path,data})
    if(path==='/api/status')return {ok:true,status:200,json:async()=>({state:'new'})}
+   if(path==='/api/prepare-device')return {ok:true,status:200,json:async()=>({ok:true})}
+   if(path==='/api/connect-device')return data.pin==='049265'?{ok:true,status:200,json:async()=>({ok:true})}:{ok:false,status:403,json:async()=>({error:'Check your code and PIN'})}
    assert.equal(path,'/api/invitation')
    if(opts.expired)return {ok:false,status:410,json:async()=>({error:'Expired'})}
    return {ok:true,status:200,json:async()=>({now:Date.now(),expires:Date.now()+180000})}
@@ -84,6 +86,31 @@ async function run(){
   assert.equal(tab.el('installGuide').open,outcome==='error')
   tab.win.dispatch('appinstalled')
   assert.ok(tab.el('installer').hidden&&!tab.el('installGuide').open)
+ }
+ // Pair from the normal browser or a separate Home Screen installation.
+ for(const [ua,options] of [[apple,{}],[apple,{home:true}],[android,{}]]){
+  const app=await launch(ua,options)
+  assert.match(app.el('entry').innerHTML,/Link this device/)
+  await app.el('linkHere').onclick()
+  assert.equal(app.calls.at(-1).path,'/api/prepare-device')
+  assert.match(app.el('entry').innerHTML,/Settings → Devices.*One-time device code.*6-digit PIN/)
+  app.el('deviceCode').value='bad'
+  await app.el('connectForm').onsubmit()
+  assert.equal(app.calls.length,2)
+  app.el('deviceCode').value='ABcd-EFGH 2345'
+  app.el('devicePin').value='904580'
+  app.el('deviceLabel').value='Phone'
+  app.el('stay').value='week'
+  await app.el('connectForm').onsubmit()
+  assert.equal(app.el('devicePin').value,'')
+  assert.equal(app.calls.at(-1).path,'/api/connect-device')
+  assert.match(app.el('gateError').textContent,/Check your code/)
+  app.el('devicePin').value='049265'
+  await app.el('connectForm').onsubmit()
+  assert.deepEqual(app.calls.at(-1).data,{code:'ABCDEFGH2345',pin:'049265',label:'Phone',stay:'week'})
+  assert.ok(app.location.reloaded)
+  assert.equal(app.el('deviceCode').value,'')
+  assert.equal(app.location.hash,'')
  }
  const incoming=await launch(apple,{hash:'#join='+fake})
  assert.match(incoming.el('entry').innerHTML,/Request access.*Safari/)
