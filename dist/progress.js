@@ -244,7 +244,7 @@ window.parkSync=(()=>{
    local=true
   }catch{local=false}
  }
- function later(delay=680){
+ function later(delay=1400){
   clearTimeout(timer)
   timer=setTimeout(()=>flush(),delay)
  }
@@ -372,7 +372,11 @@ window.parkSync=(()=>{
   else result()
   window.addEventListener('online',()=>flush(true))
   window.addEventListener('pagehide',()=>flush(false,true))
-  window.addEventListener('storage',e=>{if(e.key===key&&e.newValue&&e.newValue!==lastStorage){store();apply();later(150)}})
+  window.addEventListener('storage',e=>{if(ready&&e.key===key&&!e.newValue){
+    // Another tab cleared this profile after locking. Never recreate its journal.
+    ready=false;clearTimeout(timer);window.location?.reload();return
+   }
+   if(ready&&e.key===key&&e.newValue&&e.newValue!==lastStorage){store();apply();later(150)}})
   document.addEventListener('visibilitychange',()=>{
    if(document.hidden)flush(false,true)
    else if(offline||!same(work,base))flush(true)
@@ -400,8 +404,8 @@ window.parkSync=(()=>{
   const versions=slots()
   return '<details class="studyCopies"><summary>Backups'+(versions.length?' · '+versions.length+' alternate saves':'')+'</summary>'+
    (versions.length?'<p>Two devices saved different versions. Choose a copy to use it. Your current version stays here. Exam timers keep running.</p>':'')+
-   versions.map(({name,data,i},j)=>'<div><span>'+name+' · '+(i+1)+'<small>'+htmlSafe(typeof data==='string'?data.slice(0,65):data.title||data.name||('Step '+((data.at??data.step??data.phase??data.stage??0)+1)))+'</small></span><button type="button" onclick="window.parkSync.restore('+j+')">Use copy</button></div>').join('')+
-   '<p>Download your current learning record, including any notes. Keep this private.</p><button type="button" onclick="window.parkSync.download()">Export progress</button></details>'
+   versions.map(({name,data,i},j)=>'<div><span>'+name+' · '+(i+1)+'<small>'+htmlSafe(typeof data==='string'?data.slice(0,65):data.title||data.name||('Step '+((data.at??data.step??data.phase??data.stage??0)+1)))+'</small></span><button type="button" data-click="window.parkSync.restore('+j+')">Use copy</button></div>').join('')+
+   '<p>Download your current learning record, including any notes. Keep this private.</p><button type="button" data-click="window.parkSync.download()">Export progress</button></details>'
  }
  function restore(i){
   const slot=slots()[i]
@@ -419,5 +423,24 @@ window.parkSync=(()=>{
   const a=document.createElement('a');a.download='Packet-Park-progress.json';a.href=url;a.click()
   setTimeout(()=>URL.revokeObjectURL(url),3000)
  }
- return {enabled,read,saved,start,observe,flush,panel,paint,rendered,tools,restore,download,merge}
+ async function lockAndClear(lock){
+  const blocked=()=>{throw Error('Unable to confirm sync. Your browser copy was kept. Check your connection and retry.')}
+  if(!enabled||!ready||unreadable)blocked()
+  saved()
+  if(running)await running
+  await flush(true)
+  if(!ready||!local||offline||unreadable||tone!=='ok'||!revision||!same(work,base)||observed>revision||localStorage[key]!==lastStorage)blocked()
+  ready=false
+  clearTimeout(timer)
+  try{await lock()}catch(e){ready=true;throw e}
+  try{
+   if(localStorage[key]!==lastStorage)return false
+   const keys=Object.keys(localStorage).filter(k=>k.startsWith(key+'-recovery-'))
+   if(member.role==='owner')keys.push('packetpark')
+   keys.push('pp-progress-'+member.id,key)
+   for(const k of keys)delete localStorage[k]
+   return keys.every(k=>localStorage[k]==null)
+  }catch{return false}
+ }
+ return {lockAndClear,enabled,read,saved,start,observe,flush,panel,paint,rendered,tools,restore,download,merge}
 })()

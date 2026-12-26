@@ -38,11 +38,11 @@ const pc=client('a',id),phone=client('b',id,true),guest=client('c',other),tablet
 const src=Array.from(read('dist/park.html').matchAll(/<script src=([\w-]+\.js)>/g),m=>read('dist/'+m[1])).join('\n')
 async function boot(c,storage={},opt={}){
  const html=await (await c.request('/')).text()
- const member=JSON.parse(html.match(/window.parkMember=(.*?);<\/script>/s)[1])
+ const member=JSON.parse(html.match(/id="memberData">(.*?)<\/script>/s)[1])
  const listeners={},timers=new Map(),requests=[]
  let serial=0
  const on=(n,fn)=>(listeners[n]??=[]).push(fn)
- const screen={},node=()=>({innerHTML:'',open:false,value:'',dataset:{},selectedOptions:[{textContent:''}],scrollIntoView(){},setAttribute(){},focus(){},
+ const screen={},node=()=>({innerHTML:'',open:false,value:'',dataset:{},insertAdjacentHTML(){},selectedOptions:[{textContent:''}],scrollIntoView(){},setAttribute(){},focus(){},
   classList:{toggle(){},add(){},contains(n){return this.owner?.className?.split(' ').includes(n)}},
   getContext:()=>({fillRect(){},clearRect(){}}),toDataURL:()=>'',querySelectorAll:()=>[],contains:()=>false})
  const find=k=>{
@@ -308,6 +308,58 @@ for(let j=0;j<10;j++)testA.run('beginExam(-4);submitExam(false);home()')
 await testA.tick();await testB.pull()
 assert.equal(testB.readState().exam.runs.length,12)
 console.log('Diverging exam results and older history retained across sessions')
+// The owner and a guest share a device. No removal on sync failure or failed lock.
+const journal={['pp-sync-v1-'+other]:'other profile',packetpark:JSON.stringify({done:[1]}),[key]:'{}',[cache+'-recovery-12']:'old'}
+const retained=await boot(pc,journal)
+retained.run("state.deskBook.cases[0].note='synthetic note';save()")
+retained.opt.offline=true
+let locks=0
+const lock=async()=>{locks++}
+await assert.rejects(retained.sync.lockAndClear(lock),/confirm sync/)
+assert.equal(locks,0)
+assert.ok(journal[cache])
+retained.opt.offline=false
+await assert.rejects(retained.sync.lockAndClear(async()=>{throw Error('lock failed')}),/lock failed/)
+assert.ok(journal[key])
+assert.equal(await retained.sync.lockAndClear(lock),true)
+assert.equal(locks,1)
+await retained.event('pagehide')
+assert.deepEqual(Object.keys(journal),['pp-sync-v1-'+other])
+assert.equal((await pc.snapshot()).data.deskBook.cases[0].note,'synthetic note')
+const guestStore={packetpark:'owner only',[cache]:'owner',[cache+'-recovery-1']:'owner'}
+const sharing=await boot(guest,guestStore)
+assert.equal(await sharing.sync.lockAndClear(lock),true)
+assert.equal(guestStore.packetpark,'owner only')
+assert.equal(Object.keys(guestStore).length,3)
+console.log('Profile-scoped removal after sync and lock, legacy keys and recovery copies passed')
+// Persist release records with real trace strings through the same validation as production.
+const releasePhone=await boot(guest)
+releasePhone.run(`
+ Study.start('release','d3')
+ function ticket(){
+  taskDM[5].forEach((row,i)=>dmSet(i,row[2]))
+  for(let i=0;i<7;i++)dmExecute()
+  dmChoose(0)
+ }
+ ticket()
+ Study.start('release','b11')
+ for(const id of ['order','duration','policy'])$('#'+id).value='1'
+ ruleTrace(true)
+ Study.start('release','d6')
+ ticket()
+ Study.start('release','b14')
+ for(const id of ['regKey','regOrders','regImg'])$('#'+id).value='0'
+ runSuite()
+ for(const id of ['regKey','regOrders','regImg'])$('#'+id).value='1'
+ $('#diagnosis').value='2';runSuite()
+ Study.start('network','n15','w6');state.study.variants={w6:2};save()
+`)
+await releasePhone.tick()
+const releaseTablet=await boot(tablet)
+assert.equal(releaseTablet.run("Release.passed('b14')"),true)
+assert.equal(releaseTablet.run("Study.start('network','n15');Study.current().walk"),'w6')
+assert.equal(releaseTablet.run("Walks.selection('w6')"),2)
+console.log('Release evidence, the negative DNS example and variant resumed on another device')
 const lastGuestRevision=(await guest.snapshot()).revision
 sql.prepare("UPDATE linked_devices SET deadline=0 WHERE member_id=?").run(other)
 assert.equal((await tablet.post({profile:other})).status,401)

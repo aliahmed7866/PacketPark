@@ -30,7 +30,7 @@ const Express=(()=>{
  }
  function draw(){
   const s=stops[focus],complete=won.length===4
-  const markers=stops.map(([name,id],i)=>'<button class="exStop" aria-label="'+name+(won.includes(i)?' complete':'')+'" aria-pressed="'+(i===focus)+'" onclick="Express.select('+i+')">'+islandArt(id,won.includes(i))+'<b>'+name+'</b></button>').join('')
+  const markers=stops.map(([name,id],i)=>'<button class="exStop" aria-label="'+name+(won.includes(i)?' complete':'')+'" aria-pressed="'+(i===focus)+'" data-click="Express.select('+i+')">'+islandArt(id,won.includes(i))+'<b>'+name+'</b></button>').join('')
   const top='<div class="exTop"><div><div class="tag">Packet Express</div><h2>Deliver a photo</h2></div><span class="exScore">★ '+won.length+' / 4</span></div>'
   let body=''
   if(mode==='start')body='<div class="exLaunch"><div><b>'+(complete?'All four stops complete':'Trace the photo request')+'</b><p>'+(complete?'Replay any stop or try a cache hit in the lab.':'Pick an island. Earn 10 XP the first time you solve each stop.')+'</p></div>'+btn(complete?'Play again':won.length?'Continue →':'Play →','Express.select('+focus+')')+'</div>'

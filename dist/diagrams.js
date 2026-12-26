@@ -388,7 +388,7 @@ function lessonPicture(f,i,still,glyph,story=false){
   const lines={
    t0:[['Shop configuration','Menu lifetime = 300 s','Save the desired result','Describe the goal'],['terraform plan','Service 60 s → file 300 s','Review the difference','Nothing has changed yet'],['terraform apply','Approved · set 300 s','Check the live value','Repeat the process safely']],
    t1:[['File → Terraform → Provider','Menu lifetime = 300 s','Provider knows the service','Each part has its own job'],['Provider → API','Request · update menu rule','Check account and rights','The API receives the request'],['Terraform state','Menu rule ↔ object 42','Link saved in state','Protect this record']],
-   d0:[['Local name · dm','akamai/delivery-manager','The source picks the package','A nickname is local to the module'],['terraform init','Install the provider','Keep secrets out of the file','Prepare the project'],['Practice account','Target · Shop team','Can this role edit the rule?','Check account and permission']]
+   d0:[['Local name · dm','akamai/delivery-manager-preview','The source picks the package','A nickname is local to the module'],['terraform init','Install the provider','Keep secrets out of the file','Prepare the project'],['Practice account','Target · Shop team','Can this role edit the rule?','Check account and permission']]
   }[k][i]
   return terminal(lines[0],lines.slice(1,3),lines[3])
  }

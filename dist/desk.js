@@ -18,7 +18,7 @@ function deskHub(filter='All'){
  let cards=incidents.map((c,n)=>{let [area,title]=c[0],s=caseStatus(n),x=caseBook[n];return filter!=='All'&&filter!==area?'':row(deskAreas.indexOf(area)+1,title,area+' · '+s+(x?.done?' · '+(3-x.last.filter(Boolean).length)+'/3 first try':''),'deskGo('+n+')')}).join('')
  page(6,'Security desk',intro+row(0,'Log detective','Filter simulated events · '+deskBook.drills.length+'/4 investigations','logBench()')+
  '<div class="card briefing"><h3>First try on your latest runs</h3><div class=skillbars>'+skills+'</div>'+focusTip(solved)+'<small>30 XP per unique case. Review after one day if you needed help, three days for a clean run and seven for a clean repeat. Reviews use UTC dates.</small></div>'+
- '<h2 class=section>Case library</h2><div class=deskTabs>'+['All',...deskAreas].map(a=>btn(a,"deskHub('"+a+"');document.querySelector('.deskTabs').scrollIntoView({block:'center'})",a===filter?'active':'')).join('')+'</div>'+cards+
+ '<h2 class=section>Case library</h2><div class=deskTabs>'+['All',...deskAreas].map(a=>btn(a,"filterDesk('"+a+"')",a===filter?'active':'')).join('')+'</div>'+cards+
  '<details class="card briefing"><summary>How to practise on shift</summary><p>Try one case without hints. In your own words explain what happened, what you cannot prove and who needs to act. Compare with the worked example, then try the linked practical lab. A later review is a new attempt.</p><p>All records are fictional. Real incidents follow your organisation’s escalation and change procedures. For training, use only the supplied data.</p><p>Further reading · <a href="https://csrc.nist.gov/pubs/sp/800/61/r3/final">NIST incident response</a> · <a href="https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html">OWASP logging</a> · <a href="https://www.rfc-editor.org/rfc/rfc9111.html">HTTP caching</a> · <a href="https://developer.hashicorp.com/terraform/cli/commands/plan">Terraform plans</a> · <a href="https://techdocs.akamai.com/delivery-mgr/docs/welcome">Delivery Manager</a></p></details>')
 }
 function focusTip(solved){
@@ -33,13 +33,33 @@ function focusTip(solved){
  ][k]+'</p>'
 }
 function newRun(){return {step:0,miss:[false,false,false],choices:[],order:[shuffle([2,3,4,5,6]),shuffle([7,8,9]),shuffle([10,11,12])],feedback:'',hint:false}}
+function needsBrief(i){return i===0&&!caseBook[i]?.briefVerified&&(caseBook[i]?.run?.awaitingBrief||typeof Study!=='undefined'&&Study.current()?.c.id==='checkout')}
+function handover(){
+ const questions=[
+  ['What can the team prove?',['Choose evidence','R42 proves P7 blocked both customers','R41 has P7 deny and zero upstream attempts','The timestamps establish request order']],
+  ['What is still uncertain?',['Choose an assumption','Whether a legitimate order was blocked in error','Whether R41 was forwarded','Whether R42 got a 200']],
+  ['What should the owner verify?',['Choose a control pair','Try two homepage requests','Disable P7 and repeat the payment','On staging, allow a valid payment and deny a flagged one']]
+ ]
+ $('#caseBody').innerHTML=panel('Hand over checkout',ptext('The policy owner needs evidence, an open question and a test. No free-text note is required.')+
+  questions.map(([label,options],i)=>sel('brief'+i,label,options,0)).join('')+btn('Check handover','checkBrief()')+'<div id=briefFeedback tabindex=-1 role=status></div>')
+}
+function checkBrief(){
+ const x=caseBook[0]
+ if(!needsBrief(0)||(!x.done&&x.run?.step!==3))return
+ const wrong=[2,1,3].findIndex((v,i)=>num('brief'+i)!==v)
+ if(wrong!==-1){
+  $('#briefFeedback').innerHTML=notice(false,['Which two records match the affected request ID?','An enforced deny proves what happened. Does it establish intent?','Test the same route with one permitted and one denied request.'][wrong])
+  return Feedback.focus('#briefFeedback')
+ }
+ x.briefVerified=true;x.done=true;x.run=null;save();openCase(0)
+}
 function openCase(i,replay=false){
  let x=caseBook[i]??={};if(replay||!x.done&&!x.run)x.run=newRun();save()
  let c=incidents[i],r=x.run,s=r?.step??3
  let intro=(typeof Trail!=='undefined'&&Trail.isGuided()?'':back('All cases','deskGo()'))+'<div class="caseTitle"><div class=tag>'+c[0][0]+' · Case '+(i+1)+' / 12 · Simulation</div><h2>'+c[0][1]+'</h2><p>'+dText(...c[1])+'</p></div>'
  let flowbar='<div class="stepsDesk">'+[...caseNames,'Handover'].map((label,n)=>'<span class="'+(n===s?'here':n<s?'past':'')+'">'+(n<s?'✓ ':n+1+' ')+label+'</span>').join('')+'</div>'
  page(6,'Security desk',intro+(typeof Coach==='undefined'||s!==0?'':Coach.block('s'+i))+readDesk(i)+flowbar+'<div id=caseBody></div>')
- if(s===3)return caseReport(i)
+ if(s===3)return needsBrief(i)?handover():caseReport(i)
  let prior=s?'<div class="briefing prior"><b>Your evidence</b><p>'+c[2][0]+'<br>'+c[3][0]+'</p>'+(s===2?'<b>Response</b><p>'+c[7][0]+'</p>':'')+'</div>':''
  let heading=['Pin the two strongest records','What should you do next?','What would confirm the result?'][s]
  $('#caseBody').innerHTML=prior+'<section class="card briefing"><h3>'+heading+'</h3><p>'+['Choose two records, then check them together.','Choose one action within your role.','Choose one way to verify the outcome.'][s]+'</p><div id=caseOptions></div><div class=deskTabs>'+btn('Check','gradeCase('+i+')','primary')+btn('Hint · assisted','hintCase('+i+')','')+'</div><div role=status id=coach></div></section>'
@@ -47,7 +67,7 @@ function openCase(i,replay=false){
 }
 function paintChoices(i){
  let r=caseBook[i].run,c=incidents[i]
- $('#caseOptions').innerHTML=r.order[r.step].map((k,n)=>'<button aria-pressed="'+r.choices.includes(k)+'" onclick="pinRecord('+i+','+k+')" class="record"><span>'+String.fromCharCode(n+65)+'</span>'+c[k][0]+'</button>').join('')
+ $('#caseOptions').innerHTML=r.order[r.step].map((k,n)=>'<button aria-pressed="'+r.choices.includes(k)+'" data-click="pinRecord('+i+','+k+')" class="record"><span>'+String.fromCharCode(n+65)+'</span>'+c[k][0]+'</button>').join('')
  $('#coach').innerHTML=deskFeedback(i)
 }
 function pinRecord(i,k){
@@ -72,7 +92,7 @@ function gradeCase(i){
 }
 function advanceCase(i){
  let x=caseBook[i],r=x.run;if(!r||r.feedback!=='pass')return;r.feedback='';r.choices=[]
- if(++r.step===3){x.last=r.miss;x.due=deskNow()+(r.miss.some(Boolean)?1:x.done?7:3);x.done=true;x.run=null;x.attempts=(x.attempts||0)+1}
+ if(++r.step===3){x.last=r.miss;x.due=deskNow()+(r.miss.some(Boolean)?1:x.done?7:3);if(needsBrief(i))r.awaitingBrief=true;else{x.done=true;x.run=null}x.attempts=(x.attempts||0)+1}
  save();openCase(i)
 }
 function reportText(i){
@@ -80,7 +100,7 @@ function reportText(i){
 }
 function caseReport(i){
  let x=caseBook[i],c=incidents[i],n=recommend()
- $('#caseBody').innerHTML='<div class="card briefing"><div class=tag>Case solved · '+(3-x.last.filter(Boolean).length)+'/3 first try · Run '+x.attempts+'</div><h2>Brief the next engineer</h2><p>'+c[13][0]+'</p><label for=shiftNote>What happened, what is still uncertain, and what needs checking?</label><p><small>Fictional data only. Your note syncs across linked devices. This is a self-review exercise.</small></p><textarea rows=5 id=shiftNote maxlength=1600 placeholder="I observed … I can’t yet confirm … I recommend … Verify by …"></textarea><details><summary>Compare with a worked handover</summary><div class=modelNote>'+htmlSafe(reportText(i))+'</div></details><div class=deskTabs>'+btn('Save as text','downloadNote('+i+')','active')+btn('Retry case','openCase('+i+',true)','')+'</div></div>'+row(0,'Practise · '+c[0][3],'Related hands-on lab',c[0][2])+(typeof Trail!=='undefined'&&Trail.isGuided()?'':n!==i?btn('Next · '+incidents[n][0][1],'deskGo('+n+')'):btn('All cases','deskGo()'))
+ $('#caseBody').innerHTML='<div class="card briefing"><div class=tag>Case solved · '+(3-x.last.filter(Boolean).length)+'/3 first try · Run '+x.attempts+'</div><h2>Brief the next engineer</h2><p>'+c[13][0]+'</p><label for=shiftNote>What happened, what is still uncertain, and what needs checking?</label><p><small>Optional. Use fictional data only. Your note syncs across linked devices. This is a self-review exercise.</small></p><textarea rows=5 id=shiftNote maxlength=1600 placeholder="I observed … I can’t yet confirm … I recommend … Verify by …"></textarea><details><summary>Compare with a worked handover</summary><div class=modelNote>'+htmlSafe(reportText(i))+'</div></details><div class=deskTabs>'+btn('Save as text','downloadNote('+i+')','active')+btn('Retry case','openCase('+i+',true)','')+'</div></div>'+row(0,'Practise · '+c[0][3],'Related hands-on lab',c[0][2])+(typeof Trail!=='undefined'&&Trail.isGuided()?'':n!==i?btn('Next · '+incidents[n][0][1],'deskGo('+n+')'):btn('All cases','deskGo()'))
  let el=$('#shiftNote');el.value=x.note||'';el.oninput=()=>{x.note=el.value;save()}
 }
 function downloadNote(i){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['Packet Park · Training only\nMy notes\n'+(caseBook[i].note||'No draft')+'\n\nWorked handover\n'+reportText(i)],{type:'text/plain'}));a.download='PacketPark-case-'+(i+1)+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
@@ -109,7 +129,7 @@ const queries=[
 let qIndex=0
 function logBench(i=queries.findIndex((_,n)=>!deskBook.drills.includes(n))){
  if(location.hash!=='#security/logs')history.pushState(null,'','#security/logs');qIndex=i<0?0:i;let q=queries[qIndex]
- page(6,'Log detective',back('Security desk','deskGo()')+'<div class="card briefing"><div class=tag>Simulated HTTP logs · UTC</div><div class=deskTabs>'+queries.map((_,n)=>btn((deskBook.drills.includes(n)?'✓ ':'')+'Task '+(n+1),'logBench('+n+')',qIndex===n?'active':'')).join('')+'</div><h3>'+dText(...q.slice(0,3))+'</h3><p>200 means OK, 403 means refused and 502 means a gateway error. “Reply” shows who returned the status. One row is one request.</p><div class=filterGrid>'+['Visitor','Path','Status','Reply'].map((s,n)=>'<label>'+s+'<select onchange="filterLog()"><option value="">All</option>'+[...new Set(drillEvents.map(r=>r[n+1]))].map(v=>'<option>'+v+'</option>').join('')+'</select></label>').join('')+'</div><div class=deskTabs><b id=matched></b>'+btn('Clear filters','clearLog()','active')+'</div><div class=logTable><table><thead><tr><th>Time</th><th>ID</th><th>Path</th><th>Code</th><th>Reply</th></tr></thead><tbody id=logRows></tbody></table></div><div class=deskTabs><input type=number aria-label="Your answer" placeholder="Answer" id=logAnswer min=0>'+btn('Check','checkLog()')+'</div><div id=logResult role=status></div></div>');filterLog()
+ page(6,'Log detective',back('Security desk','deskGo()')+'<div class="card briefing"><div class=tag>Simulated HTTP logs · UTC</div><div class=deskTabs>'+queries.map((_,n)=>btn((deskBook.drills.includes(n)?'✓ ':'')+'Task '+(n+1),'logBench('+n+')',qIndex===n?'active':'')).join('')+'</div><h3>'+dText(...q.slice(0,3))+'</h3><p>200 means OK, 403 means refused and 502 means a gateway error. “Reply” shows who returned the status. One row is one request.</p><div class=filterGrid>'+['Visitor','Path','Status','Reply'].map((s,n)=>'<label>'+s+'<select data-change="filterLog()"><option value="">All</option>'+[...new Set(drillEvents.map(r=>r[n+1]))].map(v=>'<option>'+v+'</option>').join('')+'</select></label>').join('')+'</div><div class=deskTabs><b id=matched></b>'+btn('Clear filters','clearLog()','active')+'</div><div class=logTable><table><thead><tr><th>Time</th><th>ID</th><th>Path</th><th>Code</th><th>Reply</th></tr></thead><tbody id=logRows></tbody></table></div><div class=deskTabs><input type=number aria-label="Your answer" placeholder="Answer" id=logAnswer min=0>'+btn('Check','checkLog()')+'</div><div id=logResult role=status></div></div>');filterLog()
 }
 function clearLog(){document.querySelectorAll('.filterGrid select').forEach(s=>s.value='');filterLog()}
 function filterLog(){

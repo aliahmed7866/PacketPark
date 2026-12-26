@@ -20,8 +20,8 @@ const Rescue=(()=>{
   if(due||state.flash.rounds.due)return ['Review flashcards',state.flash.rounds.due?'Finish your review round':due+' due today','Cards.start(\'due\')']
   let r=Object.keys(state.flash.rounds)[0]
   if(r&&/^(mix|miss|saved|[dlt]\d+)$/.test(r))return ['Resume flashcards','Pick up your saved round',"Cards.start('"+r+"')"]
-  if(state.miss.length)return ['Fix a missed check',state.miss.length+' Network+ answers to retry','quiz(shuffle(state.miss.map(k=>bank[k])))']
-  if(learn.review.length)return ['Terraform review',learn.review.length+' checks to retry','workshop(7);tfStart(-3)']
+  if(state.miss.length)return ['Fix a missed check',state.miss.length+' Network+ answers to retry','missedQuiz()']
+  if(learn.review.length)return ['Terraform review',learn.review.length+' checks to retry','mixedTerraform(-3)']
   if(examState.miss.length)return ['Exam corrections',examState.miss.length+' items to review','beginExam(-2)']
   if(Object.keys(state.islands.runs).length)return ['Resume your voyage','You have an unfinished puzzle','Islands.map()']
   if(incidents.some((_,i)=>['Resume','Review due'].includes(caseStatus(i))))return ['Security desk','Follow up on a case','deskGo()']
@@ -57,7 +57,7 @@ const Rescue=(()=>{
  function draw(){
   const r=data.run,c=rescueFiles[r.id]
   const guide='<details class="rdGuide"><summary>Where should I look first?</summary><p>'+rescueLeads[r.id]+'</p>'+titles.map((t,i)=>'<p><b>'+t+'</b> · '+dText(plain[i],vocab[i],pro[i])+'</p>').join('')+'<small>This guide costs no stars.</small></details>'
-  page(1,'Trace Rescue','<div class=rescue><div class=rdBar>'+back('Pause','home()')+'<b>Simulation · '+c.path+'</b></div><h2>'+c.title+'</h2><p>'+c.symptom+'</p>'+Coach.block('r'+r.id)+guide+'<div class=rdMap>'+titles.map((name,i)=>'<button class="rdStation" id="probe'+i+'" onclick="Rescue.probe('+i+')" aria-label="'+name+'">'+pixel(art[i],40)+'<span>'+name+'</span></button>').join('')+'</div><div id=reading aria-live=polite></div><div id=rdDecision></div><div id=rdCoach role=status></div><details class="briefing card"><summary>How scoring works</summary>One star for solving, one for no wrong diagnosis or response, one for opening at most three different panels before diagnosing. Reopen any panel for free. Your best result counts. '+btn('Discard this attempt','Rescue.leave()','active')+'</details></div>')
+  page(1,'Trace Rescue','<div class=rescue><div class=rdBar>'+back('Pause','home()')+'<b>Simulation · '+c.path+'</b></div><h2>'+c.title+'</h2><p>'+c.symptom+'</p>'+Coach.block('r'+r.id)+guide+'<div class=rdMap>'+titles.map((name,i)=>'<button class="rdStation" id="probe'+i+'" data-click="Rescue.probe('+i+')" aria-label="'+name+'">'+pixel(art[i],40)+'<span>'+name+'</span></button>').join('')+'</div><div id=reading aria-live=polite></div><div id=rdDecision></div><div id=rdCoach role=status></div><details class="briefing card"><summary>How scoring works</summary>One star for solving, one for no wrong diagnosis or response, one for opening at most three different panels before diagnosing. Reopen any panel for free. Your best result counts. '+btn('Discard this attempt','Rescue.leave()','active')+'</details></div>')
   refresh()
  }
  function refresh(){

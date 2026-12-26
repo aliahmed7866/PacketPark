@@ -14,7 +14,7 @@ const browser=ios||safari?'Safari':/Android|Chrome/.test(agent)?'Chrome':'your b
 const startHelp=$('appleStart')
 if(startHelp&&ios&&!installed()&&location.pathname!=='/setup')startHelp.hidden=false
 function preferred(){
- try{return ['short','day','week'].includes(localStorage['pp-stay'])?localStorage['pp-stay']:'day'}catch{return 'day'}
+ try{return ['short','day','week'].includes(localStorage['pp-stay'])?localStorage['pp-stay']:'short'}catch{return 'short'}
 }
 function remember(stay){try{localStorage['pp-stay']=stay}catch{}}
 const sessionChoice=()=>'<label>Stay signed in on this device<select id="stay">'+[['short','30 minutes'],['day','1 day'],['week','7 days']].map(([v,label])=>'<option value="'+v+'" '+(preferred()===v?'selected':'')+'>'+label+'</option>').join('')+'</select></label><small class="stayTip">Use longer sessions only on your own locked device. Tap your avatar to lock early.</small>'
@@ -455,6 +455,7 @@ function wireAlerts(){
   try{
    const info=await api('alerts',{mode:'status'})
    if(!panel.isConnected)return
+   if(info.configured===false){panel.textContent='Phone alerts need a signing key. You can still review requests in Guests.';return}
    const needsApp=ios&&!installed()
    const supported=!needsApp&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window
    const blocked=supported&&Notification.permission==='denied'
@@ -511,7 +512,7 @@ function profile(security=false){
  const goalLink='<button type="button" class="goalLink" aria-haspopup="dialog" aria-controls="goalDialog"><span><strong>Daily goal</strong><small></small></span><b>Change</b></button>'
  const overview='<section id="me">'+goalLink+(book?book.pass()+theme:'')+'<div id="awards">'+(book?book.awards():'')+'</div>'+button('custom','Edit my name & avatar')+'</section>'
  const pinForm=passFold('editPin',user.legacy?'Switch to 6 digits':'Change PIN','<p>Changing your PIN removes every other device. Link them again with the new PIN.</p><form id="security">'+pin('oldPin','Current PIN','current-password',user.legacy)+pinSet+submit('Update my PIN')+'</form>')
- const settings='<section id="settings" hidden>'+goalLink+(window.parkSync?.panel()||'')+devicesPanel+'<form id="edit">'+badgeForm+submit('Save changes')+'</form>'+pinForm+'<p>Open each browser you studied in. Wait for “Progress synced” before clearing its data. Choose how long to stay signed in next time you enter your PIN.</p></section>'
+ const settings='<section id="settings" hidden>'+goalLink+(window.parkSync?.panel()||'')+devicesPanel+'<form id="edit">'+badgeForm+submit('Save changes')+'</form>'+pinForm+'<p>Lock now keeps this browser linked. Progress, drafts and recovery copies stay on this device. Synced copies stay on your profile. Close other Packet Park tabs before clearing local work.</p>'+ (window.parkSync?.enabled?button('lockClear','Sync, clear local work and lock'):'')+'</section>'
  dialog.innerHTML='<div class="pad"><div class="profileTop">'+banner+nav+'</div>'+warn+overview+(owner?'<section id="club" hidden></section>':'')+settings+'<div class="stayRow"><small id="sessionEnd"></small>'+button('signout','Lock now')+'</div></div>'
  $('myName').textContent=user.name
  window.parkGoals?.bindProfile(dialog)
@@ -521,6 +522,12 @@ function profile(security=false){
  $('close').onclick=()=>dialog.close()
  $('close').setAttribute('aria-label','Close profile')
  $('close').innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>'
+ if($('lockClear'))action('lockClear',async()=>{
+  if(!confirm('Remove this profile’s study data from this browser after syncing and locking? Older backups and recovery copies may contain unsynced work that cannot be restored. Your linked device and online record will remain.'))return
+  const cleared=await window.parkSync.lockAndClear(()=>api('lock'))
+  if(!cleared)alert('Locked. Local data may remain because storage changed or was unavailable. Check this browser before sharing it.')
+  invite=null;lose()
+ })
  action('signout',async()=>{await window.parkSync?.flush();await api('lock');invite=null;lose()})
  badges()
  wireDevices()
@@ -823,7 +830,7 @@ if(!user){
  document.addEventListener('visibilitychange',()=>{if(document.hidden)document.documentElement.style.visibility='hidden';else check()})
  window.addEventListener('pageshow',e=>{if(e.persisted)check()})
  window.addEventListener('pagehide',()=>{document.documentElement.style.visibility='hidden'})
- setInterval(()=>{if(!document.hidden&&!busy)check()},user.role==='owner'?10000:30000)
+ setInterval(()=>{if(!document.hidden&&!busy)check()},60000)
  check()
 }
 })()

@@ -56,8 +56,8 @@ const Clocks=(()=>{
    (o.id===2?'<p>'+(purge?'The stored photo was deleted, so the edge needs a full copy.':'The time limit ran out. If the photo had stayed the same, the shop could simply say “unchanged” (304) and the edge could reuse its copy.')+'</p>':'')+'</div>'
  }
  function tools(m,d,p){
-  const toggle=(k,on,title)=>'<button aria-pressed="'+on+'" onclick="Clocks.toggle(\''+k+'\')"><b>'+(on?'✓':'＋')+'</b>'+title+'</button>'
-  return '<div class=clockTools><label for=clockSlide>Request time <b id=clockNow>'+time(m)+'</b></label><input id=clockSlide type=range min=0 max=6 step=1 value="'+m+'" oninput="Clocks.move(+this.value)" aria-valuetext="'+time(m)+'"><div><small>12:00</small><small>12:06</small></div>'+
+  const toggle=(k,on,title)=>'<button aria-pressed="'+on+'" data-click="Clocks.toggle(\''+k+'\')"><b>'+(on?'✓':'＋')+'</b>'+title+'</button>'
+  return '<div class=clockTools><label for=clockSlide>Request time <b id=clockNow>'+time(m)+'</b></label><input id=clockSlide type=range min=0 max=6 step=1 value="'+m+'" data-input="Clocks.move(+this.value)" aria-valuetext="'+time(m)+'"><div><small>12:00</small><small>12:06</small></div>'+
    toggle('dns',d,'Use a fresh DNS lookup')+toggle('purge',p,'Delete the edge copy')+'</div>'
  }
  function display(){
@@ -69,9 +69,9 @@ const Clocks=(()=>{
   Trail.leave()
   if(location.hash!=='#clocks')history.pushState(null,'','#clocks')
   const [m,d,p,title,question]=point(),o=compute(m,d,p),free=!!book.sandboxMode,marked=book.pick!=null,win=book.pick===o.id
-  const tabs='<div class=studyTabs role=group aria-label="Lab mode">'+['Predict','Experiment'].map((s,i)=>'<button aria-pressed="'+(!!i===free)+'" onclick="Clocks.mode('+i+')">'+s+'</button>').join('')+'</div>'
+  const tabs='<div class=studyTabs role=group aria-label="Lab mode">'+['Predict','Experiment'].map((s,i)=>'<button aria-pressed="'+(!!i===free)+'" data-click="Clocks.mode('+i+')">'+s+'</button>').join('')+'</div>'
   const story='<div class=clockBrief><b>12:00 · Launch day</b><p>'+dText('A shop moves and updates a photo. The old site and the nearby server (the edge) still have the old picture.','The shop changes its DNS record to a new edge and publishes photo v2 at the origin. The old site and the new edge both start with photo v1.','The authoritative A record changes to the edge IP. The origin replaces v1 with v2 at the same URL. The legacy site still serves v1 and the edge has a fresh v1.')+'</p><small>The address lasts 2 more minutes. The saved photo lasts 5.</small></div>'
-  const progress='<div class=clockSteps>'+tasks.map((s,i)=>'<button aria-label="Challenge '+(i+1)+(book.won.includes(i)?', solved':'')+'" aria-pressed="'+(book.at===i)+'" onclick="Clocks.step('+i+')">'+(book.won.includes(i)?'✓':i+1)+'</button>').join('')+'</div>'
+  const progress='<div class=clockSteps>'+tasks.map((s,i)=>'<button aria-label="Challenge '+(i+1)+(book.won.includes(i)?', solved':'')+'" aria-pressed="'+(book.at===i)+'" data-click="Clocks.step('+i+')">'+(book.won.includes(i)?'✓':i+1)+'</button>').join('')+'</div>'
   const intro=book.won.length||book.at?'<details class=clockStory><summary>Recap the shop move</summary>'+story+'</details>':story
   const prompt=free?tools(m,d,p):progress+'<small>Prediction '+(book.at+1)+' of 6 · '+time(m)+'</small><h2>'+title+'</h2><p>'+question+'</p>'
   if(!free&&!book.order)book.order=shuffle([0,1,2])
@@ -85,9 +85,9 @@ const Clocks=(()=>{
   save();page(1,'Two clocks, one shop',body)
  }
  function change(fn){
-  const y=window.scrollY,target=document.activeElement?.getAttribute?.('onclick');fn();open()
+  const y=window.scrollY,target=document.activeElement?.getAttribute?.('data-click');fn();open()
   if(y)scrollTo(0,y)
-  if(target)Array.from(document.querySelectorAll('.clockTools button')).find(b=>b.getAttribute('onclick')===target)?.focus({preventScroll:true})
+  if(target)Array.from(document.querySelectorAll('.clockTools button')).find(b=>b.getAttribute('data-click')===target)?.focus({preventScroll:true})
  }
  function step(i){
   if(!tasks[i])return

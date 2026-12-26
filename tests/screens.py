@@ -2,8 +2,9 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from urllib.parse import urlsplit
-import io, json, shutil, wave
+import os, time, io, json, shutil, wave
 
+dist=Path(os.environ.get('PARK_DIST','dist'))
 out=Path('screen-checks')
 out.mkdir(exist_ok=True)
 member={'role':'guest','id':'lesson-preview','name':'Alex','badge':1,'dailyGoal':{'mode':1},
@@ -23,11 +24,12 @@ def serve(route):
         return route.fulfill(json=member)
     name=Path(url.path).name or 'park.html'
     if name=='park.html':
-        body=Path('dist',name).read_text().replace('/*PROFILE*/','window.parkMember='+json.dumps(member))
-        return route.fulfill(body=body,content_type='text/html; charset=utf-8')
+        body=(dist/name).read_text().replace('/*PROFILE*/',json.dumps(member))
+        policy="default-src 'self'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'"
+        return route.fulfill(body=body,content_type='text/html; charset=utf-8',headers={'Content-Security-Policy':policy})
     if name.endswith('.mp3'):
         return route.fulfill(body=clip.getvalue(),content_type='audio/wav')
-    path=Path('dist',name)
+    path=(dist/name)
     if path.is_file():return route.fulfill(path=path)
     route.abort()
 
@@ -36,6 +38,13 @@ def run(browser,w,h):
     page.route('**/*',serve)
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.set_default_timeout(4500)
+    def seek_over(value):
+        # Playwright's string wait predicate requires unsafe-eval. Read the control directly.
+        deadline=time.monotonic()+5
+        while time.monotonic()<deadline:
+            if int(page.locator('#filmSeek').input_value())>value:return
+            page.wait_for_timeout(60)
+        raise AssertionError(f'Playback did not advance past {value}')
     def shot(name):
         page.screenshot(path=out/f'{w}-{name}.png')
         if page.evaluate('document.documentElement.scrollWidth>innerWidth+1'):
@@ -70,7 +79,9 @@ def run(browser,w,h):
     assert page.url.endswith('p17/overview')
     page.locator('.walkTabs button').first.click()
     assert page.url.endswith('p17/w14')
-    page.locator('.spChoice').first.click()
+    page.locator('.spChoice').first.focus()
+    page.keyboard.press('Enter')
+    assert page.locator('.spFeedback').evaluate('el=>el===document.activeElement')
     assert page.locator('.spFeedback').is_visible()
     assert page.locator('[data-watch=w14]').count()==1
     page.get_by_role('button',name='Courses',exact=True).click()
@@ -80,6 +91,9 @@ def run(browser,w,h):
     assert page.url.endswith('n15/w6')
     page.get_by_role('button',name='12:02:00',exact=True).click()
     assert 'expired' in page.locator('.trySetting output').inner_text()
+    assert page.locator('[data-choice=w6-2]').count()==1
+    page.evaluate('home();Trail.go()')
+    assert page.url.endswith('n15/w6')
     assert page.locator('[data-choice=w6-2]').count()==1
     page.locator('.walkTabs button').first.click()
     assert page.url.endswith('n15/w5')
@@ -138,11 +152,11 @@ def run(browser,w,h):
             shot(key)
             page.locator('.filmX').click()
         page.evaluate('''()=>{Cinema.open('w0');Cinema.toggle();Cinema.seek(350);Cinema.toggle()}''')
-        page.wait_for_function('Number(document.querySelector("#filmSeek").value)>400')
+        seek_over(400)
         page.locator('.filmX').click()
         page.evaluate("state.cinema.muted=false")
         page.locator('.lessonPoster').click()
-        page.wait_for_function("Number(document.querySelector('#filmSeek').value)>10")
+        seek_over(10)
         page.locator('#filmPlay').click()
         page.locator('#filmSeek').fill('500')
         page.locator('#filmAudio').click()
@@ -150,13 +164,52 @@ def run(browser,w,h):
         page.locator('#filmAudio').click()
         assert 'Resume' in page.locator('#filmPlay').inner_text()
         page.locator('#filmPlay').click()
-        page.wait_for_function("Number(document.querySelector('#filmSeek').value)>530")
+        seek_over(530)
         page.locator('.filmX').click()
+        page.evaluate("Study.start('network',Walks.get('w8').anchor,'w8')")
+        page.get_by_role('button',name='Predict an outcome').click()
+        assert 'spare' not in page.locator('.walkBody').inner_text()
+        assert not page.locator('.walkBody .walkThumb').count()
+        page.get_by_role('button',name='At the tunnel router').click()
+        assert '100 B too large' in page.locator('.walkBody output').inner_text()
+        page.get_by_role('button',name='Explore this change').click()
+        page.get_by_role('button',name='Lose feedback').click()
+        assert 'retries' in page.locator('.ptb [role=status]').inner_text()
+        page.evaluate('deskGo()')
+        tab=page.locator('.deskTabs button').nth(1)
+        tab.focus()
+        page.keyboard.press('Enter')
+        assert 'active' in tab.get_attribute('class')
+        errors.extend(page.evaluate("""()=>{
+ let issues=new Set()
+ function inspect(){
+ for(const el of document.querySelectorAll('[data-click],[data-change],[data-input],[data-submit],[data-keydown]')){
+ for(const k of ['click','change','input','keydown','submit']){
+ const v=el.dataset[k]
+ if(v)try{ParkActions.resolve(v,el)}catch(e){issues.add(v+' '+String(e))}
+ }
+ }
+ }
+ for(const course of Study.all){
+ Study.open(course.id);inspect()
+ for(const key of course.list){
+ if(key.startsWith('r'))state.rescue.run=null
+ Study.start(course.id,key);inspect()
+ }}
+ for(let i=0;i<5;i++){Trail.show(i);inspect()}
+ for(let i=0;i<6;i++){edge(i);inspect()}
+ for(let i=0;i<10;i++){lab(i);inspect()}
+ for(let i=1;i<17;i++){workshop(i);inspect()}
+ for(const f of [studio,playCDN,examHub,deskGo,logBench,showWords,()=>Cinema.open('w2'),()=>Cinema.close(),()=>Study.start('security','p2'),()=>Plus.check(0),()=>Study.start('security','p8'),()=>Plus.check(0),()=>Plus.advance(),()=>quizFor(0),()=>{workshop(0);tfStart(0)},()=>Cards.hub(),()=>Cards.start('mix'),()=>Clocks.open(),()=>Sims.hub(),()=>Review.open()]){
+ try{f();inspect()}catch(e){issues.add(String(e.stack).slice(0,270))}
+ }
+ return [...issues]
+ }"""))
     page.close()
     print('Passed',w,h,flush=True)
 
 with sync_playwright() as p:
-    browser=p.chromium.launch(executable_path=shutil.which('google-chrome'),headless=True)
+    browser=p.chromium.launch(executable_path=shutil.which('google-chrome') or shutil.which('chromium'),headless=True)
     for w,h in [(390,844),(1366,940),(320,640),(812,375),(768,1024)]:
         run(browser,w,h)
     browser.close()

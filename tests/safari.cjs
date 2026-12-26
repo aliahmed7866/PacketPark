@@ -100,6 +100,7 @@ async function run(){
   app.el('deviceCode').value='ABcd-EFGH 2345'
   app.el('devicePin').value='904580'
   app.el('deviceLabel').value='Phone'
+  assert.match(app.el('entry').innerHTML,/value="short" selected/)
   app.el('stay').value='week'
   await app.el('connectForm').onsubmit()
   assert.equal(app.el('devicePin').value,'')

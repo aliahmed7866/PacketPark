@@ -34,7 +34,8 @@ const Walks=(()=>{
    ['Remote subnet','Frame → gateway','The IP packet still names the remote printer. The frame needs the gateway’s MAC address for the first hop.']],
   w2:['Change the router lifetime','SLAAC lets a device make its own IPv6 address. A route out is a separate setting.','Stateless address autoconfiguration uses an advertised prefix and checks for a duplicate address. The router lifetime concerns forwarding.','An autonomous prefix in a Router Advertisement can support SLAAC with a zero Router Lifetime. Default router discovery and prefix validity use different timers.',
    ['1,800 seconds','Default router available','The laptop can use this router while the lifetime is valid. Assume a valid prefix and no other router.'],
-   ['Zero','No default via this router','The address can remain valid. Local neighbours are still reachable even though there’s no default router here.']],
+   ['Zero','No default via this router','The address can remain valid. Local neighbours are still reachable even though there’s no default router here. No off-link frame is sent.'],
+   ['Zero + router B','Default via B','The second router still advertises a valid lifetime. With forwarding available through B the same address can reach the website.']],
   w3:['Follow a reply to the shared IP','Port translation lets several devices share an outside address.','Network address and port translation assigns distinct outside ports to connections heading to the same server.','For this TCP example the outside address, remote endpoint and protocol are fixed. The translated port selects a live mapping back to the private address and port.',
    ['Port 40001','Laptop A · 10.0.0.4','A’s connection uses 40001 on the public side. The router restores A’s private address and original port.'],
    ['Port 40002','Laptop B · 10.0.0.5','Only the outside port changed. The second entry points back to B, even though both laptops chose the same local port.'],
@@ -96,10 +97,18 @@ const Walks=(()=>{
   return {rank,l:{title:e.topic,kind:section(e)+' · '+e.title,action:"Study.start('"+subject+"','"+e.anchor+"','"+e.key+"')"}}
  })
  const seen=e=>!!state.cinema.seen[e.key]
+ // The selected example follows the profile. Prediction attempts are transient.
+ const selection=key=>{
+  const i=state.study?.variants?.[key]
+  return Number.isInteger(i)&&i>=0&&experiments[key]?.[i+4]?i:0
+ }
  function experiment(key){
+  const chosen=selection(key)
   const [prompt,plain,guided,technical,...variants]=experiments[key]
-  const controls=variants.map(([label],i)=>'<button type="button" aria-pressed="'+(i===0)+'" onclick="Walks.change(this,\''+key+'\','+i+')">'+htmlSafe(label)+'</button>').join('')
-  return '<div class="trySetting"><b>'+htmlSafe(prompt)+'</b><div role="group" aria-label="Compare outcomes">'+controls+'</div><output aria-live="polite" aria-atomic="true">'+result(key,0)+'</output>'+
+  const controls=variants.map(([label],i)=>'<button type="button" aria-pressed="'+(i===chosen)+'" data-click="Walks.change(this,\''+key+'\','+i+')">'+htmlSafe(label)+'</button>').join('')
+  return '<div class="trySetting"><small>Explore · worked example</small><br><b>'+htmlSafe(prompt)+'</b><div role="group" aria-label="Compare outcomes">'+controls+'</div><output aria-live="polite" aria-atomic="true">'+result(key,chosen)+'</output>'+
+    '<div>'+btn('Predict an outcome', "Walks.predict(this,'"+key+"')",'soft')+'</div>'+
+    (key==='w8'?feedbackLab():'')+
     '<details><summary>How it works</summary><p>'+dText(plain,guided,technical)+'</p></details></div>'
  }
  function result(key,i){
@@ -108,10 +117,46 @@ const Walks=(()=>{
  }
  function change(button,key,i){
   const root=button.closest('.trySetting')
-  for(const b of root.querySelectorAll('button'))b.setAttribute('aria-pressed',b===button)
+  if(!experiments[key]?.[i+4])return
+  ;(state.study.variants??={})[key]=i
+  save()
+  for(const b of root.querySelectorAll('[aria-pressed]'))b.setAttribute('aria-pressed',b===button)
   root.querySelector('output').innerHTML=result(key,i)
   const cover=root.closest('.walkBody')?.querySelector('.walkThumb')
   if(cover)cover.outerHTML=Cinema.preview(key,i)
+ }
+ function predict(el,key){
+  const body=el.closest('.walkBody'),[prompt,,,,...choices]=experiments[key]
+  const i=key==='w8'?2:Math.floor(Math.random()*choices.length)
+  const ask=key==='w8'?'A 1,500 B IPv6 packet reaches a router with a 1,400 B outgoing MTU. Where does it stop?':prompt+' · '+choices[i][0]
+  const labels=key==='w8'?['At the destination','Before leaving the laptop','At the tunnel router']:choices.map(v=>v[1])
+  body.innerHTML='<div class="trySetting"><small>Predict · choose before seeing the result</small><h3>'+htmlSafe(ask)+'</h3>'+
+   shuffle(labels.map((label,n)=>btn(htmlSafe(label),"Walks.commit(this,'"+key+"',"+i+","+n+")",'option'))).join('')+
+   '<output tabindex="-1"></output></div>'
+  body.querySelector('button').focus()
+ }
+ function commit(el,key,i,n){
+  const body=el.closest('.walkBody'),out=body.querySelector('output')
+  for(const button of body.querySelectorAll('button'))button.disabled=true
+  out.innerHTML='<b>'+(i===n?'Correct':'Check the evidence')+'</b>'+result(key,i)+btn('Explore this change',"Walks.explore(this,'"+key+"',"+i+")")
+  out.focus()
+ }
+ function explore(el,key,i){
+  const body=el.closest('.walkBody')
+  ;(state.study.variants??={})[key]=i;save()
+  body.innerHTML=content(key,key)
+  body.querySelector('[aria-pressed=true]').focus()
+ }
+ function feedbackLab(){
+  return '<section class="ptb"><strong>Repeat the 1,500 B test</strong><p>Keep the same tunnel. No other size discovery is available.</p>'+
+   btn('Deliver Packet Too Big','Walks.probe(this,true)','soft')+btn('Lose feedback','Walks.probe(this,false)','soft')+
+   '<div role=status></div></section>'
+ }
+ function probe(el,delivered){
+  const target=el.closest('.ptb').querySelector('[role=status]')
+  const path=(size,pass)=>'<div class="mtuPath '+(pass?'fit':'drop')+'"><b>'+size+' B</b><i></i><span>'+(pass?'Storage':'Tunnel · drop')+'</span></div>'
+  target.innerHTML=path(1280,true)+path(1500,false)+'<p>'+(delivered?'ICMPv6 type 2 reaches the laptop. It reduces packet size.':'No signal arrives. The sender retries at the same size.')+'</p>'+path(delivered?1400:1500,delivered)+
+   '<small>Compare repeated failures at the same size with small probes and the return trace. One loss alone cannot establish an MTU problem.</small>'
  }
  function panel(anchor,baseKey,preferred){
   const extra=at(anchor)
@@ -120,17 +165,18 @@ const Walks=(()=>{
   if(!keys.length)return ''
   const chosen=keys.includes(preferred)?preferred:keys[0]
   const label=k=>get(k)?.topic||(anchor[0]==='p'?'Related film':'Overview')
-  const tabs=keys.length>1?'<div class="walkTabs" role="group" aria-label="Animation topic">'+keys.map(k=>'<button aria-pressed="'+(k===chosen)+'" onclick="Walks.choose(this,\''+k+'\')">'+htmlSafe(label(k))+'</button>').join('')+'</div>':''
+  const tabs=keys.length>1?'<div class="walkTabs" role="group" aria-label="Animation topic">'+keys.map(k=>'<button aria-pressed="'+(k===chosen)+'" data-click="Walks.choose(this,\''+k+'\')">'+htmlSafe(label(k))+'</button>').join('')+'</div>':''
   return '<section class="walkPanel" aria-label="Watch and try">'+tabs+'<div class="walkBody">'+content(chosen,anchor)+'</div></section>'
  }
  function content(key,anchor){
   const example=get(key)?.key||(experiments[anchor]?anchor:null)
-  return Cinema.poster(key,example)+(example?experiment(example):'')
+  const bridge=anchor==='p23'?'Who maintains this module and what evidence would justify accepting an update?':anchor==='p15'?'How could you verify the running version after maintenance?':''
+  return Cinema.poster(key,example,example?selection(example):0)+(example?experiment(example):bridge?'<p class="routeWhy">'+bridge+'</p>':'')
  }
  function choose(el,k){
   const parent=el.closest('.walkPanel')
   for(const b of parent.querySelectorAll('.walkTabs button'))b.setAttribute('aria-pressed',b===el)
-  parent.querySelector('.walkBody').innerHTML=content(k)
+  parent.querySelector('.walkBody').innerHTML=content(k,Study.current()?.l.key)
   Study.selectWalk(k)
  }
  function progress(course){
@@ -138,5 +184,5 @@ const Walks=(()=>{
   if(!list.length)return ''
   return Layout.fold('Worked examples · '+list.filter(seen).length+' / '+list.length+' checks',list.map(e=>btn((seen(e)?'✓ ':'')+htmlSafe(e.topic)+' →',"Study.start('"+course.id+"','"+e.anchor+"','"+e.key+"')",'spLink')).join(''))
  }
- return {entries,at,get,find,panel,choose,change,experiment,experiments,terms,progress}
+ return {entries,at,get,find,panel,choose,change,experiment,experiments,terms,progress,selection,predict,commit,explore,probe}
 })()

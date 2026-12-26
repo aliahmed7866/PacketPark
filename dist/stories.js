@@ -273,7 +273,7 @@ function illustratedScene(f,i,still){
  }
  if(k==='d0'||k==='d1'){
   if(k==='d0'){
-   if(!i)return frame(title('Which provider?')+tag(180,71,211,'Local name · dm',sky)+fade(arrowDown(180,94),.6)+fade(tag(180,143,277,'akamai/delivery-manager',teal,17),times[0])+result('The source identifies the package'))
+   if(!i)return frame(title('Which provider?')+tag(180,71,211,'Local name · dm',sky)+fade(arrowDown(180,94),.6)+fade(tag(180,143,308,'akamai/delivery-manager-preview',teal,13),times[0])+result('The source identifies the package'))
    if(i===1)return frame(title('terraform init')+g(62,122,rack)+line(105,121,247,sky,.5)+move(r(-15,-13,30,26,gold),108,121,248,121,.5,1.52)+g(293,118,r(-32,-23,43,20,gold)+r(-32,-13,65,43,wood))+label(64,185,'Registry')+label(294,185,'Project')+result('Install the provider · keep secrets out'))
    return frame(title('Before planning')+row(0,'Account','Practice shop',sky,.4)+row(1,'Team','Shop delivery',sky,1.3)+row(2,'Allowed?','Verify the role',gold,2.35)+result('Confirm the target and permissions'))
   }

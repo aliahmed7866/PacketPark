@@ -44,6 +44,10 @@ run(`
   Plus.check(2);Plus.check(0)
   assert.ok(data.needs.includes(u.i)&&!data.done.includes(u.i))
   Plus.lesson(u.i);Plus.check(0)
+  for(let n=1;n<Plus.steps(u.i).length;n++){
+   assert.ok(!data.done.includes(u.i))
+   Plus.advance();Plus.check(0)
+  }
   assert.ok(data.done.includes(u.i)&&!data.needs.includes(u.i))
   Plus.lesson(u.i);Plus.check(0)
   assert.equal(parkXP(),10*(u.i+1))

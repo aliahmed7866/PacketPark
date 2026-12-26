@@ -24,7 +24,7 @@ const Islands=(()=>{
   }catch{}
  }
  function toggle(el){journal.sound=!journal.sound;save();el.textContent=journal.sound?'Sound on':'Sound off';el.setAttribute('aria-pressed',journal.sound);ring([523,784])}
- const soundButton=()=>'<button class=isMute aria-pressed="'+journal.sound+'" onclick="Islands.toggle(this)">Sound '+(journal.sound?'on':'off')+'</button>'
+ const soundButton=()=>'<button class=isMute aria-pressed="'+journal.sound+'" data-click="Islands.toggle(this)">Sound '+(journal.sound?'on':'off')+'</button>'
  function nextStop(){
   if(journal.runs[journal.recent])return journal.recent
   let n=names.findIndex((_,i)=>star(i)<3)
@@ -41,9 +41,9 @@ const Islands=(()=>{
   let i=nextStop()
   const places=names.map((name,j)=>{
    const locked=j===6&&!lit()
-   return '<button class="isPlace spot'+j+(j===i?' isNext':'')+'" onclick="Islands.start('+j+')" '+(locked?'disabled':'')+'>'+islandArt(j,star(j)===3)+'<b>'+name+'</b>'+(locked?'<small>18 ★ to open</small>':rating(j))+(journal.crowns[j]?'<em title="Perfect voyage">♛</em>':'')+'</button>'
+   return '<button class="isPlace spot'+j+(j===i?' isNext':'')+'" data-click="Islands.start('+j+')" '+(locked?'disabled':'')+'>'+islandArt(j,star(j)===3)+'<b>'+name+'</b>'+(locked?'<small>18 ★ to open</small>':rating(j))+(journal.crowns[j]?'<em title="Perfect voyage">♛</em>':'')+'</button>'
   }).join('')
-  let wardrobe=hats.map((name,j)=>'<button aria-pressed="'+(journal.hat===j)+'" onclick="Islands.wear('+j+')" '+(total()<requirements[j]?'disabled':'')+'>'+islandArt(7,false,j)+'<b>'+name+'</b><small>'+(total()<requirements[j]?requirements[j]+' ★':journal.hat===j?'Wearing':'Wear')+'</small></button>').join('')
+  let wardrobe=hats.map((name,j)=>'<button aria-pressed="'+(journal.hat===j)+'" data-click="Islands.wear('+j+')" '+(total()<requirements[j]?'disabled':'')+'>'+islandArt(7,false,j)+'<b>'+name+'</b><small>'+(total()<requirements[j]?requirements[j]+' ★':journal.hat===j?'Wearing':'Wear')+'</small></button>').join('')
   base('Packet Islands','<div class=isBar>'+back('Learn','home()')+'<b>★ '+total()+'/21</b>'+soundButton()+'</div>'+
    '<div class=isOcean><div class=isLegend><b>'+(star(6)===3?'Beacon lit':lit()?'Last Light is open':'Light the lighthouse')+'</b><span>'+(lit()?'Try for a perfect voyage.':'Earn three stars on each island.')+'</span></div>'+
    '<svg aria-hidden="true" class=isRoute viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M16 80 Q30 73 50 80 T84 80 Q104 60 84 48 Q68 40 50 48 T16 48 Q8 19 50 16"/></svg>'+places+'</div>'+
@@ -81,12 +81,12 @@ const Islands=(()=>{
   repaint(r)
  }
  function control(r,n,text,style){
-  return '<button class="'+style+(r.wrong===n?' misstep':'')+'" onclick="Islands.move('+r.i+','+n+')">'+text+'</button>'
+  return '<button class="'+style+(r.wrong===n?' misstep':'')+'" data-click="Islands.move('+r.i+','+n+')">'+text+'</button>'
  }
  function wiring(r,w){
   const tile=(n,right)=>{
    let k=r.done.indexOf(n),chosen=!right&&r.left===n
-   return '<button class="isJack '+(k>=0?'wired cable'+k:'')+(r.wrong===n&&right?' misstep':'')+'" '+(right?'':'aria-pressed="'+chosen+'" ')+(k>=0?'disabled':'')+' onclick="Islands.move('+r.i+','+(right?n:n+4)+')">'+w.pairs[n][right?1:0]+'</button>'
+   return '<button class="isJack '+(k>=0?'wired cable'+k:'')+(r.wrong===n&&right?' misstep':'')+'" '+(right?'':'aria-pressed="'+chosen+'" ')+(k>=0?'disabled':'')+' data-click="Islands.move('+r.i+','+(right?n:n+4)+')">'+w.pairs[n][right?1:0]+'</button>'
   }
   let lines=r.done.map((n,k)=>{
    let a=12.5+25*r.order.indexOf(n),b=12.5+25*r.right.indexOf(n)

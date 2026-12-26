@@ -368,14 +368,14 @@ const Sims=(()=>{
   save()
  }
  function tabs(r){
-  return '<div class=studyTabs role=group aria-label="Lab mode">'+['Predict','Experiment '+(r.star?'★':'☆')].map((s,i)=>'<button id="simTab'+i+'" aria-pressed="'+(!!i===r.free)+'" onclick="Sims.mode('+i+')">'+s+'</button>').join('')+'</div>'
+  return '<div class=studyTabs role=group aria-label="Lab mode">'+['Predict','Experiment '+(r.star?'★':'☆')].map((s,i)=>'<button id="simTab'+i+'" aria-pressed="'+(!!i===r.free)+'" data-click="Sims.mode('+i+')">'+s+'</button>').join('')+'</div>'
  }
  function progress(r){
-  return '<div class=clockSteps>'+lab.cases.map((v,i)=>'<button id="simStep'+i+'" aria-label="Prediction '+(i+1)+(r.won.includes(i)?', solved':'')+'" aria-pressed="'+(i===r.at)+'" onclick="Sims.step('+i+')">'+(r.won.includes(i)?'✓':i+1)+'</button>').join('')+'</div>'
+  return '<div class=clockSteps>'+lab.cases.map((v,i)=>'<button id="simStep'+i+'" aria-label="Prediction '+(i+1)+(r.won.includes(i)?', solved':'')+'" aria-pressed="'+(i===r.at)+'" data-click="Sims.step('+i+')">'+(r.won.includes(i)?'✓':i+1)+'</button>').join('')+'</div>'
  }
  function settings(values,free){
   return '<div class="simInputs '+(free?'editable':'')+'">'+lab.controls.map(([title,...opts],i)=>free?
-   '<label>'+title+'<select id="simInput'+i+'" onchange="Sims.change('+i+',this.selectedIndex)">'+opts.map((s,j)=>'<option '+(values[i]===j?'selected':'')+'>'+s+'</option>').join('')+'</select></label>':
+   '<label>'+title+'<select id="simInput'+i+'" data-change="Sims.change('+i+',this.selectedIndex)">'+opts.map((s,j)=>'<option '+(values[i]===j?'selected':'')+'>'+s+'</option>').join('')+'</select></label>':
    '<span>'+title+'<strong>'+opts[values[i]]+'</strong></span>').join('')+'</div>'
  }
  function finish(){

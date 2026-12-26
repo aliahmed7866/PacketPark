@@ -11,7 +11,8 @@ function prepare(s,...args){
 }
 const env={ACCESS:{prepare,batch:stmts=>stmts.map(s=>s.run())},ASSETS:{fetch:req=>{
  const p=new URL(req.url).pathname
- if(p==='/voice-e3-why.mp3')return new Response('audio sample')
+ if(p==='/voice-e3-why.mp3')return req.headers.get('Range')==='bytes=0-4'
+  ?new Response('audio',{status:206,headers:{'Content-Range':'bytes 0-4/12'}}):new Response('audio sample')
  return new Response(readFileSync('dist/'+(p==='/'?'index.html':p==='/park'?'park.html':p.slice(1))))
 }}}
 const origin='https://packetpark.pages.dev'
@@ -28,6 +29,10 @@ function client(){
   const policy=r.headers.get('Content-Security-Policy')
   assert.ok(policy.includes("media-src 'self' blob:;") === (r.headers.get('X-Park-View')==='member'))
   assert.ok(policy.includes("connect-src 'self';"))
+  assert.ok(policy.includes("script-src 'self'; script-src-attr 'none';"))
+  for(const [k,v] of Object.entries({'referrer-policy':'no-referrer','x-content-type-options':'nosniff',
+   'x-frame-options':'DENY','cross-origin-resource-policy':'same-origin','permissions-policy':'camera=(), microphone=(), geolocation=()'}))assert.equal(r.headers.get(k),v)
+  if(code===206)assert.equal(r.headers.get('Content-Range'),'bytes 0-4/12')
   const text=await r.text()
   if(code)assert.equal(r.status,code,path+' '+r.status+' '+text.slice(0,120))
   for(const raw of r.headers.getSetCookie()){
@@ -76,7 +81,7 @@ await owner.post('lock')
 await owner.post('unlock',{pin:previous},403)
 await owner.post('unlock',{pin:profile.pin})
 await a.post('pair',{},409)
-assert.match(await owner.send('/'),/window.parkMember=/)
+assert.match(await owner.send('/'),/id="memberData">\{/)
 assert.match(await owner.send('/install.js'),/Open as Web App/)
 assert.match(await owner.send('/install.css'),/safe-area-inset-top/)
 // iOS carries a snapshot of cookies over at installation. Session expiry
@@ -84,13 +89,16 @@ assert.match(await owner.send('/install.css'),/safe-area-inset-top/)
 const homeScreen=client()
 Object.assign(homeScreen.jar,owner.jar)
 assert.equal((await homeScreen.post('status')).state,'open')
-assert.match(await homeScreen.send('/'),/window.parkMember=/)
+assert.match(await homeScreen.send('/'),/id="memberData">\{/)
 await homeScreen.post('lock')
 assert.equal((await owner.post('status')).state,'locked')
 await homeScreen.send('/install.js',null,401)
 await owner.post('unlock',{pin:profile.pin})
 assert.equal((await homeScreen.post('status')).state,'locked')
 assert.equal(await owner.send('/voice-e3-why.mp3'),'audio sample')
+assert.equal(await owner.send('/voice-e3-why.mp3',null,206,{Range:'bytes=0-4'}),'audio')
+await owner.send('/gate.css')
+await owner.send('/lessons.css')
 await owner.send('/voice-random.mp3',null,404)
 assert.match(await owner.send('/app.js'),/progressKey/)
 const inv=await owner.post('invite')
@@ -105,7 +113,11 @@ delta+=301000
 assert.equal((await owner.post('status')).requests,0)
 assert.equal((await owner.post('manage')).missed,1)
 await owner.post('approve',{id:wait.id,number:wait.id.slice(-8)},409)
+assert.equal((await owner.post('alerts',{mode:'status'})).configured,false)
+const pairForPush=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify'])
+env.PUSH_SIGNING_JWK=JSON.stringify(await crypto.subtle.exportKey('jwk',pairForPush.privateKey))
 const enabled=await owner.post('alerts',{mode:'status'})
+assert.equal(prepare('SELECT signing_key FROM owner_alerts').first().signing_key,'secret:v1')
 assert.equal(enabled.enabled,0)
 assert.equal(enabled.key.length,87)
 assert.deepEqual(Object.keys(enabled).sort(),['enabled','key','status'])
@@ -142,6 +154,9 @@ await owner.post('approve',{id:fresh.id},400)
 assert.equal((await member.post('status')).state,'pending')
 await owner.post('approve',{id:fresh.id,number:(await member.post('status')).id.slice(-8).toUpperCase()})
 assert.equal((await owner.post('status')).requests,0)
+// Also verify an existing installation before migration. No live pushes.
+prepare('UPDATE owner_alerts SET signing_key=?',env.PUSH_SIGNING_JWK).run()
+delete env.PUSH_SIGNING_JWK
 await owner.post('alerts',{mode:'test'})
 assert.equal(messages.length,2)
 await owner.post('alerts',{mode:'test'},429)
@@ -282,7 +297,7 @@ assert.match(await guest.send('/'),/Learner 4/)
 assert.equal((await owner.post('status')).state,'open')
 assert.deepEqual(await owner.post('manage'),{confirm:true,status:200})
 for(const op of ['invite','guest','member','revoke','cancel','approve','alerts'])await owner.post(op,{name:'x',badge:2,id:x.id},403)
-assert.match(await owner.send('/'),/window.parkMember=/)
+assert.match(await owner.send('/'),/id="memberData">\{/)
 delta+=DAY
 await guest.send('/clues.js',null,401)
 assert.equal((await owner.post('status')).state,'open')
@@ -373,11 +388,29 @@ console.log('Manual and setup links passed. Confirmed cookies, first open, retry
 
 // The private integration issues just one named pass. Use the ordinary guest
 // gate for the whole journey, including cancellation and subsequent clean-up.
-const {learningStatus,learningPass}=await import('../access/learning.mjs')
+// Minimal WorkerEntrypoint harness. Exercise the real service bodies against SQLite.
+async function service(file){
+ const source=readFileSync('access/'+file+'.mjs','utf8')
+  .replace("import { WorkerEntrypoint } from 'cloudflare:workers'",'class WorkerEntrypoint {constructor(env){this.env=env}}')
+  .replace('./learning.mjs',new URL('../access/learning.mjs',import.meta.url).href)
+ const loaded=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'))
+ assert.equal(loaded.default.fetch().status,404)
+ const cfg=JSON.parse(readFileSync('access/'+file+'.jsonc','utf8'))
+ assert.equal(cfg.preview_urls,false)
+ assert.equal(cfg.workers_dev,false)
+ return {loaded,cfg}
+}
+const core=await service('reservations'),facade=await service('formfire')
+assert.equal(facade.cfg.d1_databases,undefined)
+const [guestService]=facade.cfg.services
+assert.equal(guestService.service,core.cfg.name)
+const reservationAPI=new core.loaded[guestService.entrypoint]({ACCESS:env.ACCESS})
+const hub=new facade.loaded.LearningHub({[guestService.binding]:reservationAPI})
+for(const item of [hub,reservationAPI])assert.deepEqual(Object.getOwnPropertyNames(Object.getPrototypeOf(item)).sort(),['constructor','issue','status'])
 const reservation=readFileSync('access/formfire.sql','utf8')
 delta=0
 sql.exec(reservation)
-const status=()=>learningStatus(env.ACCESS),issue=()=>learningPass(env.ACCESS)
+const status=()=>hub.status(),issue=()=>hub.issue()
 const reserved=()=>prepare('SELECT id FROM formfire_profile').first().id
 const original=reserved()
 assert.deepEqual(await status(),{state:'ready'})
@@ -469,7 +502,7 @@ assert.equal((await mobile.post('status')).id,mainId)
 assert.equal((await mobile.post('status')).state,'open')
 assert.equal((await owner.post('status')).state,'open')
 assert.equal((await owner.post('devices')).expires,0)
-assert.match(await mobile.send('/'),/window.parkMember=/)
+assert.match(await mobile.send('/'),/id="memberData">\{/)
 const list=await deviceList(mobile)
 assert.equal(list.length,2)
 assert.equal(list[0].current,1)

@@ -37,7 +37,7 @@ function walkPicture(f,i,still,glyph,story){
   const last=tcp?i:i+1
   let b=''
   for(const [a,x] of [[0,49],[j,311]]){
-   b+=icon(f.actors[a][0],x,28,.69)+text(x,63,f.actors[a][1],dim,14,90)+line(x,75,x,199,'#4c7a8f',2,'4 6')
+   b+=icon(f.actors[a][0],x,28,.69)+text(x,63,f.actors[a][1]+(tcp?(a?' 443':' 51514'):''),dim,14,107)+line(x,75,x,199,'#4c7a8f',2,'4 6')
   }
   rows.forEach(([name,detail],n)=>{
    if(n>last)return
@@ -126,16 +126,21 @@ function walkPicture(f,i,still,glyph,story){
   return frame(stage,comparison[i+4],k==='w10'&&i===2?gold:colour)
  }
  // Keep nodes stationary. Only the direction, evidence and stopping point change.
+ if(k==='w2'&&i===2){
+  const rows=[['Address · 2001:db8:1::8','Valid',sea],['On-link · 2001:db8:1::/64','Local OK',sea],['Default · ::/0','None',red]]
+  const table=rows.map(([label,status,c],n)=>rect(14,56+n*49,332,43,slate)+text(138,83+n*49,label,paper,16,230)+text(301,83+n*49,status,c,16,76)).join('')
+  return frame(tag(180,26,275,'Laptop · router lifetime 0',gold)+table,'No route · no off-link frame sent',red)
+ }
  const routes={
   w1:[['Outside the subnet','192.0.2.4/24 → 198.51.100.8','Route via the gateway','0'],
       ['Who has 192.0.2.1?','ARP request · local broadcast','Only neighbours hear it','01'],
       ['Gateway replies','Frame → gateway  ·  IP → shop','One packet · two destinations','10','01']],
-  w2:[['Router advertisement','Prefix 2001:db8:1::/64 · A = 1','Prefix available','01'],
+  w2:[['Router advertisement','2001:db8:1::/64 · A = 1 · L = 1','Prefix available','01'],
       ['Check for a duplicate','Tentative address · 2001:db8:1::8','No conflict in this example','1'],
-      ['Router lifetime · 0','Address valid · no default route','Local traffic can still work','12!']],
-  w7:[['Outbound connection','New TCP flow · allowed','Firewall saves the flow','01','12'],
-      ['Reply to the laptop','Reverse flow · established','The reply matches state','21','10'],
-      ['Separate connection','New inbound flow · no match','Blocked by the inbound policy','21!']],
+      ['Router lifetime · 0','Address valid · no default route','Local traffic can still work','1']],
+  w7:[['Outbound connection','SYN · laptop 51514 → web 443','Firewall saves the flow','01','12'],
+      ['Reply to the laptop','SYN-ACK · web 443 → laptop 51514','The reply matches state','21','10'],
+      ['Separate connection','New SYN · web 51515 → laptop 443','Blocked by the inbound policy','21!']],
   w8:[['Small packet · 1,280 B','Tunnel limit · 1,400 B','Small test passes','01','12'],
       ['Large packet · 1,500 B','ICMPv6 · Packet Too Big','Source learns the 1,400 B limit','01!','10'],
       ['Smaller packet · 1,400 B','Tunnel limit · 1,400 B','Fits the path','01','12']],
@@ -197,7 +202,7 @@ function walkPreview(key,i,glyph,still){
   break}
  case 'w0':art=pair('C','D',['SYN-ACK','RST','No reply'][i],[green,red,amber][i],true);break
  case 'w1':art=pair('C',i?'R':'D',i?'Gateway MAC':'Printer MAC',blue);break
- case 'w2':art=pair('R','C',i?'Lifetime 0':'1,800 s',i?red:green);break
+ case 'w2':art=i===2?pair('R','C','Router B valid',green):pair('R','C',i?'Lifetime 0':'1,800 s',i?red:green);break
  case 'w3':art=pair('R',i===2?'F':'C',i===2?'No match':'4000'+(i+1)+' → '+(i?'B':'A'),i===2?amber:green);break
  case 'w4':
   art=line(23,23,127,23,i?red:green,i?'4 5':'')+line(23,23,75,66,green)+line(75,66,127,23,i?green:red,i?'':'4 5')+

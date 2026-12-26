@@ -52,7 +52,7 @@ const Review=(()=>{
  function entry(always=false){
   const n=Object.values(sources).reduce((n,read)=>n+read().length,0)
   if(!n&&!live()&&!always)return ''
-  const sub=live()?'Resume · '+(log.run.at+1)+' of '+log.run.rows.length:n?n+' to revisit · up to 5 at a time':'Missed and flagged questions appear here'
+  const sub=live()?'Resume · '+(log.run.at+1)+' of '+log.run.rows.length:n?n+' due for recall · earned XP stays':'Missed and flagged questions appear here'
   return btn('<span class=revIcon>'+pixel(4,36)+'</span><span><b>'+(live()?'Resume review':'Review queue')+'</b><small>'+sub+'</small></span>'+icon(4),'Review.open()','revLink')
  }
  function paint(title,body){
@@ -118,12 +118,12 @@ const Review=(()=>{
  }
  function showQuestion(run,r,q){
   const top='<div class=revTop>'+btn('‹ Pause','Review.hub()','pathText')+'<b>'+names[q.course]+' · '+(run.at+1)+' / '+run.rows.length+'</b></div>'+track(run.at+(r.mark?1:0),run.rows.length)
-  const choices=q.parts?q.parts.map((part,j)=>'<label>'+htmlSafe(part[0])+'<select id="revPart'+j+'" '+(r.mark?'disabled':'')+' onchange="Review.pick(+this.value,'+j+')"><option value="-1">Choose…</option>'+r.order[j].map(v=>'<option value="'+v+'" '+(v===r.picks[j]?'selected':'')+'>'+htmlSafe(part[v+1])+'</option>').join('')+'</select></label>').join(''):
+  const choices=q.parts?q.parts.map((part,j)=>'<label>'+htmlSafe(part[0])+'<select id="revPart'+j+'" '+(r.mark?'disabled':'')+' data-change="Review.pick(+this.value,'+j+')"><option value="-1">Choose…</option>'+r.order[j].map(v=>'<option value="'+v+'" '+(v===r.picks[j]?'selected':'')+'>'+htmlSafe(part[v+1])+'</option>').join('')+'</select></label>').join(''):
    r.order.map((v,j)=>{
     const selected=r.picks.includes(v),result=r.mark?(v<q.count?' right':selected?' wrong':''):''
-    return '<button type=button id="revPick'+v+'" class="revPick'+result+'" aria-pressed="'+selected+'" '+(r.mark?'disabled':'onclick="Review.pick('+v+')"')+'><b>'+(r.mark&&v<q.count?'✓':r.mark&&selected?'×':String.fromCharCode(65+j))+'</b><span>'+htmlSafe(q.options[v])+'</span></button>'
+    return '<button type=button id="revPick'+v+'" class="revPick'+result+'" aria-pressed="'+selected+'" '+(r.mark?'disabled':'data-click="Review.pick('+v+')"')+'><b>'+(r.mark&&v<q.count?'✓':r.mark&&selected?'×':String.fromCharCode(65+j))+'</b><span>'+htmlSafe(q.options[v])+'</span></button>'
    }).join('')
-  const action='<div class=revActions>'+btn((r.unsure?'✓ ':'')+'Keep for review','Review.flag()','revFlag').replace('<button ','<button aria-pressed="'+r.unsure+'" ')+'<button class=primary id=checkReview '+(complete(q,r)?'':'disabled')+' onclick="Review.check()">Check answer</button></div>'
+  const action='<div class=revActions>'+btn((r.unsure?'✓ ':'')+'Keep for review','Review.flag()','revFlag').replace('<button ','<button aria-pressed="'+r.unsure+'" ')+'<button class=primary id=checkReview '+(complete(q,r)?'':'disabled')+' data-click="Review.check()">Check answer</button></div>'
   paint('Quick review',top+'<div class=revPanel><small>'+label[q.type]+' · '+(q.parts?'Complete all three':q.count===2?'Choose two':'Choose one')+'</small><h2>'+q.ask+'</h2>'+(q.detail?'<p>'+q.detail+'</p>':'')+'<div class=revOptions>'+choices+'</div>'+(r.mark?feedback(q,r,run):action)+'</div>')
   if(r.mark){
    $('#revFeedback')?.focus?.({preventScroll:true})
@@ -131,9 +131,9 @@ const Review=(()=>{
   }
  }
  function feedback(q,r,run){
-  const title=r.mark==='pass'?'✓ Cleared':r.mark==='keep'?'✓ Correct · kept for review':'Check the highlighted answer'
+  const title=r.mark==='pass'?'✓ Cleared':r.mark==='keep'?'✓ Correct · due for recall':'Check the highlighted answer'
   const reason=q.parts?q.parts.map((p,j)=>'<p><b>'+(r.picks[j]===0?'✓ ':'× ')+htmlSafe(p[0])+'</b><br>'+htmlSafe(p[1])+' · '+htmlSafe(p[4])+'</p>').join(''):
-   '<p>'+q.why+'</p>'+(q.type==='e'?r.picks.filter(j=>j>=q.count).map(j=>'<p><b>'+htmlSafe(q.options[j])+'</b> · '+htmlSafe(allItems[q.i].a[j][1])+'</p>').join(''):'')
+   '<p>'+(r.mark==='retry'&&['n','p','t'].includes(q.type)?Feedback.reason(q.type+q.i,q.options[r.picks[0]],q.why):q.why)+'</p>'+(q.type==='e'?r.picks.filter(j=>j>=q.count).map(j=>'<p><b>'+htmlSafe(q.options[j])+'</b> · '+htmlSafe(allItems[q.i].a[j][1])+'</p>').join(''):'')
   const film=q.key[0]==='p'?plusUnits[+q.key.slice(1)].links.find(k=>Study.byKey.has(k)&&Cinema.films.some(f=>f.key===k)):q.key
   return '<div class="revFeedback '+r.mark+'" tabindex="-1" id=revFeedback role=status><strong>'+title+'</strong>'+reason+
    btn(run.at+1===run.rows.length?'Finish round':'Next question →','Review.next()')+
@@ -170,7 +170,8 @@ const Review=(()=>{
    const list=sources[q.type]()
    list.splice(list.indexOf(i),1);log.cleared++
   }
-  const award={n:state.done,t:learn.correct,p:state.plus.done,e:examState.correct}[q.type]
+  if(['n','p','t'].includes(q.type))Feedback.record(q.type+i,r.picks[0],r.unsure)
+  const award={n:state.done,t:learn.correct,p:Plus.ready(i)?state.plus.done:null,e:examState.correct}[q.type]
   if(ok&&award&&!award.includes(i))award.push(i)
   if(q.type==='t'&&learn.correct.length===tfChecks.length&&!learn.done.includes(0))learn.done.push(0)
   if(q.type==='e'){

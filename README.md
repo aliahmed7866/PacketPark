@@ -2,6 +2,14 @@
 
 An interactive study lab for Network+ N10-009, Security+ SY0-801, Terraform Associate 004 and Akamai Delivery Manager. Switch between Plain English, Guided and Technical explanations as you study.
 
+## Release and checkout practice
+
+[Ship a safer cache rule](https://packetpark.pages.dev/#route/release) takes one R5 candidate through rules, staging, regression and a rollback rehearsal. The image is `assets.example.com/logo.svg` with a separate key for each size and a 300-second lifetime. Compare the first failing run with the repair. Inspect the 299, 300 and 301 second traces, then check the same live v1 and web v1 pair. The standalone [R17 practice](https://packetpark.pages.dev/#course/testing/b14) uses one hour. The [cache lab](https://packetpark.pages.dev/#course/edge/e3) is a separate 60-second exercise.
+
+[Checkout](https://packetpark.pages.dev/#route/checkout) ends with three handover decisions. The draft is optional. Use fictional information only. Older completions keep their XP. Each scenario tracks its own evidence.
+
+**Explore** shows the result. **Predict an outcome** hides it until you make a choice. Today remembers the selected worked example and its last experiment per profile. The short checks explain the selected answer. First attempts, retries and later recall are recorded separately from earned credit. The extra comparison cases are unscored.
+
 ## Worked examples in the course paths
 
 Try the [TCP handshake](https://packetpark.pages.dev/#course/network/n3/w0), [negative DNS caching](https://packetpark.pages.dev/#course/network/n15/w6) or [passkeys](https://packetpark.pages.dev/#course/security/p17/w14). Watch a short example, change one detail and check the new picture and explanation. Open **How it works** to read the principle in your chosen explanation style. Use the topic buttons to return to the original overview or open a related film.
@@ -11,7 +19,7 @@ Try the [TCP handshake](https://packetpark.pages.dev/#course/network/n3/w0), [ne
 | [Network+](https://packetpark.pages.dev/#course/network) | Open a connection with TCP, find a gateway with ARP, separate IPv6 addressing from routing, follow NAT port mappings and explore Spanning Tree. Then follow a DHCP lease, time a cached DNS error, test a stateful firewall and find a path MTU. |
 | [Security+](https://packetpark.pages.dev/#course/security) | Check a certificate hostname, read an email authentication result, test access to a receipt and compare network segments. Then verify a patch, identify a passkey’s scope, revoke a session, correct a copy of a log timeline and minimise the data in a support ticket. |
 
-Find topics from **Courses** or open **Worked examples** on a course outline. Each example has a three-scene film, a prediction, a short experiment and a final check. These examples have 41 outcomes. The opening Network+ and Security+ lessons add six more. All use fictional data. Correct film answers appear under the course, independently of the 124 course steps, XP and exam scores. The 18 glossary entries follow the existing ones so pinned cards retain their IDs.
+Find topics from **Courses** or open **Worked examples** on a course outline. Each example has a three-scene film, a prediction, a short experiment and a final check. These examples have 42 outcomes. The opening Network+ and Security+ lessons add six more. All use fictional data. Correct film answers appear under the course, independently of the 124 course steps, XP and exam scores. The 18 glossary entries follow the existing ones so pinned cards retain their IDs.
 
 The networking examples draw on the specifications for [TCP](https://www.rfc-editor.org/rfc/rfc9293.html), [ARP](https://www.rfc-editor.org/rfc/rfc826.html), [IPv6 neighbour discovery](https://www.rfc-editor.org/rfc/rfc4861.html), [SLAAC](https://www.rfc-editor.org/rfc/rfc4862.html), [port translation](https://www.rfc-editor.org/rfc/rfc3022.html), [DHCP](https://www.rfc-editor.org/rfc/rfc2131.html), [negative caching](https://www.rfc-editor.org/rfc/rfc2308.html) and [IPv6 path MTU discovery](https://www.rfc-editor.org/rfc/rfc8201.html). See also [Cisco’s Spanning Tree guide](https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst2960cx_3650cx/software/release/15-2_4_e/configurationguide/b_1524e_consolidated_3560cx_2960cx_cg/b_1524e_consolidated_3560cx_2960cx_cg_chapter_01110.pdf#page=11) and [NIST on stateful inspection](https://csrc.nist.gov/glossary/term/stateful_inspection).
 
@@ -84,11 +92,13 @@ Completed lessons, lab work, Delivery Manager tickets, XP, streaks, drills, save
 
 When both devices are open, updates arrive with the normal access check or when you return to the app. You can tap **Sync** to check immediately. Open lessons update when you return to a main tab so you can finish what you are doing. In **Progress → Backups** you can switch between conflicting notes or unfinished attempts, or export your own study record. Use fictional case notes only and keep exports private.
 
+**Lock now** leaves drafts and recovery copies in this browser. **Settings → Sync, clear local work and lock** checks the online revision first. Close other tabs before using it. It deletes this profile’s local journals and recovery copies, including legacy owner storage only for the owner. It keeps the online record, linked device, downloads and other profiles. Recovery copies can contain work that never synced.
+
 If a connection drops, leave browser data intact. Sign in to the same profile online to retry. When browser storage is unavailable, keep the app open until it confirms an online save. If a save needs attention, export a copy before closing.
 
 ## Access request alerts
 
-Use **Avatar → Guests → Access requests** for manual invitations. The owner sees a badge and a **Review** button while studying. The visible app checks about every ten seconds and checks again when it returns to the foreground. Tap **Refresh** to check immediately. The guest can copy the eight-character request number. Confirm it privately and enter it before accepting. A declined or expired request needs a fresh invitation. Passes created with a one-time setup PIN activate directly.
+Use **Avatar → Guests → Access requests** for manual invitations. The owner sees a badge and a **Review** button while studying. The visible app checks about once a minute and checks again when it returns to the foreground. Tap **Refresh** to check immediately. The guest can copy the eight-character request number. Confirm it privately and enter it before accepting. A declined or expired request needs a fresh invitation. Passes created with a one-time setup PIN activate directly.
 
 For optional background delivery use **Guests → Phone alerts → Enable phone alerts** on the owner's device, allow notifications, then **Send test alert**. Alerts use empty Web Push messages. The notification contains no identifying information and opens Guests after any required PIN check. Background delivery depends on the phone, browser, permissions and network. Requests still appear in the app if push fails. **Turn off alerts** removes the saved endpoint. The app stores the subscription endpoint and the application's signing key in the private D1 table `owner_alerts`. Apply that table definition from `access/schema.sql` when upgrading.
 
@@ -111,7 +121,7 @@ The 79 original scenarios include one for each of the 25 numbered [Network+ N10-
 
 Run `node tests/safari.cjs`, `node tests/install.cjs` and `node tests/access.mjs` for simulated browser behaviour, Home Screen access, install metadata and pass checks. The final system Share menu and alert delivery need an Apple device to verify.
 
-A connection is required. Choose 30 minutes, 1 day (default) or 7 days when signing in. This browser remembers the duration. Only use long sessions on a locked personal device. The server enforces the selected limit, and activity does not automatically extend it. The service worker removes older public lesson caches on update.
+A connection is required. Choose 30 minutes (default), 1 day or 7 days when signing in. This browser remembers the duration. Only use long sessions on a locked personal device. The server enforces the selected limit, and activity does not automatically extend it. The service worker removes older public lesson caches on update.
 
 ## Animated lessons
 
@@ -137,7 +147,7 @@ The player requests the next studio clip during playback using the signed-in ses
 
 ### Rebuild narration
 
-Run **Build Packet Park narration** in GitHub Actions. It reads only lesson scripts and examples. Extract the four archives under a common folder called `tracks`. With Python, NumPy and FFmpeg installed, run `python narration/check.py tracks audio` from the repository root. It checks script hashes and audio lengths, decodes all clips and updates `dist/cues.js` using pauses near sentence boundaries. Package the generated `audio/voice-*.mp3` alongside the contents of `dist` at the root of the Pages deployment. Include the access Worker on all routes. Keep the model and intermediate archives out of the website.
+Run **Build Packet Park narration** in GitHub Actions. It reads only lesson scripts and examples. Extract the four archives under a common folder called `tracks`. With Python, NumPy and FFmpeg installed, run `python narration/check.py tracks audio` from the repository root. It checks script hashes and audio lengths, decodes all clips and updates `dist/cues.js` using pauses near sentence boundaries. Check `git diff --exit-code -- dist/cues.js`. The workflow checks both model digests, the four manifests and duplicate keys, then records the revision and SHA-256 checksums. Use the packaged output below. Include the access Worker on all routes. Keep the model and intermediate archives out of the website.
 
 The audio build uses [Kokoro ONNX](https://github.com/thewh1teagle/kokoro-onnx) and [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M). Run `node tests/cinema.cjs` for the 573 recording routes, media controls, device speech and caption fallback.
 
@@ -208,7 +218,17 @@ Design references include the [IES learning practice guide](https://ies.ed.gov/n
 
 ## Hosting
 
-This is a Cloudflare Pages Direct Upload project. Never publish the static directory on its own. The access check runs in `access/worker.mjs` as the Pages advanced-mode module (`_worker.js`) for every route. The production binding `ACCESS` points to D1 with `access/schema.sql`. Both environments must fail closed. Only production on the configured hostname is supported. Deploy all dist assets and the Worker together, then verify the unauthenticated gate. A GitHub push alone does not deploy anything.
+This is a Cloudflare Pages Direct Upload project. Never publish the static directory on its own. The access check runs in `access/worker.mjs` as the Pages advanced-mode module (`_worker.js`) for every route. The production binding `ACCESS` points to D1 with `access/schema.sql`. Both environments must fail closed. Only production on the configured hostname is supported. Build with `python tools/package.py public audio` in a clean checkout after verifying narration. The output directory must be new. The script orders and fingerprints the private bundles, keeps public gate files separate, and includes the advanced-mode Worker and all 573 private clips. Deploy that directory together, then verify the unauthenticated gate and denied lesson and audio requests. Omitting the audio argument creates a test-only directory. A GitHub push alone does not deploy anything.
+
+### Release checks and Free limits
+
+Use Node 24 for all `tests/*.cjs` and `tests/*.mjs`. Run `python tests/screens.py` against source and `PARK_DIST=public python tests/screens.py` against packaged output. Both use a synthetic profile, the enforced script policy and five viewport sizes. The security tests cover headers on the gate, member page, denied requests, styles and audio ranges. HSTS is controlled separately at the host. Keep the last successful deployment available for rollback. Confirm the protected routes and ACCESS binding again after a rollback.
+
+The [Pages limits](https://developers.cloudflare.com/pages/platform/limits/) are 20,000 files, 25 MiB per file and 500 builds per month on Free. There is no automatic Cloudflare deployment from CI. Every request here runs the access Worker. The [shared daily request budget](https://developers.cloudflare.com/pages/functions/pricing/) is 100,000 across Workers and Pages Functions. [D1 Free](https://developers.cloudflare.com/d1/platform/pricing/) allows 5 million rows read and 100,000 rows written per day plus 5 GB stored across the account. Check account-wide usage and CPU before expanding access. Keep fail-open disabled so exhausting the request budget cannot expose the site.
+
+The member page makes six JS and CSS requests. Normal visible sessions check once per minute plus focus and expiry events. The guest manager, pending approval and pairing views poll more often while active. Progress saves coalesce. Playback still requires an authenticated request per clip. Traffic, retries and other applications all affect available capacity.
+
+### Installation and upgrades
 
 Before upgrading to multiple devices, apply the additive statements in `access/schema.sql` starting with `linked_devices` through the last trigger, including the `park_passes` view. They retain original passes, PIN verifiers and sessions. Test with `node tests/access.mjs` and `node tests/safari.cjs`. This migration is separate from any optional guest reservation.
 
@@ -220,9 +240,17 @@ Apply the idempotent `invite_checks` definition in `access/schema.sql` before up
 
 The first owner opens /setup on their phone. An authenticated Cloudflare administrator must approve the exact pairing code for that browser in D1 with a short expiry in Unix milliseconds. There is no public approval route. Protect the Cloudflare account. If owner cookies are lost, access must be restored by a verified administrator. Do not commit codes, sessions, links or secrets.
 
+### Phone alert signing
+
+New installations require a production-only encrypted Pages secret named `PUSH_SIGNING_JWK` containing the private P-256 signing JWK. D1 holds the existing public key, subscription and a `secret:v1` marker. Exclude key material, subscription endpoints and credentials from source, logs, exported results and test data.
+
+For an existing subscription, use an authorised administrator session to verify a random challenge against the saved public key, transfer the matching JWK directly to the production secret, then deploy the compatible Worker. Verify signing in that deployment against the same public key before replacing the old signing field with the marker. Make the write conditional on the unchanged key and subscription. Preserve the owner and endpoint. Never roll back past secret support after removal. A key rotation requires a planned resubscription on the owner device. Restrict access to backups and historical restores because they can still contain the previous row.
+
 ## Scope
 
 The Terraform editor checks a limited set of exercise values. The labs simulate infrastructure, HTTP and DNS behaviour in the browser. They never require a real account or change live infrastructure. Use fictional inputs only.
+
+The local `fixtures/ttl-v1` module pins Terraform 1.12.2 and uses the built-in provider. Run `bash tests/fixture.sh` to check formatting, validation, invalid values, saved-plan review, application in a temporary directory and a no-change repeat plan. The [Delivery Manager provider](https://registry.terraform.io/providers/akamai/delivery-manager-preview/1.0.0) exercise assumes version 1.0.0 with local name `dm`. Run `bash tests/preview.sh` for a schema-only check with the pinned lock file and no backend. This separate check never contacts an Akamai account. A valid configuration cannot establish service eligibility or activation status.
 
 Independent learning project with original practice questions. No affiliation with or endorsement by CompTIA, HashiCorp or Akamai.
 
@@ -230,7 +258,7 @@ Independent learning project with original practice questions. No affiliation wi
 
 The optional private service in `access/formfire.mjs` exposes just two methods on the named `LearningHub` entrypoint. The owner of the connected FormFire workspace may check one reservation and request a three-minute named guest pass. Activation still uses the usual Packet Park gate, a separate setup PIN and the guest’s own new PIN. The reservation is for one browser. No change to Pages, the owner pass or ordinary invitations is required.
 
-For an authorised installation, apply `access/formfire.sql` to the production ACCESS database after owner setup. This standalone script reserves the Alex guest with the owl avatar. Reapplying it preserves the slot, including a closed one. Copy `access/formfire.jsonc` to a temporary config alongside it, supply the production ACCESS database ID and deploy that private Worker with no public route, preview or workers.dev URL. Bind the named entrypoint only to FormFire. The database ID and any activation credentials stay out of source.
+For an authorised installation, apply `access/formfire.sql` to the production ACCESS database after owner setup. This standalone script reserves the Alex guest with the owl avatar. Reapplying it preserves the slot, including a closed one. Copy `access/reservations.jsonc` to a temporary `.local.jsonc` config alongside it. Supply the production ACCESS database ID only to that service. Deploy the private reservation Worker first. Deploy `access/formfire.jsonc` with its sole service binding to `GuestReservation`. Expose only `LearningHub` to FormFire. Neither Worker should have a public route, preview or workers.dev URL. Check the live binding names and types after deployment. Restrict who can deploy or bind either service and who can access D1 or its backups. The database ID and any activation credentials stay out of source.
 
 The guest appears in **Guests** when setup starts. The owner can cancel an outstanding pass or revoke the resulting guest. Either closes the reservation permanently. Expiry before activation allows another attempt. To take an unused reservation offline, set its `closed` flag to 1 and cancel any outstanding pass in Guests. An existing browser pass must be revoked separately. Recover a lost pass through the owner’s normal invitation process. Do not clear another person’s browser profile.
 

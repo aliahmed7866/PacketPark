@@ -29,10 +29,10 @@ const plusLabs=[
     [elapsed<=20,'Downtime · '+elapsed+' min / 20 min','Add the site startup and verification times. This is the RTO test.'],
     [!!verify&&point!==2,!verify?'Copy unverified':point===2?'Integrity check failed':'Integrity check passed','A recent but damaged copy is unusable. Choose a healthy copy and verify it.']]
   },explain:'The 11.57 snapshot costs three minutes of orders. The warm site takes 12 minutes to start and verification takes four. At 12:16 you’re back online, four minutes early.'},
- {title:'Trace a failed checkout',unit:20,goal:'A buyer saw a 403 at checkout. Use these simulated logs to trace request R41, find what blocked it and decide what to do next.',
-  evidence:['10.02.01 · R41 · edge 403 · sent upstream 0','10.02.01 · R42 · origin 403 · sent upstream 1','10.02.02 · R41 · rule P7 · deny'],
+ {title:'Trace a failed checkout',unit:20,goal:'A buyer saw a 403 at checkout. These times show log arrival. Clock offsets and delivery delays are unknown. Trace R41 by request ID and choose the next check.',
+  evidence:['10.02.01 · R41 · edge 403 · sent upstream 0','10.02.01 · R42 · origin 200 · sent upstream 1','10.02.02 · R41 · rule P7 · deny'],
   labels:['Matching records','Where was R41 stopped?','Follow-up'],
-  choices:[['First and second','First and third','Second and third'],['Origin','DNS resolver','Edge rule P7'],['Disable all rules','Review P7 and retest on staging','Replace the browser certificate']],
+  choices:[['First and second','First and third','Second and third'],['Origin','DNS resolver','Edge rule P7'],['Disable all rules','Review P7 with permitted and denied staging controls','Replace the browser certificate']],
   assess:([records,place,next])=>[
    [records===1,records===1?'One request ID':'Mixed request IDs','Match the request ID, R41. Two customers can arrive in the same second.'],
    [place===2,place===2?'Decision matches trace':'Decision conflicts with trace','R41 was denied before forwarding. R42 is a different transaction.'],
@@ -46,4 +46,12 @@ const plusLabs=[
    [after===0,after===0?'Expected saving · £800':'Check total cost','Halve the original annual loss then add the £1,200 annual control cost.'],
    [record===1,record===1?'Risk owner assigned':'Assign a risk owner','The loss can still happen. Name an owner and a review date.']],
   explain:'Expected loss falls from £4,000 to £2,000. Including the control brings expected cost to £3,200. An average cannot predict the next bill.'}
+]
+
+const labDebrief=[
+ 'The release owner protects checkout availability at the edge. A new customer pattern might still be blocked. Compare permitted and denied controls after rollout.',
+ 'Finance owns payment approval. An invoice crosses into the summariser as untrusted data. Check the permission log for any payment capability even if the summary looks correct.',
+ 'The recovery lead owns the restore decision. A healthy backup can still be too slow. If verification took nine minutes, the warm site would miss the 20-minute limit by one minute.',
+ 'The policy owner must decide whether this was a false positive. A blocked legitimate control would change that decision. The time gap alone cannot tell you how long P7 took.',
+ 'The named risk owner decides whether the remaining loss is acceptable. Compare the next period’s actual event rate with the forecast before renewing the control.'
 ]

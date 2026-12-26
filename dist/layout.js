@@ -28,13 +28,13 @@ const Layout=(()=>{
   const hash=root?(section===1&&location.hash==='#routes'?'#routes':sections[section][1]):null
   if(root&&location.hash!==hash)history.replaceState(null,'',location.pathname+(location.search||'')+hash)
   if(!root&&['#labs','#progress','#practice'].includes(location.hash))history.replaceState(null,'',location.pathname+(location.search||''))
-  $('nav').innerHTML=sections.map(([label,,glyph],i)=>'<button '+(i===place?'class=active aria-current=page ':'')+'onclick="Layout.go('+i+')">'+icon(glyph)+'<span>'+label+'</span></button>').join('')
+  $('nav').innerHTML=sections.map(([label,,glyph],i)=>'<button '+(i===place?'class=active aria-current=page ':'')+'data-click="Layout.go('+i+')">'+icon(glyph)+'<span>'+label+'</span></button>').join('')
   main.className=root?'hub hub'+section:'activity'
   const tools=root||['Review queue','Review complete','Simulator arcade'].includes(h)||body.startsWith('<section class=coursePage')||body.startsWith('<section class="sp spPanel')||['Stamp Trail','Read the clues','Case results','Application test','Can you apply it?','Test review','Exam room','Round complete'].includes(h)||body.includes('id=timer>')?'':readingTools()
-  return '<header><h1>'+h+'</h1><button class="chip push" title="See progress" onclick="Layout.go(4)">'+Cards.badgeIcon()+' '+parkXP()+' XP</button></header>'+tools
+  return '<header><h1>'+h+'</h1><button class="chip push" title="See progress" data-click="Layout.go(4)">'+Cards.badgeIcon()+' '+parkXP()+' XP</button></header>'+tools
  }
  function readingTools(){
-  return '<div class="reading tools"><select aria-label="Explanation style" onchange="chooseDepth(+this.value)">'+levelNames.map((t,i)=>'<option value="'+i+'" '+(state.depth===i?'selected':'')+'>'+t+'</option>').join('')+'</select>'+btn(icon(0)+'Glossary','showWords()','openWords')+'</div>'
+  return '<div class="reading tools"><select aria-label="Explanation style" data-change="chooseDepth(+this.value)">'+levelNames.map((t,i)=>'<option value="'+i+'" '+(state.depth===i?'selected':'')+'>'+t+'</option>').join('')+'</select>'+btn(icon(0)+'Glossary','showWords()','openWords')+'</div>'
  }
  function fold(title,content,open=false){
   return '<details class=groupBox'+(open?' open':'')+'><summary>'+title+icon(4)+'</summary><div>'+content+'</div></details>'
@@ -43,7 +43,7 @@ const Layout=(()=>{
   return btn('<span class=miniArt>'+islandArt(i,false)+'</span><span class=grow><strong>'+label+'</strong><small>'+description+'</small></span>'+icon(4),action,'tileLink')
  }
  function quickSearch(){
-  return '<div class=finder><input type=search autocomplete=off placeholder="Search topics, labs and scenarios" aria-label="Find a topic" oninput="Layout.find(this.value)"><div id=matches aria-live=polite></div></div>'
+  return '<div class=finder><input type=search autocomplete=off placeholder="Search topics, labs and scenarios" aria-label="Find a topic" data-input="Layout.find(this.value)"><div id=matches aria-live=polite></div></div>'
  }
  function find(text,all=false){
   const s=text.toLowerCase().trim(),box=$('#matches')
@@ -67,7 +67,7 @@ const Layout=(()=>{
    const rank=a.startsWith(s)?1:a.includes(s)?2:b.includes(s)?3:related?.toLowerCase().includes(s)?4:cluePairs[l.key]?.some(t=>t.toLowerCase().includes(s))?5:Object.values(StampBook.cards).some(c=>c.level===l&&[c.id,c.why,c.q,...c.options].some(t=>t.toLowerCase().includes(s)))?6:0
    return {l,rank}
   }).concat(Walks.find(s),extra,labs,routes,tools).filter(v=>v.rank).sort((a,b)=>a.rank-b.rank)
-  box.innerHTML=matches.length?'<small>'+matches.length+' match'+(matches.length===1?'':'es')+(matches.length>8&&!all?' · Showing the first 8':'')+'</small>'+matches.slice(0,all?matches.length:8).map(({l})=>l.course||l.action?btn('<span class=grow>'+htmlSafe(l.title)+'<small>'+l.kind+'</small></span>'+icon(4),l.action||"Study.open('"+l.course+"')",'found'):btn('<span class=grow>'+htmlSafe(l.title)+'<small>'+htmlSafe(Study.owner(l.key).title)+' · '+(l.plus||l.kind)+'</small></span>'+icon(4),"Study.start('"+Study.owner(l.key).id+"','"+l.key+"')",'found')).join('')+(matches.length>8&&!all?btn('Show all '+matches.length+' results',"Layout.find(document.querySelector('.finder input').value,true)",'ccNext'):''):'<p>No levels found. Try a shorter name.</p>'
+  box.innerHTML=matches.length?'<small>'+matches.length+' match'+(matches.length===1?'':'es')+(matches.length>8&&!all?' · Showing the first 8':'')+'</small>'+matches.slice(0,all?matches.length:8).map(({l})=>l.course||l.action?btn('<span class=grow>'+htmlSafe(l.title)+'<small>'+l.kind+'</small></span>'+icon(4),l.action||"Study.open('"+l.course+"')",'found'):btn('<span class=grow>'+htmlSafe(l.title)+'<small>'+htmlSafe(Study.owner(l.key).title)+' · '+(l.plus||l.kind)+'</small></span>'+icon(4),"Study.start('"+Study.owner(l.key).id+"','"+l.key+"')",'found')).join('')+(matches.length>8&&!all?btn('Show all '+matches.length+' results',"allMatches()",'ccNext'):''):'<p>No levels found. Try a shorter name.</p>'
  }
  function labHub(){
   const sims=labs.map((t,i)=>row([0,1,2,3,1,2,4,2,5,3][i],t,(state.labs.includes(i)?'✓ Passed · ':'')+descs[i],'lab('+i+')')).join('')
@@ -82,10 +82,10 @@ const Layout=(()=>{
  function quickSet(){
   const c=Study.focus()
   if(c?.id==='security')return tileLink(2,'Security+ quick five',state.plus.run?'Resume your saved attempt':'One question per domain','Plus.start(6)')
-  if(c?.id==='terraform'||c?.id==='delivery')return tileLink(4,'Terraform quick five',learn.trial?'Open your timed test':'Five topic checks with feedback',learn.trial?'workshop(7)':'workshop(7);tfStart(-5)')
+  if(c?.id==='terraform'||c?.id==='delivery')return tileLink(4,'Terraform quick five',learn.trial?'Open your timed test':'Five topic checks with feedback',learn.trial?'workshop(7)':'mixedTerraform(-5)')
   if(c&&!c.steps&&c.id!=='network')return tileLink(c.art,htmlSafe(c.title),'Review flashcards',"Cards.start('d"+c.deck+"')")
   if(c?.steps)return tileLink(c.art,'Scenario flashcards',htmlSafe(c.title),"Cards.start('route-"+c.id+"')")
-  return tileLink(0,'Network+ quiz','10 questions with feedback','quiz(shuffle(bank).slice(0,10))')
+  return tileLink(0,'Network+ quiz','10 questions with feedback','mixedQuiz()')
  }
  function practiceHub(){
   const d=new Date(),today=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000
@@ -103,11 +103,11 @@ const Layout=(()=>{
    fold('More exam practice',
    row(6,'Can you apply it?',status,'Checkpoint.open()'))+
    fold('Quick sets & Network+ domains',
-    row(0,'Network+ · 10 questions','With explanations','quiz(shuffle(bank).slice(0,10))')+
+    row(0,'Network+ · 10 questions','With explanations','mixedQuiz()')+
     row(2,'Security+ · 5 questions',state.plus.run?'Resume saved attempt':'One per domain','Plus.start(6)')+
-    row(4,'Terraform · 5 questions',learn.trial?'Open your timed test':'With explanations',learn.trial?'workshop(7)':'workshop(7);tfStart(-5)')+
-    (state.miss.length?row(5,'Retry missed Network+ questions',state.miss.length+' to revisit','quiz(shuffle(state.miss.map(k=>bank[k])))'):'')+
-    domains.map((t,i)=>row(i+1,t,group(i).length*3+' questions','quiz(shuffle(group('+i+').flatMap(l=>l.qs)))')).join(''))+
+    row(4,'Terraform · 5 questions',learn.trial?'Open your timed test':'With explanations',learn.trial?'workshop(7)':'mixedTerraform(-5)')+
+    (state.miss.length?row(5,'Retry missed Network+ questions',state.miss.length+' to revisit','missedQuiz()'):'')+
+    domains.map((t,i)=>row(i+1,t,group(i).length*3+' questions','domainQuiz('+i+')')).join(''))+
    fold('Clues & stamps',Clues.entry()+StampBook.entry())+
    fold('Games & investigations',Islands.banner()+Rescue.entry()+row(0,'Packet Express','Follow a photo through the network','Trail.show(2)'))+
    fold('Find a topic or term',quickSearch()+btn(icon(0)+'Open glossary','showWords()','openWords'))

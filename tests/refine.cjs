@@ -352,7 +352,7 @@ session(`
   const nav=$('nav').innerHTML
   assert.equal(nav.split('<button ').length-1,5)
   assert.equal(nav.split('aria-current=page').length-1,1)
-  assert.ok(nav.includes('aria-current=page onclick="Layout.go('+i+')"'))
+  assert.ok(nav.includes('aria-current=page data-click="Layout.go('+i+')"'))
   assert.ok(!main.innerHTML.includes('class=ccTabs'))
   if(!i){
    assert.equal(main.innerHTML.split('class="primary"').length-1,1)

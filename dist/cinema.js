@@ -68,14 +68,12 @@ const Cinema=(()=>{
  const voices=()=>canSpeak?sound.getVoices().filter(v=>/^en([-_]|$)/i.test(v.lang)).sort((a,b)=>voiceQuality(b)-voiceQuality(a)):[]
  const root=()=>$('#filmRoom')
  let f,index,held=false,playing=false,generation=0,clock,watchdog,utterance,fromList=false,quiet=false,filter='',answers,feedback=''
+ const termPattern=new RegExp('\\b('+Object.keys(studioTerms).sort((a,b)=>b.length-a.length).join('|')+')\\b','g')
  function spoken(s){
-  return s.replace(/\bICMPv6\b/g,'I C M P version six').replace(/\bSYN-ACK\b/g,'sin ack').replace(/\bSYN\b/g,'sin')
-   .replace(/\bARP\b/g,'arp').replace(/\bMAC\b/g,'mack').replace(/\bSLAAC\b/g,'slack').replace(/\bDMARC\b/g,'dee mark')
-   .replace(/\b443\b/g,'four forty three').replace(/\b12:01\b/g,'twelve oh one').replace(/\b12:03\b/g,'twelve oh three')
-   .replace(/AAAA/g,'quad A').replace(/\bdm\b/g,'D M').replace(/\*\.example\.com/g,'star dot example dot com').replace(/([\w.]+)\.example\.com/g,(_,n)=>n.replaceAll('.',' dot ')+' dot example dot com')
-   .replace(/\b(OSI|TCP|IP|DNS|DHCP|HTTPS|VPN|MAC|HCL|API|AI|RTO|RPO|TTL|HCP|UDP|CLI|ID|URL|TLS|SNI|SSH|MFA|WAF|VM|CDN)\b/g,m=>m.split('').join(' '))
-   .replace(/IPv([46])/g,'I P version $1').replace(/CNAME/g,'C name').replace(/VLANs?/g,m=>m==='VLAN'?'vee lan':'vee lans')
-   .replace(/\/(2[0-9])\b/g,' slash $1').replace(/(\d+) ms\b/g,'$1 milliseconds').replace(/Akamai/g,'Ah kah my')
+  return s.replace(termPattern,m=>studioTerms[m]).replaceAll('*.','star dot ')
+   .replace(/(\w)\.(?=[a-z])/g,'$1 dot ').replace(/\/(\d+)\b/g,' slash $1')
+   .replace(/(\d+) ms\b/g,'$1 milliseconds').replace(/(\d+) (k?)m\b/g,(_,n,k)=>n+(k?' kilometres':' metres'))
+   .replaceAll(' init ',' innit ').replaceAll('Init ','Innit ').replaceAll('’',"'").trim()
  }
  // One audio element stays unlocked across scene changes on mobile browsers.
  const studio=typeof window.Audio==='function'?new window.Audio():null
@@ -321,7 +319,7 @@ const Cinema=(()=>{
   $('.filmArt')?.pauseAnimations?.()
  }
  function close(){
-  dropAhead();stop();prompt=null;if(studio){studio.removeAttribute('src');studio.load()}f=null;selection=null;filter='';root().close();root().innerHTML='';if(location.hash==='#films')history.replaceState(null,'',location.pathname+(location.search||''))
+  dropAhead();stop();prompt=null;if(studio){studio.removeAttribute('src');studio.load()}f=null;selection=null;filter='';root().close();root().innerHTML='';if(opener?.isConnected)opener.focus?.({preventScroll:true});opener=null;if(location.hash==='#films')history.replaceState(null,'',location.pathname+(location.search||''))
  }
  function listen(line,done){
   const ticket=++generation
@@ -371,16 +369,16 @@ const Cinema=(()=>{
    sound.speak(u)
   }catch{silent()}
  }
- const action=(t,cmd,c='')=>'<button type="button" class="'+c+'" onclick="Cinema.'+cmd+'">'+t+'</button>'
+ const action=(t,cmd,c='')=>'<button type="button" class="'+c+'" data-click="Cinema.'+cmd+'">'+t+'</button>'
  const filmIcon='<svg viewBox="0 0 32 32" width="36" height="36" aria-hidden="true"><rect x="2" y="4" width="28" height="24" rx="6" fill="#007772"/><path d="M13 10l10 6-10 6z" fill="#fff0a9"/><path stroke="#a9fff0" stroke-width="2" stroke-dasharray="3 3" d="M6 8h20M6 24h20"/></svg>'
  function preview(key,choice,initial=false){
   return walkPreview(key,choice,glyph,initial||still())
  }
- function poster(key,example){
+ function poster(key,example,choice=0){
   const item=library[key]
   if(!item)return ''
   const seconds=Math.ceil(item.scenes.reduce((n,_,i)=>n+storyBeats[key+'-'+i][0],0))
-  const thumb=example||item.anchor?preview(example||key,0,true):art(item,0,true,true).replace('class="filmArt"','class="walkThumb"').replace('role="img"','aria-hidden="true"')
+  const thumb=example||item.anchor?preview(example||key,choice,true):art(item,0,true,true).replace('class="filmArt"','class="walkThumb"').replace('role="img"','aria-hidden="true"')
   const info=(prefs.seen[key]?'✓ Replay':'Watch')+' · '+seconds+'s'
   return action('<span class="posterCopy"><small>'+(item.topic?esc(item.topic):'Animated lesson')+'</small><strong>'+esc(example==='p0'?'Who stopped the order?':/^n[0-9]+$/.test(key)?netFocus[+key.slice(1)][1]:item.title)+'</strong><span class="posterPlay"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M6 3l11 7-11 7z" fill="currentColor"/></svg><span data-watch="'+key+'">'+info+'</span></span></span>'+thumb,"open('"+key+"')",'lessonPoster')
  }
@@ -395,17 +393,18 @@ const Cinema=(()=>{
   filter='';list()
  }
  const playlist=()=>selection?Study.filmKeys(selection).map(k=>library[k]).filter(Boolean):films
- const bar=(title,back=false)=>'<div class="filmTop">'+(back?action('‹ All','list()'):'')+'<b>'+esc(title)+'</b><button class="filmX" type="button" aria-label="Close animation" onclick="Cinema.close()">✕</button></div>'
+ const bar=(title,back=false)=>'<div class="filmTop">'+(back?action('‹ All','list()'):'')+'<b>'+esc(title)+'</b><button class="filmX" type="button" aria-label="Close animation" data-click="Cinema.close()">✕</button></div>'
+ let opener
  function show(body){
   const d=root()
   d.innerHTML=body
-  if(!d.open)d.showModal()
+  if(!d.open){opener=document.activeElement;d.showModal()}
   d.scrollTop=0
   d.oncancel=e=>{e.preventDefault();close()}
  }
  function list(){
   dropAhead();stop();f=null;prompt=null
-  show(bar(selection?esc(selection.title):'Animated lessons')+'<div class="filmShelf"><input aria-label="Find an animation" type="search" placeholder="Search DNS, caching, subnetting…" oninput="Cinema.search(this.value)"><div id="filmResults"></div></div>')
+  show(bar(selection?esc(selection.title):'Animated lessons')+'<div class="filmShelf"><input aria-label="Find an animation" type="search" placeholder="Search DNS, caching, subnetting…" data-input="Cinema.search(this.value)"><div id="filmResults"></div></div>')
   $('.filmShelf input').value=filter;search(filter)
  }
  const filmRow=v=>action('<i>'+(prefs.seen[v.key]?'✓':'▶')+'</i><span>'+(v.topic?'<small>'+esc(v.topic)+'</small>':'')+esc(v.title)+'</span><small>'+v.scenes.length+' scenes</small>',"open('"+v.key+"',true)",'filmRow')
@@ -433,12 +432,12 @@ const Cinema=(()=>{
   show(bar(f.title,shelf)+
    '<div class="filmView"><div class="filmCanvas"><div id="filmStage"></div><div id="filmLines"></div></div>'+
    '<div id="filmGuess"></div><div id="filmQuiz"></div>'+
-   '<input type="range" id="filmSeek" aria-label="Seek within this scene" min="0" max="1000" value="0" oninput="Cinema.seek(this.value)">'+
+   '<input type="range" id="filmSeek" aria-label="Seek within this scene" min="0" max="1000" value="0" data-input="Cinema.seek(this.value)">'+
    '<div class="filmRail"><small id="filmCount"></small><div id="filmSteps"></div><small id="filmTime"></small></div>'+
-   '<div class="filmTransport">'+action('‹','skip(-1)','filmPrev')+'<div class="filmMain"><button type="button" id="filmPlay" onclick="Cinema.toggle()"></button><small role="status" id="filmBuffer"></small></div>'+action('›','skip(1)','filmNext')+'</div>'+
-   '<div class="filmPrefs"><button id="filmPaper" type="button" onclick="Cinema.paper()"></button><button id="filmAudio" type="button" onclick="Cinema.mute()"></button>'+
-   '<button id="filmRead" type="button" aria-expanded="false" aria-controls="filmText" onclick="Cinema.transcript()">Script</button>'+
-   '<button id="filmMore" type="button" aria-controls="filmSettings" aria-expanded="false" onclick="Cinema.settings()">Settings</button></div><small role="status" id="filmStatus"></small><div id="filmText" hidden></div></div>'+
+   '<div class="filmTransport">'+action('‹','skip(-1)','filmPrev')+'<div class="filmMain"><button type="button" id="filmPlay" data-click="Cinema.toggle()"></button><small role="status" id="filmBuffer"></small></div>'+action('›','skip(1)','filmNext')+'</div>'+
+   '<div class="filmPrefs"><button id="filmPaper" type="button" data-click="Cinema.paper()"></button><button id="filmAudio" type="button" data-click="Cinema.mute()"></button>'+
+   '<button id="filmRead" type="button" aria-expanded="false" aria-controls="filmText" data-click="Cinema.transcript()">Script</button>'+
+   '<button id="filmMore" type="button" aria-controls="filmSettings" aria-expanded="false" data-click="Cinema.settings()">Settings</button></div><small role="status" id="filmStatus"></small><div id="filmText" hidden></div></div>'+
    '<div id="filmSettings" hidden><h2>Playback settings</h2>'+
    '<label>Narration speed<select id="filmSpeed">'+[.75,.9,1,1.1,1.25,1.5].map(n=>'<option value="'+n+'">'+n+'×</option>').join('')+'</select></label>'+
    '<label>Narrator<select id="filmVoice"></select></label>'+
@@ -559,7 +558,7 @@ const Cinema=(()=>{
    draw()
    if(usesDevice()&&run)deviceClock()
   }
-  $('#filmSteps').innerHTML=[...f.scenes,null].map((_,i)=>'<button type="button" aria-label="'+(_?'Scene '+(i+1)+' · '+esc(_.title):'Quick check')+'" aria-pressed="'+(i===n)+'" onclick="Cinema.scene('+i+')"><i class="'+(i<=n?'lit':'')+'">'+(_?i+1:'?')+'</i></button>').join('')
+  $('#filmSteps').innerHTML=[...f.scenes,null].map((_,i)=>'<button type="button" aria-label="'+(_?'Scene '+(i+1)+' · '+esc(_.title):'Quick check')+'" aria-pressed="'+(i===n)+'" data-click="Cinema.scene('+i+')"><i class="'+(i<=n?'lit':'')+'">'+(_?i+1:'?')+'</i></button>').join('')
   $('#filmStatus').textContent=quiet?'Captions only. Check your English speech settings, then retry.':''
   $('#filmQuiz').innerHTML=test?question():''
   if(test)$('#filmQuiz details')?.setAttribute('aria-label','The situation for this question')

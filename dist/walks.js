@@ -18,7 +18,7 @@ Now the laptop sends a job directly to a printer on the same subnet. Its local a
 w2|n7|IPv6 and SLAAC|An address with no way out|R Router~C Laptop~H Website
 01 A router speaks:Here’s a new laptop on an IPv6 network. A router advertises a prefix the laptop can use to make its own address.
 1 Build an address:The laptop forms an address and checks whether a neighbour is already using it. This way of setting an address is called SLAAC.
-12! Look at the lifetime:Now look at the router lifetime. It’s zero. The laptop can keep its address, but this router isn’t offering to be its default way out.
+1 Local route lookup:Now look at the router lifetime. It’s zero. The laptop can keep its address, but this router isn’t offering to be its default way out.
 Which value tells you whether this router offers a default route?|Router lifetime|Address length|The prefix helps form an address. The advertisement carries a separate lifetime for the default router.
 The laptop has a usable IPv6 address and can reach a neighbour. There’s no other router and no static route.|What would explain why a remote address is unreachable?|No default route|A missing IPv4 address|Local traffic can work without a default route. Check the advertised router lifetime separately from the address.
 

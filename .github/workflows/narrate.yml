@@ -2,8 +2,10 @@ name: Build Packet Park narration
 on:
   workflow_dispatch:
   push:
-    branches: [lesson-narration]
-    paths: ['narration/**', '.github/workflows/narrate.yml']
+    branches: [main, lesson-narration]
+    paths: ['narration/**', 'dist/films.js', 'dist/examples.js', 'dist/walks.js', 'dist/cues.js', '.github/workflows/narrate.yml']
+  pull_request:
+    paths: ['narration/**', 'dist/films.js', 'dist/examples.js', 'dist/walks.js', 'dist/cues.js', '.github/workflows/narrate.yml']
 permissions:
   contents: read
 jobs:
@@ -31,10 +33,48 @@ jobs:
           for asset in kokoro-v1.0.onnx voices-v1.0.bin; do
             curl -fsSL --retry 2 "$url/$asset" -o "$asset"
           done
+          echo '7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5  kokoro-v1.0.onnx' | sha256sum --check
+          echo 'bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d  voices-v1.0.bin' | sha256sum --check
       - run: python narration/render.py
       - uses: actions/upload-artifact@v6
         with:
           name: narration-${{ matrix.shard }}
           path: tracks/
+          retention-days: 3
+          if-no-files-found: error
+
+  verify:
+    needs: render
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v6
+        with:
+          pattern: narration-*
+          path: tracks
+          merge-multiple: false
+      - name: Check complete release audio against source and captions
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          pip install numpy
+          python narration/check.py tracks audio
+          git rev-parse HEAD > checksums.txt
+          sha256sum dist/{walks,films,examples,cues}.js narration/*.py audio/*.mp3 >> checksums.txt
+          sha256sum checksums.txt
+          git diff --exit-code -- dist/cues.js
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: cue-review
+          path: |
+            dist/cues.js
+            checksums.txt
           retention-days: 3
           if-no-files-found: error

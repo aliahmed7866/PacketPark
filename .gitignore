@@ -1,0 +1,11 @@
+/screen-checks/
+/tracks/
+/audio/
+/public/
+__pycache__/
+.terraform/
+*.tfstate*
+*.tfplan
+*.onnx
+voices-v1.0.bin
+access/*.local.jsonc

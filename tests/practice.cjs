@@ -104,6 +104,12 @@ run(`
  assert.equal(Review.queue().length,0)
  assert.equal(state.done.length,75)
  assert.equal(examState.correct.length,84)
+ assert.equal(data.done.length,25)
+ for(const i of [2,8]){
+  assert.ok(!data.done.includes(i),'review cannot skip independent evidence')
+  Plus.lesson(i);Plus.check(0)
+  for(const step of Plus.steps(i).slice(1)){Plus.advance();Plus.check(0)}
+ }
  assert.equal(data.done.length,27)
  assert.equal(learn.correct.length,37)
  assert.equal(examState.runs.length,0)

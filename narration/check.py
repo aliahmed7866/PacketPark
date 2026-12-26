@@ -6,9 +6,22 @@ src,out=map(Path,sys.argv[1:])
 out.mkdir(parents=True,exist_ok=True)
 from scripts import lines
 expected=dict(lines())
-files={p.stem:p for p in src.rglob('*.mp3')}
+def unique(pairs):
+    data={}
+    for name,value in pairs:
+        if name in data:raise ValueError('Duplicate recording '+name)
+        data[name]=value
+    return data
+
+files=unique((p.stem,p) for p in src.rglob('*.mp3'))
+manifests=unique((p.name,p) for p in src.rglob('index-*.json'))
+if set(manifests)!={f'index-{i}.json' for i in range(4)}:
+    raise ValueError('Expected four narration shards')
 index={}
-for p in src.rglob('index-*.json'):index.update(json.loads(p.read_text()))
+for i in range(4):
+    shard=json.loads(manifests[f'index-{i}.json'].read_text(),object_pairs_hook=unique)
+    if set(shard)!=set(list(expected)[i::4]):raise ValueError(f'Wrong clips in shard {i}')
+    index.update(shard)
 if not (len(expected)==573 and files.keys()==expected.keys()==index.keys()):
     raise ValueError('Incomplete render')
 duration=0
@@ -66,6 +79,8 @@ def pages(words):
             if size>41 and len(part)>1:continue
             score=cost[start]+4+((size-29)/9)**2
             if end<len(words):
+                # Keep the return signal intact, including the compound technical name.
+                if words[end-1:end+1] in (['sends','back'],['back','a'],['Packet','Too'],['Too','Big'],['Big','message.']):score+=22
                 if part[-1].lower() in 'a an the to and or with it for of by from in is at can that your its like then called this on into needs'.split():score+=7
                 if part[-1].endswith(','):score-=5
                 if words[end].lower() in 'if so where when but and or before after then while whether for that to from with called'.split():score-=1.8
@@ -103,6 +118,23 @@ for key,line in expected.items():
             entries.append([pos+count,round(float(stop),4)])
         pos+=len(words)
     assert entries[-1]==[len(line.split()),1] and all(a[1]<b[1] for a,b in zip(entries,entries[1:])),key
-    beats[key]=[round(len(pcm)/24000,3),*entries]
+    # Extend very short pages using adjacent time. Preserve audio endpoints
+    # and limit how far a caption can move from the detected pause.
+    seconds=round(len(pcm)/24000,3)
+    min_page=1.01/seconds
+    original=[stop for _,stop in entries]
+    for i in range(len(entries)-2,-1,-1):
+        entries[i][1]=round(max(original[i]-.38/seconds,min(original[i],entries[i+1][1]-min_page)),4)
+    for i in range(len(entries)-1):
+        left=entries[i-1][1] if i else 0
+        entries[i][1]=round(min(original[i]+.38/seconds,max(left+min_page,entries[i][1])),4)
+    assert all(0<a[1]<b[1] for a,b in zip(entries,entries[1:])),key
+    beats[key]=[seconds,*entries]
 Path('dist/cues.js').open('a').write('// Seconds followed by [word count so far, end fraction].\nconst storyBeats='+json.dumps(beats,separators=(',',':'),sort_keys=True)+'\n')
 print(len(beats),'scenes with',sum(len(a)-1 for a in beats.values()),'caption pages.')
+
+from diction import terms
+with Path('dist/cues.js').open('a') as cues:
+    cues.write('// Shared with the studio renderer in narration/diction.py.\nconst studioTerms='+json.dumps(terms,separators=(',',':'),sort_keys=True)+'\n')
+durations=[scene[0]*(stop-(scene[j][1] if j else 0)) for scene in beats.values() for j,(_,stop) in enumerate(scene[1:])]
+print(sum(d<1 for d in durations),'pages under one second at normal speed.')

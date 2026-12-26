@@ -33,7 +33,7 @@ const Study=(()=>{
    ['x3','Find which system returned the 403 and choose a narrow test.'],
    ['s0','Hand over the evidence, the action taken and what remains uncertain.']]],
   ['release','Ship a safer cache rule',5,'A shop wants a five-minute cache lifetime. Protect customer data and test the rollout.',[
-   ['e3','Compare a fresh hit with a request that goes back to the origin.'],
+   ['e3','Warm up on an independent 60-second cache. The release uses 300 seconds.'],
    ['p11','Decide which responses must stay private.'],
    ['t2','Identify the difference between previewing and applying a change.'],
    ['b8','Find the objects a Delivery Manager change connects.'],
@@ -47,9 +47,9 @@ const Study=(()=>{
    ['n13','Compare current signals with a healthy baseline.'],
    ['s7','Check that a quiet dashboard is still receiving data.'],
    ['n14','Separate time without service from the amount of data lost.'],
-   ['l5','Test a recovery plan against business limits.'],
+   ['l5','First assume an instant backup. Which deadline would change if verification took four more minutes?'],
    ['x2','Choose a usable restore point and allow enough time for verification.']]],
-  ['identity','Investigate a sign-in alert',2,'A sign-in appears far from home. Distinguish unusual activity from confirmed account misuse.',[
+  ['identity','Investigate a sign-in alert',2,'Compare separate cases S8, U7 and U2. Which evidence distinguishes unusual travel from confirmed misuse?',[
    ['n17','Separate proving identity from granting permission.'],
    ['p7','Decide what an unusual location can and cannot prove.'],
    ['s4','Compare the login with other evidence before responding.'],
@@ -63,12 +63,18 @@ const Study=(()=>{
    ['p18','Limit the impact of retries and unexpected actions.'],
    ['b10','Distinguish acceptance of an API job from verification of its outcome.'],
    ['p8','Spot instructions that came from data an assistant was asked to read.'],
-   ['x1','Separate summarising an invoice from authorising a payment.'],
+   ['x1','Compare the invoice and the release job. Who can authorise each action, and how would you check it independently?'],
    ['b15','Compare an AI-generated claim with the evidence before reporting it.']]]
  ].map(([id,title,art,goal,steps])=>({id,title,art,goal,steps,tag:'Work scenario',list:steps.map(s=>s[0])}))
  const all=[...courses,...paths],get=id=>all.find(c=>c.id===id)
  const owner=key=>courses.find(c=>c.list.includes(key))
- const lessonsOf=c=>c.list.map(k=>byKey.get(k))
+ function level(c,k){
+  const l=byKey.get(k)
+  if(c.id==='release'&&Release.keys.includes(k))return {...l,done:()=>Release.passed(k)}
+  if(c.id==='checkout'&&k==='s0')return {...l,done:()=>!!caseBook[0]?.briefVerified}
+  return l
+ }
+ const lessonsOf=c=>c.list.map(k=>level(c,k))
  const total=()=>[...byKey.values()].filter(l=>l.done()).length
  const count=c=>lessonsOf(c).filter(l=>l.done()).length
  const memory=state.study??={last:{}}
@@ -92,7 +98,12 @@ const Study=(()=>{
  const openCmd=(c,anchor)=>"Study.open('"+c.id+"'"+(anchor?",'"+anchor+"'":"")+")"
  const runCmd=(c,l)=>"Study.start('"+c.id+"','"+l.key+"')"
  // Use the same hand-picked example in the course playlist and on the lesson page.
- const securityFilm=i=>['s0','s9','e2','n18','s4','s5','n3','s4','b15','n2','n16','s3','n14','l6','n12','t6','s7','s6','b10','s8','e5','n12','l5','t4','s10','s9','s5'][i]
+ const relatedFilms={
+  p0:'s0',p1:'s9',p2:'e2',p3:'n18',p4:'s4',p5:'s5',p6:'n3',p7:'s4',p8:'b15',
+  p9:'n2',p10:'n16',p11:'s3',p12:'n14',p13:'l6',p14:'n12',p15:'t6',p16:'s7',
+  p17:'s6',p18:'b10',p19:'s8',p20:'e5',p21:'n12',p22:'l5',p23:'t4',p24:'s10',p25:'s9',p26:'s5'
+ }
+ const securityFilm=i=>relatedFilms['p'+i]
  function filmKeys(c){
   const keys=new Set()
   for(const key of c.list){
@@ -117,8 +128,8 @@ const Study=(()=>{
  function index(){
   const scenario=location.hash==='#routes'
   return '<div class=studyHome><div class=studyTabs role=group aria-label="Learning view">'+
-   ['Courses','Work scenarios'].map((t,i)=>'<button aria-pressed="'+(!!i===scenario)+'" onclick="Study.indexPage('+i+')">'+t+'</button>').join('')+'</div>'+
-   (scenario?'<p class=courseIntro>Follow one problem across courses. Each step uses the same progress and XP as the original lesson.</p><div class=courseGrid>'+paths.map(c=>card(c)).join('')+'</div>':
+   ['Courses','Work scenarios'].map((t,i)=>'<button aria-pressed="'+(!!i===scenario)+'" data-click="Study.indexPage('+i+')">'+t+'</button>').join('')+'</div>'+
+   (scenario?'<p class=courseIntro>Follow a problem across courses. XP is shared. Release evidence and the checkout handover must be demonstrated in their scenario.</p><div class=courseGrid>'+paths.map(c=>card(c)).join('')+'</div>':
    Layout.quickSearch()+group('Certifications',courses.slice(0,3),true)+group('On the job',courses.slice(3),true))+'</div>'
  }
  function indexPage(i=0){jump(i?'#routes':'#chapters');Trail.show(1)}
@@ -130,7 +141,7 @@ const Study=(()=>{
    const i=step(c,l),tag=l.done()?'Passed':l===up?'Up next':l.partial()?'Resume':l.kind
    const type=l.key[0]==='t'?'Lesson':l.key[0]==='b'?'Workshop':''
    const caption=c.steps?[owner(l.key).title,tag.replace(/^Security[+] /,'')].join(' · '):type&&l.title==='HCP Terraform'?type+' · '+tag:tag
-   return '<button class="courseStep '+(l===up?'nextStep':'')+'" id="step-'+l.key+'" onclick="'+runCmd(c,l)+'"><b>'+(l.done()?'✓':i)+'</b><span><small>'+htmlSafe(caption)+'</small><strong>'+htmlSafe(l.title)+'</strong>'+
+   return '<button class="courseStep '+(l===up?'nextStep':'')+'" id="step-'+l.key+'" data-click="'+runCmd(c,l)+'"><b>'+(l.done()?'✓':i)+'</b><span><small>'+htmlSafe(caption)+'</small><strong>'+htmlSafe(l.title)+'</strong>'+
     (c.steps?'<span>'+htmlSafe(text(c,l))+'</span>':Walks.at(l.key).length?'<span class="stepTopics">'+Walks.at(l.key).map(e=>htmlSafe(e.topic)).join(' · ')+'</span>':'')+'</span>'+icon(4)+'</button>'
   }).join('')
   const blocks=c.steps?[['Progress',list]]:({
@@ -167,10 +178,15 @@ const Study=(()=>{
    el?.scrollIntoView?.({block:'center'});el?.focus?.({preventScroll:true})
   }
  }
- function start(id,key,walk){
+ function rememberWalk(c,l,walk){
+  const child=memory.child??={}
+  if(walk)child[c.id]={parent:l.key,key:Walks.get(walk)?walk:'overview'}
+  else delete child[c.id]
+ }
+ function start(id,key,walk,resume=true){
   const c=get(id)
   if(!c)return indexPage()
-  const l=key===undefined?next(c):c.list.includes(key)&&byKey.get(key)
+  const l=key===undefined?next(c):c.list.includes(key)&&level(c,key)
   if(!l)return open(id)
   if(l.key.startsWith('r')&&state.rescue.run&&state.rescue.run.id!==+l.key.slice(1)){
    const paused=byKey.get('r'+state.rescue.run.id)
@@ -178,9 +194,11 @@ const Study=(()=>{
    return page(0,'Rescue paused',back(c.title,openCmd(c))+panel('One rescue at a time','<p>Finish “'+htmlSafe(paused.title)+'” before opening a new mystery. Your evidence is saved.</p>'+btn('Resume rescue',runCmd(owner(paused.key),paused))))
   }
   Trail.leave()
+  const last=memory.child?.[id]
+  if(resume&&walk===undefined&&last?.parent===l.key&&memory.last[id]===l.key)walk=last.key
   if(walk==='overview'&&Walks.at(l.key).length)walk=l.key[0]==='p'?securityFilm(+l.key.slice(1)):l.key
   else if(!walk||Walks.get(walk)?.anchor!==l.key)walk=null
-  current={c,l,walk};memory.focus=id;memory.last[id]=l.key
+  current={c,l,walk};memory.focus=id;memory.last[id]=l.key;rememberWalk(c,l,walk)
   jump(url(c,l.key)+(walk?'/'+(Walks.get(walk)?walk:'overview'):''));save()
   if(l.id!=null)Trail.launch(l.id,true)
   else l.run()
@@ -190,7 +208,7 @@ const Study=(()=>{
   const {c,l}=current
   const base=l.key[0]==='p'?securityFilm(+l.key.slice(1)):l.key
   if(key!==base&&Walks.get(key)?.anchor!==l.key)return
-  current.walk=key
+  current.walk=key;rememberWalk(c,l,key);save()
   history.replaceState(null,'',url(c,l.key)+'/'+(key===base?'overview':key))
  }
  function route(){
@@ -199,7 +217,7 @@ const Study=(()=>{
   if(!match)return false
   const c=get(match[2])
   if(!c||prefix(c)!=='#'+match[1]+'/')indexPage()
-  else if(match[3])start(c.id,match[3],match[4])
+  else if(match[3])start(c.id,match[3],match[4],false)
   else open(c.id)
   return true
  }
@@ -214,7 +232,7 @@ const Study=(()=>{
   const up=next(c)
   const title=up?'Step complete':c.steps?'Scenario complete':'Course complete'
   const review=Trail.snapshot()
-  if(review.needCards&&!review.needLevel)return '<div class=pathFinish>'+pixel(6,36)+'<span><b>✓ '+title+'</b><small>Finish today’s five cards</small></span>'+btn('Daily review →','home();Trail.go()')+'</div>'
+  if(review.needCards&&!review.needLevel)return '<div class=pathFinish>'+pixel(6,36)+'<span><b>✓ '+title+'</b><small>Finish today’s five cards</small></span>'+btn('Daily review →','continueStudy()')+'</div>'
   return '<div class=pathFinish>'+pixel(6,36)+'<span><b>✓ '+title+'</b><small>'+htmlSafe(up?up.title:c.title)+'</small></span>'+
    btn(up?'Next step →':'View outline',up?runCmd(c,up):openCmd(c))+'</div>'
  }

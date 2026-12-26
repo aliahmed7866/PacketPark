@@ -37,7 +37,7 @@ run(`
    assert.equal(location.hash,url+'/'+key)
    assert.ok(main.innerHTML.includes('Step '+(i+1)+' / '+c.list.length),key)
    assert.match(main.innerHTML,/class=courseCrumb/)
-   assert.match($('nav').innerHTML,/aria-current=page onclick="Layout.go\\(1\\)"/)
+   assert.match($('nav').innerHTML,/aria-current=page data-click="Layout.go\\(1\\)"/)
    assert.doesNotMatch(main.innerHTML,/undefined|NaN/,key)
    if(c.steps)assert.ok(main.innerHTML.includes(htmlSafe(c.steps[i][1])))
   }

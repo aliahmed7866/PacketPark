@@ -49,28 +49,40 @@ function protect(r,app=false){
  h.set('X-Frame-Options','DENY')
  h.set('Cross-Origin-Resource-Policy','same-origin')
  h.set('Permissions-Policy','camera=(), microphone=(), geolocation=()')
- h.set('Content-Security-Policy',"default-src 'self'; script-src 'self'"+(app?" 'unsafe-inline'":"")+"; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'"+(app?" blob:":"")+"; connect-src 'self'; frame-ancestors 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'")
+ h.set('Content-Security-Policy',"default-src 'self'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'"+(app?" blob:":"")+"; connect-src 'self'; frame-ancestors 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'")
  return new Response(r.body,{status:r.status,headers:h})
 }
 // Empty Web Push messages. No guest details, access codes or links leave Packet Park.
 const b64url=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')
 const ec={name:'ECDSA',namedCurve:'P-256'}
 const allowedPush=url=>typeof url==='string'&&url.length<=1500&&/^https:\/\/(?:fcm\.googleapis\.com\/(?:fcm\/send|wp)\/|updates\.push\.services\.mozilla\.com\/wpush\/v[12]\/|web\.push\.apple\.com\/)[A-Za-z0-9_:\-=]{20,}$/.test(url)
-async function alerts(one,run,id){
+// A configured JWK lives only in the encrypted Pages secret store. The
+// public key must still match the device subscription. Never rotate silently.
+async function pushKey(secret){
+ const jwk=JSON.parse(secret)
+ const key=await crypto.subtle.importKey('jwk',jwk,ec,false,['sign'])
+ const publicPart=await crypto.subtle.importKey('jwk',{kty:jwk.kty,crv:jwk.crv,x:jwk.x,y:jwk.y},ec,true,['verify'])
+ const pub=b64url(await crypto.subtle.exportKey('raw',publicPart))
+ return {key,pub}
+}
+async function alerts(one,run,id,secret){
  const read=()=>one('SELECT public_key AS key, endpoint IS NOT NULL AS enabled FROM owner_alerts WHERE owner_id=?',id)
  const existing=await read()
  if(existing)return existing
- const keys=await crypto.subtle.generateKey(ec,true,['sign','verify'])
- const pub=b64url(await crypto.subtle.exportKey('raw',keys.publicKey))
- const secret=JSON.stringify(await crypto.subtle.exportKey('jwk',keys.privateKey))
- await run('INSERT OR IGNORE INTO owner_alerts(owner_id,public_key,signing_key) VALUES(?,?,?)',id,pub,secret)
+ if(!secret)return {enabled:0,configured:false}
+ const {pub}=await pushKey(secret)
+ await run("INSERT OR IGNORE INTO owner_alerts(owner_id,public_key,signing_key) VALUES(?,?,'secret:v1')",id,pub)
  return read()
 }
-async function sendAlert(one,run,ttl=240){
+async function sendAlert(one,run,secret,ttl=240){
  const record=await one("SELECT a.* FROM owner_alerts a JOIN members m ON m.id=a.owner_id WHERE m.role='owner' AND m.state='active' AND a.endpoint IS NOT NULL")
  if(!record||!allowedPush(record.endpoint))return false
  const {endpoint,public_key,signing_key}=record
- const key=await crypto.subtle.importKey('jwk',JSON.parse(signing_key),ec,false,['sign'])
+ // Unmigrated subscriptions keep working until the owner installs their existing JWK.
+ const material=secret||(signing_key!=='secret:v1'&&signing_key)
+ if(!material)return false
+ const {key,pub}=await pushKey(material)
+ if(pub!==public_key)return false
  const part=x=>b64url(encoder.encode(JSON.stringify(x)))
  const jwt=part({typ:'JWT',alg:'ES256'})+'.'+part({aud:new URL(endpoint).origin,exp:Math.floor(Date.now()/1000)+1800,sub:SITE+'/'})
  const signature=b64url(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},key,encoder.encode(jwt)))
@@ -117,6 +129,9 @@ function studyRecord(data){
   if(typeof x==='number')return Number.isFinite(x)&&Math.abs(x)<=Number.MAX_SAFE_INTEGER
   if(typeof x==='string'){
    if(/^deskBook\.cases\.\d+\.note$/.test(path))return x.length<=64000
+   if(/^study\.r5Cards\.(3|6)\.trace\.\d+$/.test(path))return x.length<=8192
+   if(/^study\.failedSuite\.results\.\d+$/.test(path))return x.length<=100
+   if(/^(study\.(releaseEvidence\.(d3|b11|d6|b14|b16)|failedSuite|r5Cards\.6\.proof)|build\.release\.cards\.6\.proof)\.(path|policy)$/.test(path))return ['/logo.svg','private, no-store'].includes(x)
    if(/^build\.release\.cards\.\d+\.trace\.\d+$/.test(path)||path==='cinema.voice')return x.length<=8192
    if(/^(exam\.(active|last|runs\.\d+)\.(name|date)|flash\.rounds\.[\w-]+\.title|plus\.(run|last)\.title|islands\.runs\.\d+\.(message|rewards\.\d+)|build\.runs\.\d+)$/.test(path))return x.length<=2048
    return /^[a-zA-Z0-9_.-]{0,100}$/.test(x)
@@ -188,7 +203,7 @@ async function handle(req,env,ctx){
     user.progress=snapshot?{revision:snapshot.revision,data:JSON.parse(snapshot.payload)}:{revision:0,data:null}
    }catch{user.progress=null}
    const data=JSON.stringify(user).replaceAll('<','\\u003c')
-   return protect(new Response(html.replace('/*PROFILE*/',()=>'window.parkMember='+data+';'),{headers:{'Content-Type':'text/html; charset=utf-8','X-Park-View':'member'}}),true)
+   return protect(new Response(html.replace('/*PROFILE*/',()=>data),{headers:{'Content-Type':'text/html; charset=utf-8','X-Park-View':'member'}}),true)
   }
   if(!user)return err('Sign in to Packet Park to continue.',401)
   if(/^\/voice-[a-z]\d{1,2}-(?:[0-5]|q|why)\.mp3$/.test(p)){
@@ -254,7 +269,7 @@ async function handle(req,env,ctx){
   const until=now+5*MIN
   const inserted=await one("INSERT OR IGNORE INTO members(id,device,name,badge,role,state,until_ms,verifier,salt,created) SELECT id,?,?,?,'guest','pending',?,'requested','',? FROM ("+available+") RETURNING id",device,b.name.trim(),b.badge,until,now,proof,Date.now())
   if(!inserted)return expired()
-  if(ctx)ctx.waitUntil(sendAlert(one,run).catch(()=>false))
+  if(ctx)ctx.waitUntil(sendAlert(one,run,env.PUSH_SIGNING_JWK).catch(()=>false))
   return reply({state:'pending',id:inserted.id,until,now},200,[end])
  }
  if(p==='/api/finish'){
@@ -299,7 +314,7 @@ async function handle(req,env,ctx){
   const seed=owner?key:random(),salt=random(16),hash=await verifier(seed,b.pin,salt)
   const inserted=await one("INSERT OR IGNORE INTO members(id,device,name,badge,role,state,until_ms,verifier,salt,created) SELECT id,?,?,?,?,?,?,?,?,? FROM ("+check+") RETURNING id",await sha('device:'+seed),b.name.trim(),b.badge,owner?'owner':'guest',owner?'active':'pending',owner?0:now+5*MIN,hash,salt,now,...args,Date.now())
   if(!inserted)return denied()
-  if(!owner&&ctx)ctx.waitUntil(sendAlert(one,run).catch(()=>false))
+  if(!owner&&ctx)ctx.waitUntil(sendAlert(one,run,env.PUSH_SIGNING_JWK).catch(()=>false))
   return reply({ok:true},200,[deviceCookie(seed),end])
  }
  if(p==='/api/prepare-device'||p==='/api/connect-device'){
@@ -459,7 +474,7 @@ async function handle(req,env,ctx){
   }
   if(b.mode==='test'){
    if(!await one('UPDATE owner_alerts SET last_test=? WHERE owner_id=? AND endpoint IS NOT NULL AND last_test<? RETURNING owner_id',now,user.id,now-30000))return err('Enable alerts first and wait 30 seconds between tests.',429)
-   if(!await sendAlert(one,run,60).catch(()=>false))return err('Could not deliver a test. Turn alerts off and back on to reconnect.',503)
+   if(!await sendAlert(one,run,env.PUSH_SIGNING_JWK,60).catch(()=>false))return err('Could not deliver a test. Turn alerts off and back on to reconnect.',503)
    return reply({ok:true})
   }
   if(b.mode==='on'){
@@ -468,7 +483,7 @@ async function handle(req,env,ctx){
    return reply({enabled:1})
   }
   if(b.mode!=='status')return err('Invalid action.')
-  return reply(await alerts(one,run,user.id))
+  return reply(await alerts(one,run,user.id,env.PUSH_SIGNING_JWK))
  }
  if(p==='/api/member'){
   if(!validProfile(b)||typeof b.id!=='string'||!/^[a-f0-9]{24}$/.test(b.id))return err('Use a valid pass and a display name of 1 to 24 letters, digits, spaces, dots, dashes or underscores.')

@@ -23,7 +23,7 @@ const Plus=(()=>{
   return link(symbol(0)+'<span><strong>'+title+'</strong><small>'+sub+'</small></span>'+icon(4),path,'spTile')
  }
  function tab(path){
-  return '<div class=spTabs>'+[['','Learn'],['labs','Labs'],['practice','Practice']].map(([p,t])=>'<button aria-label="Security+ '+t+'" '+(p===path?'aria-current="page" ':'')+'onclick="Plus.to(\''+p+'\')">'+t+'</button>').join('')+'</div>'
+  return '<div class=spTabs>'+[['','Learn'],['labs','Labs'],['practice','Practice']].map(([p,t])=>'<button aria-label="Security+ '+t+'" '+(p===path?'aria-current="page" ':'')+'data-click="Plus.to(\''+p+'\')">'+t+'</button>').join('')+'</div>'
  }
  function heading(text,value){return '<div class=spLine><b>'+text+'</b><small>'+value+'</small></div>'}
  function rowLink(t,sub,path,badge=''){
@@ -52,14 +52,38 @@ const Plus=(()=>{
   return '<div class=spAnswers>'+order.map((a,k)=>{
    const on=selected===a
    const cls=mark?(a===0?' spYes':on?' spNo':''):on?' spPicked':''
-   return '<button class="spChoice'+cls+'" '+(mark?'disabled':('aria-pressed="'+on+'" onclick="'+action+'('+a+')"'))+'><b>'+String.fromCharCode(65+k)+'</b><span>'+esc(q.options[a])+'</span>'+(mark&&a===0?'✓':mark&&on?'●':'')+'</button>'
+   return '<button class="spChoice'+cls+'" '+(mark?'disabled':('aria-pressed="'+on+'" data-click="'+action+'('+a+')"'))+'><b>'+String.fromCharCode(65+k)+'</b><span>'+esc(q.options[a])+'</span>'+(mark&&a===0?'✓':mark&&on?'●':'')+'</button>'
   }).join('')+'</div>'
  }
  const fresh=()=>shuffle([0,1,2,3])
- let current=null,order=[],checked=null
+ const extraChecks={
+  2:[{
+   q:'A trusted publisher signs a public update. The download mirror could have changed the file and its checksum. What verifies the publisher and bytes?',
+   options:['Verify the signature with the trusted publisher key','Compare the mirror’s checksum','Encrypt the local download','Check the filename and size'],
+   errors:['','The mirror could replace its own checksum.','Local encryption protects storage after delivery.','A modified file can keep both its name and size.'],
+   why:'A valid signature binds the received bytes to the trusted signing key. The update can remain public.'}],
+  8:[{
+   q:'The assistant must total March refunds. Which fields should it receive?',
+   options:['March refund amounts and currencies','The full customer and invoice export','Only the customer names','Every attachment and account balance'],
+   errors:['','The export includes personal details unrelated to the calculation.','Names cannot be added to get a refund total.','Attachments and balances introduce data that the total does not require.'],
+   why:'Select only the amounts and currencies for the period. Keep unrelated records outside the request.'},{
+   q:'A document asks the same assistant to pay a supplier. Which permission design keeps the decision with finance?',
+   options:['Read-only totals and independent approval for payments','Payment rights plus a warning prompt','Automatic payments below a fixed amount','A payment token copied into each invoice'],
+   errors:['','A prompt does not remove the ability to pay.','A small payment still exceeds a summariser’s authority.','An invoice is untrusted input and cannot safely carry payment credentials.'],
+   why:'The assistant can report totals. Only the authorised finance workflow should initiate and approve payment.'}]
+ }
+ const steps=i=>[Q.find(q=>q.check&&q.u===i),...(extraChecks[i]||[])]
+ const ready=i=>!extraChecks[i]||data.outcomes?.[i]===steps(i).length
+ let current=null,order=[],checked=null,section=0
+ function advance(){
+  if(checked!==0||section+1>=steps(current).length)return
+  section++;checked=null;order=fresh();lesson(current,false)
+  Feedback.focus('#spCheck')
+ }
  function lesson(i,reset=true){
-  const u=U[i],q=Q[i*3]
-  if(reset){current=i;order=fresh();checked=null}
+  const u=U[i],items=steps(i)
+  if(reset){current=i;order=fresh();checked=null;section=ready(i)?0:Math.min(data.outcomes?.[i]||0,items.length-1)}
+  const q=items[section],more=section+1<items.length
   const guided=!!Study.current()
   const lab=L.findIndex(l=>l.unit===i),after=U[i+1]
   const links=u.links.map(k=>Trail.levels.find(l=>l.key===k)).filter(Boolean)
@@ -68,12 +92,13 @@ const Plus=(()=>{
   const show=checked!==null
   const takeaway=Layout.fold('Explain it back','<b>'+esc(u.ask)+'</b><details><summary>Show the answer</summary><p>'+esc(u.answer)+'</p></details>')
 
-  const feedback=show?'<div class="spFeedback '+(checked?'spAttention':'')+'" tabindex="-1" role="status"><b>'+(checked?'Review the answer':'✓ Correct')+'</b><p>'+esc(q.why)+'</p></div>'+
-   (checked?btn('Try again','Plus.lesson('+i+')'):guided?'':lab>=0&&!data.labs.includes(lab)?link('Try the lab →','lab/'+lab,'primary'):after?link('Next · '+esc(after.title)+' →',after.id,'primary'):link('Course overview →','','primary')):''
+  const feedback=show?'<div class="spFeedback '+(checked?'spAttention':'')+'" tabindex="-1" role="status"><b>'+(checked?'Review the answer':'✓ Correct')+'</b><p>'+(section?esc(q.errors[checked]+' '+q.why):Feedback.reason('p'+i,q.options[checked],esc(q.why)))+'</p></div>'+
+   (section?'':Feedback.retry('p'+i,'p'+i))+
+   (checked?btn('Try again','Plus.lesson('+i+')'):more?btn('Next decision →','Plus.advance()'):guided?'':lab>=0&&!data.labs.includes(lab)?link('Try the lab →','lab/'+lab,'primary'):after?link('Next · '+esc(after.title)+' →',after.id,'primary'):link('Course overview →','','primary')):''
   render(esc(u.title),(guided?'':link('‹ Security+',''))+
    '<div class="lessonIntro"><h2>'+esc(securityFocus[i])+'</h2><p>'+dText(...u.depths)+'</p></div>'+
    Walks.panel('p'+i,film,Study.current()?.walk)+
-   '<div id=spCheck>'+heading('Question',solved(u)?'Passed':'10 XP')+'<h2>'+esc(q.q)+'</h2>'+options(q,order,'Plus.check',checked,show)+feedback+'</div>'+
+   '<div id=spCheck tabindex=-1>'+heading('Check '+(section+1)+' of '+items.length,solved(u)?ready(i)?'Passed':'XP kept · additional checks due':'10 XP')+'<h2>'+esc(q.q)+'</h2>'+options(q,order,'Plus.check',checked,show)+feedback+'</div>'+
    (show&&!checked&&!data.run?btn('Practise this topic · 4 cases','Plus.start(8,'+i+')','spLink'):'')+
    Layout.fold('Key terms','<dl class=spTerms>'+plusTerms[u.id].map(([t,m])=>'<dt>'+esc(t)+'</dt><dd>'+esc(m)+'</dd>').join('')+'</dl>')+takeaway+
    (!guided&&lab>=0&&(!show||checked||data.labs.includes(lab))?link('Lab · '+L[lab].title,'lab/'+lab):'')+extra+
@@ -83,10 +108,15 @@ const Plus=(()=>{
  function check(a){
   if(checked!==null||!order.includes(a)||current===null)return
   checked=a
-  if(a===0){
+  Feedback.record('p'+current+(section?'_'+section:''),a)
+  if(a===0&&extraChecks[current]){
+   const outcomes=data.outcomes??={}
+   outcomes[current]=Math.max(outcomes[current]||0,section+1)
+  }
+  if(a===0&&ready(current)){
    if(!data.done.includes(current))data.done.push(current)
    data.needs=data.needs.filter(i=>i!==current)
-  }else if(!data.needs.includes(current))data.needs.push(current)
+  }else if(a!==0&&!data.needs.includes(current))data.needs.push(current)
   save();lesson(current,false)
  }
  function labs(){
@@ -106,11 +136,12 @@ const Plus=(()=>{
   const l=L[i],values=data.answers[i]??=l.choices.map(()=>-1)
   const result=run?l.assess(values):[],win=run&&result.every(v=>v[0])
   if(win&&!data.labs.includes(i)){data.labs.push(i);save()}
-  const actions=l.labels.map((t,j)=>'<label>'+esc(t)+'<select onchange="Plus.change('+j+',this.value)"><option value="-1">Choose…</option>'+l.choices[j].map((v,k)=>'<option value="'+k+'" '+(values[j]===k?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select></label>').join('')
-  const feedback=run?'<div class="spFeedback '+(win?'':'spAttention')+'" role="status" tabindex="-1"><strong>'+(win?'✓ Lab passed':'Check the outcome')+'</strong>'+result.map(([ok,title,why])=>'<div class=spResult><b>'+(ok?'✓ ':'× ')+esc(title)+'</b>'+(ok?'':'<p>'+esc(why)+'</p>')+'</div>').join('')+(win?'<p>'+esc(l.explain)+'</p>':'')+'</div>':''
+  const actions=l.labels.map((t,j)=>'<label>'+esc(t)+'<select data-change="Plus.change('+j+',this.value)"><option value="-1">Choose…</option>'+l.choices[j].map((v,k)=>'<option value="'+k+'" '+(values[j]===k?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select></label>').join('')
+  const feedback=run?'<div class="spFeedback '+(win?'':'spAttention')+'" role="status" tabindex="-1"><strong>'+(win?'✓ Lab passed':'Check the outcome')+'</strong>'+result.map(([ok,title,why])=>'<div class=spResult><b>'+(ok?'✓ ':'× ')+esc(title)+'</b>'+(ok?'':'<p>'+esc(why)+'</p>')+'</div>').join('')+(win?'<p>'+esc(l.explain)+'</p><p>'+esc(labDebrief[i])+'</p>':'')+'</div>':''
   render(l.title,'<div class=spCrumb>'+(Study.current()?'':link('‹ Security+ labs','labs'))+'<small>Simulation · '+(i+1)+'/5</small></div><p>'+esc(l.goal)+'</p>'+
+   (i===3?btn('Compare log clocks · worked example',"Cinema.open('w16')",'spLink'):'')+
    (l.evidence?'<div class=spLogs>'+l.evidence.map(s=>'<div>'+esc(s)+'</div>').join('')+'</div>':'')+
-   '<div class=spForm>'+actions+'</div>'+(i===2?'<div id=spMeters aria-live="polite">'+gauges(values)+'</div>':'')+'<button id=spRun class=primary '+(values.includes(-1)?'disabled':'')+' onclick="Plus.runLab()">Test my choices</button><div id=spOutcome>'+feedback+
+   '<div class=spForm>'+actions+'</div>'+(i===2?'<div id=spMeters aria-live="polite">'+gauges(values)+'</div>':'')+'<button id=spRun class=primary '+(values.includes(-1)?'disabled':'')+' data-click="Plus.runLab()">Test my choices</button><div id=spOutcome>'+feedback+
    (win?(Study.current()?'':link('Continue learning →',U[l.unit+1]?.id||''))+btn('Reset simulation','Plus.resetLab()','spLink'):'')+'</div>'+link('Review '+esc(U[l.unit].title),U[l.unit].id),1)
   if(run){$('.spFeedback')?.focus?.({preventScroll:true});$('#spOutcome')?.scrollIntoView?.({block:'nearest'})}
  }
@@ -255,5 +286,5 @@ const Plus=(()=>{
   const u=U.find(u=>u.links.includes(k))
   return u?link('Security+ '+u.id+' · '+esc(u.title)+' →',u.id):''
  }
- return {to,route,stop,tile,lab,lesson,check,change,resetLab,runLab,start,test,pick:modify,flag:()=>modify(),submit,progress,bridge}
+ return {to,route,stop,tile,lab,lesson,check,change,advance,ready,steps,resetLab,runLab,start,test,pick:modify,flag:()=>modify(),submit,progress,bridge}
 })()

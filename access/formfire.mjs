@@ -1,10 +1,9 @@
-// Private service binding only. This is separate from the Pages gate.
+// Private facade. There is no database binding, public route or generic query.
 import { WorkerEntrypoint } from 'cloudflare:workers'
-import { learningStatus, learningPass } from './learning.mjs'
 
 export class LearningHub extends WorkerEntrypoint {
-  status() { return learningStatus(this.env.ACCESS) }
-  issue() { return learningPass(this.env.ACCESS) }
+  status() { return this.env.RESERVATIONS.status() }
+  issue() { return this.env.RESERVATIONS.issue() }
 }
 
 export default { fetch() { return new Response(null, { status: 404 }) } }
