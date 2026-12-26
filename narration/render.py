@@ -1,23 +1,28 @@
 """Pre-render stable clips. No remote inference or learner input."""
 from pathlib import Path
-import re, os, hashlib, json
+import os, hashlib, json
 import numpy as np
 from kokoro_onnx import Kokoro
 import lameenc
+from scripts import lines
+from diction import phrasing
 
-def pronounce(line):
-    line = line.replace('IPv4','I P version four').replace('IPv6','I P version six')
-    line = line.replace('AAAA','quad A').replace('CNAME','C name').replace('VLAN','vee lan')
-    line = line.replace('Akamai','Ah-kah-my').replace('*.','star dot ').replace('443','four forty three')
-    line = re.sub(r'(?<=\w)\.(?=[a-z])',' dot ',line)
-    line = re.sub(r'\b(OSI|DNS|DHCP|VPN|IP|ID|API|AI|HTTPS|HCL|TTL|TCP|UDP|HCP|RTO|RPO|SNI|TLS|CDN|dm|VM)\b', lambda m: ' '.join(m[0].upper()),line)
-    return line.replace(' init ', ' innit ').replace('Init ', 'Innit ').replace('’',"'")
-
-def create(name,line):
-    samples,sr = model.create(pronounce(line),voice='af_heart',speed=0.99,lang='en-us')
-    peak = np.max(np.abs(samples))
-    assert 0.35 < len(samples)/sr < 35 and peak > 0.015, name
-    pcm = (samples * (27800/peak)).astype('<i2')
+def create(name, line):
+    chunks = []
+    for words, pace, pause in phrasing(name,line):
+        audio,sr = model.create(words, voice=voice, speed=pace, lang='en-us')
+        assert sr == 24000 and len(audio) > 2400, (name,words)
+        # Ease the clip boundaries without cutting consonants or amplifying breaths.
+        ramp=np.linspace(0,1,int(sr*.005),dtype=np.float32)
+        audio=audio.copy()
+        audio[:len(ramp)]*=ramp
+        audio[-len(ramp):]*=ramp[::-1]
+        chunks.extend([audio,np.zeros(int(sr*pause),dtype=np.float32)])
+    samples=np.concatenate(chunks)
+    peak=np.max(np.abs(samples))
+    assert 0.35 < len(samples)/sr < 35 and peak>.015, name
+    rms=np.sqrt(np.mean(samples**2))
+    pcm=(samples * min(28200/peak,3900/rms)).astype('<i2')
     enc=lameenc.Encoder()
     enc.set_bit_rate(48)
     enc.set_in_sample_rate(sr)
@@ -30,20 +35,11 @@ def create(name,line):
 out=Path('tracks')
 out.mkdir(exist_ok=True)
 manifest={}
-model = Kokoro("kokoro-v1.0.onnx","voices-v1.0.bin")
-films = Path('dist/films.js').read_text().split(chr(96))[1].strip().splitlines()
-examples = {}
-for part in Path('dist/examples.js').read_text().split(chr(96))[1:6:2]:
-    for row in part.splitlines():
-        k, *fields = row.split('|')
-        examples[k] = fields
+model=Kokoro("kokoro-v1.0.onnx","voices-v1.0.bin")
+# Keep the original narrator dominant, with a softer second studio style.
+voice=.78*model.get_voice_style('af_heart')+.22*model.get_voice_style('af_sarah')
 shard=int(os.environ.get('SHARD','0'))
-for row in [x for x in films if x][shard::int(os.environ.get('PARTS','1'))]:
-    key,actors,*cues = row.split('|')
+for key, script in list(lines())[shard::int(os.environ.get('PARTS','1'))]:
     print('Recording',key,flush=True)
-    for i,cue in enumerate(cues):
-        create(key+'-'+str(i),cue.split(':',1)[1])
-    story,question,right,wrong,why = examples[key]
-    create(key+'-q',question)
-    create(key+'-why',why)
+    create(key,script)
 (out/f'index-{shard}.json').write_text(json.dumps(manifest))

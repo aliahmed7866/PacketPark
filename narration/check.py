@@ -4,23 +4,12 @@ from pathlib import Path
 
 src,out=map(Path,sys.argv[1:])
 out.mkdir(parents=True,exist_ok=True)
-def lines():
-    ex={}
-    for chunk in Path('dist/examples.js').read_text().split(chr(96))[1:6:2]:
-        for row in chunk.splitlines():
-            key,_,q,_,_,reason=row.split('|')
-            ex[key]=(q,reason)
-    for row in Path('dist/films.js').read_text().split(chr(96))[1].splitlines():
-        if not row: continue
-        key,_,*scenes=row.split('|')
-        for j,c in enumerate(scenes):yield key+'-'+str(j),c.split(':',1)[1]
-        yield key+'-q',ex[key][0]
-        yield key+'-why',ex[key][1]
+from scripts import lines
 expected=dict(lines())
 files={p.stem:p for p in src.rglob('*.mp3')}
 index={}
 for p in src.rglob('index-*.json'):index.update(json.loads(p.read_text()))
-if not (len(expected)==483 and files.keys()==expected.keys()==index.keys()):
+if not (len(expected)==573 and files.keys()==expected.keys()==index.keys()):
     raise ValueError('Incomplete render')
 duration=0
 for k,line in expected.items():
@@ -62,7 +51,7 @@ print(len(timings),'multi-sentence clips timed.')
 # Short caption pages for story mode. Keep sentence boundaries, then choose
 # natural breaks near audible pauses. The source text stays in films.js.
 def weight(word):
-    spoken={'IP':3,'TCP':5,'DNS':5,'OSI':5,'API':5,'IPv4':10,'IPv6':10,'AAAA':5,'HTTPS':9,'TTL':5,'TLS':5,'443':9}
+    spoken={'IP':3,'TCP':5,'DNS':5,'OSI':5,'API':5,'IPv4':10,'IPv6':10,'AAAA':5,'HTTPS':9,'TTL':5,'TLS':5,'443':9,'SYN-ACK':7,'DHCP':7,'ICMPv6':11,'DMARC':6,'SLAAC':4}
     return spoken.get(word.rstrip('.,?!'), max(2.2,len(word)**.8+0.8)) + word.count('.')*0.4
 
 def pages(words):
