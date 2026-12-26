@@ -63,7 +63,7 @@ const Plus=(()=>{
   const guided=!!Study.current()
   const lab=L.findIndex(l=>l.unit===i),after=U[i+1]
   const links=u.links.map(k=>Trail.levels.find(l=>l.key===k)).filter(Boolean)
-  const film=links.find(l=>l.key[0]==='s'||l.key[0]==='e')||links[0]
+  const film=Study.securityFilm(i)
   const extra=Layout.fold('Related lessons and labs',Study.related('p'+i)+links.map(l=>btn(esc(l.title)+' →','Trail.launch('+l.id+')','spLink')).join(''))
   const show=checked!==null
   const takeaway=Layout.fold('Explain it back','<b>'+esc(u.ask)+'</b><details><summary>Show the answer</summary><p>'+esc(u.answer)+'</p></details>')
@@ -71,8 +71,8 @@ const Plus=(()=>{
   const feedback=show?'<div class="spFeedback '+(checked?'spAttention':'')+'" tabindex="-1" role="status"><b>'+(checked?'Review the answer':'✓ Correct')+'</b><p>'+esc(q.why)+'</p></div>'+
    (checked?btn('Try again','Plus.lesson('+i+')'):guided?'':lab>=0&&!data.labs.includes(lab)?link('Try the lab →','lab/'+lab,'primary'):after?link('Next · '+esc(after.title)+' →',after.id,'primary'):link('Course overview →','','primary')):''
   render(esc(u.title),(guided?'':link('‹ Security+',''))+
-   '<div class="lessonIntro"><h2>'+esc(plusDomains[u.d][2])+' · '+u.id+'</h2><p>'+dText(...u.depths)+'</p></div>'+
-   Walks.panel('p'+i,film?.key,Study.current()?.walk)+
+   '<div class="lessonIntro"><h2>'+esc(securityFocus[i])+'</h2><p>'+dText(...u.depths)+'</p></div>'+
+   Walks.panel('p'+i,film,Study.current()?.walk)+
    '<div id=spCheck>'+heading('Question',solved(u)?'Passed':'10 XP')+'<h2>'+esc(q.q)+'</h2>'+options(q,order,'Plus.check',checked,show)+feedback+'</div>'+
    (show&&!checked&&!data.run?btn('Practise this topic · 4 cases','Plus.start(8,'+i+')','spLink'):'')+
    Layout.fold('Key terms','<dl class=spTerms>'+plusTerms[u.id].map(([t,m])=>'<dt>'+esc(t)+'</dt><dd>'+esc(m)+'</dd>').join('')+'</dl>')+takeaway+

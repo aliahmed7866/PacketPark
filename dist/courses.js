@@ -91,13 +91,15 @@ const Study=(()=>{
  const label=(c,l)=>c.title+' · '+step(c,l)+'/'+size(c)
  const openCmd=(c,anchor)=>"Study.open('"+c.id+"'"+(anchor?",'"+anchor+"'":"")+")"
  const runCmd=(c,l)=>"Study.start('"+c.id+"','"+l.key+"')"
+ // Use the same hand-picked example in the course playlist and on the lesson page.
+ const securityFilm=i=>['s0','s9','e2','n18','s4','s5','n3','s4','b15','n2','n16','s3','n14','l6','n12','t6','s7','s6','b10','s8','e5','n12','l5','t4','s10','s9','s5'][i]
  function filmKeys(c){
   const keys=new Set()
   for(const key of c.list){
    for(const e of Walks.at(key))keys.add(e.key)
    if(key[0]==='p'){
-    const linked=plusUnits[+key.slice(1)].links.find(k=>byKey.has(k))
-    if(linked&&!Walks.at(key).length)keys.add(linked)
+    const linked=securityFilm(+key.slice(1))
+    if(linked)keys.add(linked)
    }else if(key[0]!=='x')keys.add(key)
   }
   if(c.id==='edge'){keys.add('e4');keys.add('e5')}
@@ -176,15 +178,24 @@ const Study=(()=>{
    return page(0,'Rescue paused',back(c.title,openCmd(c))+panel('One rescue at a time','<p>Finish “'+htmlSafe(paused.title)+'” before opening a new mystery. Your evidence is saved.</p>'+btn('Resume rescue',runCmd(owner(paused.key),paused))))
   }
   Trail.leave()
-  if(!walk||Walks.get(walk)?.anchor!==l.key)walk=null
+  if(walk==='overview'&&Walks.at(l.key).length)walk=l.key[0]==='p'?securityFilm(+l.key.slice(1)):l.key
+  else if(!walk||Walks.get(walk)?.anchor!==l.key)walk=null
   current={c,l,walk};memory.focus=id;memory.last[id]=l.key
-  jump(url(c,l.key)+(walk?'/'+walk:''));save()
+  jump(url(c,l.key)+(walk?'/'+(Walks.get(walk)?walk:'overview'):''));save()
   if(l.id!=null)Trail.launch(l.id,true)
   else l.run()
  }
+ function selectWalk(key){
+  if(!current)return
+  const {c,l}=current
+  const base=l.key[0]==='p'?securityFilm(+l.key.slice(1)):l.key
+  if(key!==base&&Walks.get(key)?.anchor!==l.key)return
+  current.walk=key
+  history.replaceState(null,'',url(c,l.key)+'/'+(key===base?'overview':key))
+ }
  function route(){
   if(location.hash==='#routes'){Trail.show(1);return true}
-  const match=location.hash.match(/^#(course|route)\/([a-z]+)(?:\/([a-z]\d+)(?:\/(w\d+))?)?$/)
+  const match=location.hash.match(/^#(course|route)\/([a-z]+)(?:\/([a-z]\d+)(?:\/(w\d+|overview))?)?$/)
   if(!match)return false
   const c=get(match[2])
   if(!c||prefix(c)!=='#'+match[1]+'/')indexPage()
@@ -221,6 +232,6 @@ const Study=(()=>{
   const p=paths.find(c=>c.list.includes(k))
   return p&&current?.c!==p?btn('Work scenario · '+htmlSafe(p.title)+' →',openCmd(p),'spLink'):''
  }
- return {courses,paths,all,byKey,total,filmKeys,open,start,route,index,indexPage,focus,next,context,footer,rail,progress,owner,label,text,related,
+ return {courses,paths,all,byKey,total,filmKeys,securityFilm,selectWalk,open,start,route,index,indexPage,focus,next,context,footer,rail,progress,owner,label,text,related,
   current:()=>current,end:()=>{current=null},clear:()=>{delete memory.focus;save();home()}}
 })()

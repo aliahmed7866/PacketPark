@@ -90,7 +90,6 @@ article :is(.coursePage,.studyHome) button:focus-visible{outline-offset:-2px}
 #filmRoom #filmSeek::-moz-range-thumb{width:14px;height:14px;background:#087469;border:2px solid #fff;border-radius:50%}
 #filmRoom .filmPrefs{margin:5px 8px}
 #filmRoom .filmPrefs button{padding:6px 4px;font-size:clamp(12px,3.45vw,14px)}
-#filmRoom #filmSteps i{height:5px}
 #filmRoom .filmRail{margin:0 14px 2px}
 #filmRoom #filmText{padding:5px 14px 16px}
 #filmRoom #filmText button{display:block;background:#f1f6fa;text-align:left;font-weight:450;padding:12px;margin-top:8px;line-height:1.5;width:100%}
@@ -111,4 +110,23 @@ article :is(.coursePage,.studyHome) button:focus-visible{outline-offset:-2px}
  #filmRoom .filmView #filmText{grid-column:1/-1}
  #filmRoom .filmArt{max-height:44dvh}
  #filmRoom .shortLines #storyCaption{font-size:16px;min-height:3em}
+}
+/* The selected topic is already named immediately above this cover. */
+.walkPanel:has(.walkTabs) .posterCopy small{display:none}
+article .lessonPoster svg[data-choice]{max-height:164px}
+.walkPanel:has(.walkTabs button:nth-child(3)) .walkTabs{display:grid;grid-template-columns:1fr 1fr 1fr}
+.walkPanel:has(.walkTabs button:nth-child(3)) .walkTabs button{padding:8px 4px;font-size:clamp(13px,3.5vw,14px)}
+@media(max-width:360px){
+ .walkPanel:has(.walkTabs button:nth-child(3)) .walkTabs{grid-template-columns:.85fr 1.22fr .93fr}
+}
+/* Allow line breaks between words on compact phones, never inside a control label. */
+#filmRoom .filmPrefs button{overflow-wrap:normal;word-break:normal;min-width:min-content;padding-inline:3px}
+@media(max-width:375px) {
+ #filmRoom .filmPrefs{margin-inline:5px;display:grid;grid-template-columns:1.3fr 1fr .8fr 1fr}
+ #filmRoom .filmPrefs button{font-size:12px}
+}
+@media(orientation:landscape) and (max-height:510px) and (min-width:600px){
+ #filmRoom .filmView:has(.filmArt) .filmPrefs{grid-column:1/-1}
+ #filmRoom .filmView:has(.filmArt) #filmStatus:not(:empty){grid-column:1/-1}
+ #filmRoom .filmView:has(.filmArt) #filmLines{padding-block:10px}
 }

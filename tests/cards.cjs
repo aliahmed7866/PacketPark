@@ -13,11 +13,11 @@ const env={
   colors:Array(7).fill('blue'),pixel:()=>'',page:(_,title,body)=>{lastPage=body},$:()=>mock,
   shuffle:arr=>arr.slice().sort(()=>Math.random()-.5)
 }
-const scripts=['data','terraform','clarity','cases','desk','training','catalogue','plus-data','cards'].map(n=>fs.readFileSync('dist/'+n+'.js','utf8')).join('\n')
+const scripts=['data','terraform','clarity','cases','desk','training','catalogue','plus-data','walks','walk-lab','cards'].map(n=>fs.readFileSync('dist/'+n+'.js','utf8')).join('\n')
 vm.runInNewContext(scripts+`
 const B=state.flash
 Cards.hub()
-assert.ok(last().includes('268 recalled'))
+assert.ok(last().includes('286 recalled'))
 assert.equal(contrastPairs.length,12)
 assert.ok(contrastPairs.every(p=>p.length===7 && p.every(Boolean)))
 assert.ok(fieldCards.every(c=>c.length===4 && c.every(Boolean)))

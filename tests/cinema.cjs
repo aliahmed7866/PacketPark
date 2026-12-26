@@ -89,7 +89,7 @@ test(false)
  const next=new Map(),elements={},events={}
  let serial=0,player,clipCount=0
  class Audio{
-  constructor(){player=this;this.duration=7;this.currentTime=0}
+  constructor(){player=this;this.duration=7;this.currentTime=0;this.readyState=1}
   set src(path){this.file=path;this.currentTime=0;clipCount++}
   play(){this.paused=false;this.onplaying?.();return Promise.resolve()}
   pause(){this.paused=true}
@@ -131,6 +131,23 @@ test(false)
  }
 
  assert.equal(Object.keys(storyBeats).length,349)
+ open('w0')
+ toggle();Cinema.seek(500)
+ assert.equal(media.currentTime,3.5)
+ assert.equal($('#filmTime').textContent,'4s')
+ Cinema.mute();assert.ok(media.muted&&media.paused)
+ Cinema.mute();assert.ok(!media.muted&&media.paused)
+ assert.equal(media.currentTime,3.5)
+ toggle();Cinema.mute()
+ assert.equal(media.currentTime,3.5)
+ assert.equal(media.paused,false)
+ scene(1);toggle();Cinema.seek(600)
+ assert.equal($('#filmSeek').value,'600')
+ Cinema.mute();assert.ok(media.paused)
+ toggle()
+ assert.equal(media.file,'/voice-w0-1.mp3')
+ assert.equal(media.currentTime,4.2)
+ close();idle()
  open('e3',true)
  const firstPage=$('#storyCaption').textContent
  assert.ok(firstPage.includes('noon'))
@@ -241,7 +258,7 @@ test(false)
    const first=box.indexOf(htmlSafe(q.right)+'</button>')<box.indexOf(htmlSafe(q.wrong)+'</button>')?0:1
    Cinema.guess(correct?first:1-first)
    const result=$('#filmGuess').innerHTML
-   assert.ok(result.includes(correct?'YOU CALLED IT':'FOLLOW THE CLUE'),f.key)
+   assert.ok(result.includes(correct?'Correct':'Check the evidence'),f.key)
    assert.ok(result.includes(htmlSafe(q.reason)))
    Cinema.guess(1-first)
    assert.equal(result,$('#filmGuess').innerHTML)

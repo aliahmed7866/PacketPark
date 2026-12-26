@@ -158,3 +158,32 @@ const plusTerms={
 for(const q of securityCases){
  plusBank.push({...q,i:plusBank.length,check:false,u:plusUnits.findIndex(u=>u.id===q.id)})
 }
+
+// The opening question is tied to the worked example, not the exam domain.
+const securityFocus=`Should the door stop entry or report it?
+When would you roll back checkout?
+Which name did the browser ask for?
+What exposes the customer addresses?
+What does the ransom demand prove?
+How did the invoice reach the team?
+Is the old admin page still reachable?
+Can one person sign in from two countries?
+Who can approve a refund?
+Who decides who can read the reports?
+What does joining office Wi-Fi allow?
+Where could a receipt be exposed?
+Did the shop recover every order?
+Who checks which orders you can read?
+What could the missing tablet reach?
+Which system needs the fix first?
+Did the alerts stop or did the logs stop?
+What should expire after an hour?
+Will a retry create another ticket?
+What needs to happen after isolation?
+Which events belong to this request?
+Where are the exact steps written down?
+Can one cut take out both lines?
+What should the supplier receive?
+Which fields does support actually need?
+Was the change approved in time?
+How would you verify the caller?`.split('\n')

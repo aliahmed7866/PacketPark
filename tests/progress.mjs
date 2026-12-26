@@ -154,7 +154,7 @@ a.run(`
  Rescue.start(1);Rescue.probe(1)
  Clues.start();StampBook.start(0);Islands.start(1);Islands.hint(1)
  Checkpoint.start(0);Checkpoint.pick(1);openCase(1)
- state.cinema.seen.n0=1;state.examples.n0=true;state.cinema.voice="Alex (English – UK)"
+ state.cinema.seen.n0=1;state.cinema.seen.w14=1;state.examples.n0=true;state.cinema.voice="Alex (English – UK)"
  state.build.release.cards[3]={values:[1,0],step:4,trace:['Example = "stage"'],clock:0,seen:0}
  state.build.last=7;state.study.last.delivery="d3"
  state.plus.history=[19,14];state.plus.best=19
@@ -172,6 +172,7 @@ assert.equal(b.readState().checkpoints.run.rows[0].pick,1)
 assert.equal(b.readState().build.trial.rows[0].pick,1)
 assert.equal(b.readState().build.release.cards[3].step,4)
 assert.equal(b.readState().depth,2)
+assert.equal(b.readState().cinema.seen.w14,1)
 assert.equal(b.readState().islands.runs[1].hints,1)
 assert.equal(a.run('parkXP()'),b.run('parkXP()'))
 assert.equal(b.run('learn.trial.until'),a.run('learn.trial.until'))

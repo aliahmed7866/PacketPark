@@ -2,13 +2,19 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from urllib.parse import urlsplit
-import json, shutil, sys
+import io, json, shutil, wave
 
 out=Path('screen-checks')
 out.mkdir(exist_ok=True)
 member={'role':'guest','id':'lesson-preview','name':'Alex','badge':1,'dailyGoal':{'mode':1},
         'now':1,'deadline':1800001,'state':'open'}
 errors=[]
+# A silent local clip exercises the browser media clock and seeking without
+# publishing private lesson recordings as test fixtures.
+clip=io.BytesIO()
+with wave.open(clip,'wb') as stream:
+    stream.setparams((1,2,8000,0,'NONE','NONE'))
+    stream.writeframes(bytes(8*8000*2))
 def serve(route):
     url=urlsplit(route.request.url)
     if url.hostname!='lesson.test':
@@ -20,7 +26,7 @@ def serve(route):
         body=Path('dist',name).read_text().replace('/*PROFILE*/','window.parkMember='+json.dumps(member))
         return route.fulfill(body=body,content_type='text/html; charset=utf-8')
     if name.endswith('.mp3'):
-        return route.fulfill(status=404,body='No test audio')
+        return route.fulfill(body=clip.getvalue(),content_type='audio/wav')
     path=Path('dist',name)
     if path.is_file():return route.fulfill(path=path)
     route.abort()
@@ -39,6 +45,7 @@ def run(browser,w,h):
     shot('tcp')
     page.get_by_role('button',name='Reset',exact=True).click()
     assert 'refused' in page.locator('.trySetting output').inner_text()
+    assert page.locator('[data-choice=w0-1]').count()==1
     page.locator('.reading.tools select').select_option('2')
     assert page.locator('.lessonIntro .m2').is_visible()
     page.locator('.reading.tools select').select_option('0')
@@ -68,6 +75,13 @@ def run(browser,w,h):
     assert page.url.endswith('n15/w6')
     page.get_by_role('button',name='12:02:00',exact=True).click()
     assert 'expired' in page.locator('.trySetting output').inner_text()
+    assert page.locator('[data-choice=w6-2]').count()==1
+    page.locator('.walkTabs button').first.click()
+    assert page.url.endswith('n15/w5')
+    page.locator('.walkTabs button').nth(1).click()
+    page.reload()
+    page.locator('[data-watch=w6]').wait_for()
+    page.evaluate('window.scrollTo(0,0)')
     shot('dns')
     page.goto('https://lesson.test/#course/network')
     page.locator('.courseBlock').first.wait_for(state='attached')
@@ -99,14 +113,35 @@ def run(browser,w,h):
       return bad
     }''')
     if bad:errors.append(f'{w} sizing {bad}')
+    if w in (390,320):
+        page.evaluate("Study.start('network','n0')")
+        shot('first')
+        page.evaluate("Study.start('security','p0')")
+        shot('control')
+        page.evaluate("Study.start('network','n9')")
+        page.locator('.trySetting button').nth(1).click()
+        page.evaluate("window.scrollTo(0,0)")
+        shot('stp')
     if w==390:
         page.emulate_media(reduced_motion="no-preference")
-        for key,n in [('w0',2),('w4',1),('w6',1),('w8',1),('w10',1),('w14',2),('w16',2),('w17',2),('n0',1)]:
+        for key,n in [('w0',2),('w3',2),('w4',1),('w5',2),('w7',1),('w6',1),('w8',1),('w10',1),('w14',2),('w16',2),('w17',2),('n0',1)]:
             page.evaluate('''([key,i])=>{Cinema.open(key);Cinema.scene(i);Cinema.toggle();Cinema.seek(930)}''',[key,n])
             shot(key)
             page.locator('.filmX').click()
         page.evaluate('''()=>{Cinema.open('w0');Cinema.toggle();Cinema.seek(350);Cinema.toggle()}''')
         page.wait_for_function('Number(document.querySelector("#filmSeek").value)>400')
+        page.locator('.filmX').click()
+        page.evaluate("state.cinema.muted=false")
+        page.locator('.lessonPoster').click()
+        page.wait_for_function("Number(document.querySelector('#filmSeek').value)>10")
+        page.locator('#filmPlay').click()
+        page.locator('#filmSeek').fill('500')
+        page.locator('#filmAudio').click()
+        assert page.locator('#filmSeek').input_value()=='500'
+        page.locator('#filmAudio').click()
+        assert 'Resume' in page.locator('#filmPlay').inner_text()
+        page.locator('#filmPlay').click()
+        page.wait_for_function("Number(document.querySelector('#filmSeek').value)>530")
         page.locator('.filmX').click()
     page.close()
     print('Passed',w,h,flush=True)

@@ -79,9 +79,9 @@ const Cinema=(()=>{
  }
  // One audio element stays unlocked across scene changes on mobile browsers.
  const studio=typeof window.Audio==='function'?new window.Audio():null
- let deviceStart=0,deviceDuration=0,pausedAt=null
+ let deviceStart=0,deviceDuration=0,pausedAt=null,deviceFallback=false
  const usesDevice=()=>canSpeak&&!prefs.muted&&!quiet&&!usesTrack()
- const usesTrack=()=>!!studio&&!prefs.voice&&!prefs.muted&&!quiet
+ const usesTrack=()=>!!studio&&!deviceFallback&&!prefs.voice&&!prefs.muted&&!quiet
  let track=null, frame, ahead=null, waitNotice=null
  const clipPath=id=>'/voice-'+f.key+'-'+id+'.mp3'
  // Keep one private clip ahead in memory. Never write lesson audio to browser storage.
@@ -140,14 +140,18 @@ const Cinema=(()=>{
   const seek=$('#filmSeek')
   if(seek&&!seek.hidden){
    const next=String(Math.round(p*1000))
-   if(seek.value!==next){
+   if(seek.dataset?.position!==next){
+    if(seek.dataset)seek.dataset.position=next
     seek.value=next
     seek.style?.setProperty?.('--played',(p*100)+'%')
     seek.setAttribute('aria-valuetext',Math.round(p*100)+'% of scene')
    }
   }
-  const fill=$('#filmElapsed')
-  if(fill?.style)fill.style.transform='scaleX('+p+')'
+  if(index<f.scenes.length&&!usesDevice()){
+   const seconds=track&&Number.isFinite(studio.duration)?studio.duration:storyBeats[f.key+'-'+index][0]
+   const left=Math.ceil(seconds*(1-p)/prefs.rate)+'s',counter=$('#filmTime')
+   if(counter&&counter.textContent!==left)counter.textContent=left
+  }
   if(!still())$('.filmArt')?.setCurrentTime?.(p*6)
   const parts=document.querySelectorAll(feedback?'#filmQuiz .filmPhrase':'#filmLines .filmPhrase')
   for(const part of parts)part.classList.toggle('saying',p>=Number(part.dataset.start)&&p<Number(part.dataset.end))
@@ -159,7 +163,7 @@ const Cinema=(()=>{
   endWait()
   if(track.url)window.URL.revokeObjectURL(track.url)
   track=null
-  studio.onended=studio.onerror=studio.onplaying=studio.onwaiting=null
+  studio.onloadedmetadata=studio.onended=studio.onerror=studio.onplaying=studio.onwaiting=null
   studio.pause()
  }
  function spin(){
@@ -169,9 +173,6 @@ const Cinema=(()=>{
     fraction(studio.currentTime/studio.duration)
     track.last=studio.currentTime
    }
-   const counter=$('#filmTime')
-   const left=Math.ceil((studio.duration-studio.currentTime)/prefs.rate)
-   if(counter&&counter.textContent!==left+'s')counter.textContent=left+'s'
   }
   frame=window.requestAnimationFrame?.(spin)
  }
@@ -191,12 +192,14 @@ const Cinema=(()=>{
    })
   }catch{active.fallback()}
  }
- function record(id,line,done){
+ function record(id,line,done,from=0){
   const ticket=++generation
   const current=()=>track?.ticket===ticket&&ticket===generation
   function fallback(){
    if(!current()||!playing)return
    clearTrack()
+   if(prefs.muted&&f.scenes[index])return captionRun(done,position)
+   deviceFallback=true
    $('#filmTime').textContent=''
    for(const part of document.querySelectorAll('.filmPhrase'))part.classList.remove('saying')
    $('#filmStatus').textContent='Using the device voice for this line.'
@@ -232,8 +235,15 @@ const Cinema=(()=>{
    clock=setTimeout(()=>{if(ticket===generation)done()},inStory()?260:350)
   }
   $('.filmArt')?.pauseAnimations?.()
-  fraction(0)
+  fraction(from)
+  studio.muted=false
+  studio.onloadedmetadata=()=>{
+   if(!current()||!from||!Number.isFinite(studio.duration))return
+   studio.currentTime=studio.duration*from
+   from=0
+  }
   studio.src=sourceFor(id)
+  if(studio.readyState>=1)studio.onloadedmetadata()
   studio.preservesPitch=true
   startAudio()
  }
@@ -258,8 +268,6 @@ const Cinema=(()=>{
   const tick=()=>{
    if(ticket!==generation||!playing)return
    fraction((Date.now()-start)/wait)
-   const counter=$('#filmTime')
-   if(counter)counter.textContent=Math.ceil(wait*(1-position)/1000)+'s'
    if(position<1)frame=window.requestAnimationFrame?.(tick)
   }
   tick()
@@ -273,7 +281,7 @@ const Cinema=(()=>{
    studio.currentTime=studio.duration*p
    fraction(p)
    $('#filmTime').textContent=Math.ceil(studio.duration*(1-p)/prefs.rate)+'s'
-  }else if(quiet||prefs.muted){
+  }else if(quiet||prefs.muted||pausedAt!==null){
    const run=playing
    stop();playing=run;fraction(p)
    if(run)captionRun(sceneEnd,p)
@@ -365,13 +373,16 @@ const Cinema=(()=>{
  }
  const action=(t,cmd,c='')=>'<button type="button" class="'+c+'" onclick="Cinema.'+cmd+'">'+t+'</button>'
  const filmIcon='<svg viewBox="0 0 32 32" width="36" height="36" aria-hidden="true"><rect x="2" y="4" width="28" height="24" rx="6" fill="#007772"/><path d="M13 10l10 6-10 6z" fill="#fff0a9"/><path stroke="#a9fff0" stroke-width="2" stroke-dasharray="3 3" d="M6 8h20M6 24h20"/></svg>'
+ function preview(key,choice,initial=false){
+  return walkPreview(key,choice,glyph,initial||still())
+ }
  function poster(key){
   const item=library[key]
   if(!item)return ''
   const seconds=Math.ceil(item.scenes.reduce((n,_,i)=>n+storyBeats[key+'-'+i][0],0))
-  const thumb=art(item,0,true,true).replace('class="filmArt"','class="walkThumb"').replace('role="img"','aria-hidden="true"')
+  const thumb=item.anchor?preview(key,0,true):art(item,0,true,true).replace('class="filmArt"','class="walkThumb"').replace('role="img"','aria-hidden="true"')
   const info=(prefs.seen[key]?'✓ Replay':'Watch')+' · '+seconds+'s'
-  return action('<span class="posterCopy"><small>'+(item.topic?esc(item.topic):'Animated lesson')+'</small><strong>'+esc(item.title)+'</strong><span class="posterPlay"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M6 3l11 7-11 7z" fill="currentColor"/></svg><span data-watch="'+key+'">'+info+'</span></span></span>'+thumb,"open('"+key+"')",'lessonPoster')
+  return action('<span class="posterCopy"><small>'+(item.topic?esc(item.topic):'Animated lesson')+'</small><strong>'+esc(/^n[0-9]+$/.test(key)?netFocus[+key.slice(1)][1]:item.title)+'</strong><span class="posterPlay"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M6 3l11 7-11 7z" fill="currentColor"/></svg><span data-watch="'+key+'">'+info+'</span></span></span>'+thumb,"open('"+key+"')",'lessonPoster')
  }
  function entry(k,hub=false){
   if(!hub&&!library[k])return ''
@@ -487,7 +498,7 @@ const Cinema=(()=>{
   const q=storyQuestions[f.key]
   prompt={n,q,choices:shuffle([q.right,q.wrong]),answered:false}
   const box=$('#filmGuess')
-  box.innerHTML='<small>YOUR PREDICTION · NO SCORE</small><h3>'+esc(q.question)+'</h3><div id="guessOptions">'+
+  box.innerHTML='<small>What happens next?</small><h3>'+esc(q.question)+'</h3><div id="guessOptions">'+
    prompt.choices.map((v,i)=>action(esc(v),'guess('+i+')')).join('')+'</div>'+action('Skip and watch →','reveal()','skipGuess')
   root().scrollTop=0
   $('#filmGuess button')?.focus({preventScroll:true})
@@ -496,7 +507,7 @@ const Cinema=(()=>{
   if(!prompt||prompt.answered||![0,1].includes(choice))return
   prompt.answered=true
   const {q,choices}=prompt,correct=choices[choice]===q.right
-  $('#filmGuess').innerHTML='<small>'+(correct?'YOU CALLED IT':'FOLLOW THE CLUE')+'</small><h3>'+esc(q.right)+'</h3><p>'+esc(q.reason)+'</p>'+action('Watch what happens →','reveal()','seeGuess')
+  $('#filmGuess').innerHTML='<small>'+(correct?'Correct':'Check the evidence')+'</small><h3>'+esc(q.right)+'</h3><p>'+esc(q.reason)+'</p>'+action('Watch what happens →','reveal()','seeGuess')
   $('#filmGuess button')?.focus({preventScroll:true})
  }
  function reveal(){
@@ -514,7 +525,7 @@ const Cinema=(()=>{
   mode.hidden=index===f.scenes.length
   $('#filmSeek').hidden=mode.hidden||held||usesDevice()
   $('#filmRead').hidden=mode.hidden
-  $('#filmSeek').disabled=!track&&!prefs.muted&&!quiet
+  $('#filmSeek').disabled=!track&&!prefs.muted&&!quiet&&pausedAt===null
   $('#filmPaper').hidden=mode.hidden
   $('#filmAudio').textContent=quiet?'Retry voice':prefs.muted?'Voice off':'Voice on'
   $('#filmAudio').setAttribute('aria-pressed',String(!quiet&&!prefs.muted))
@@ -530,10 +541,11 @@ const Cinema=(()=>{
   prompt=null;$('#filmGuess').innerHTML=''
   if(n===0)attempted=false
   $('#filmPredict').hidden=n===f.scenes.length
-  stop();held=false;index=n;playing=run;feedback='';pausedAt=null
+  stop();held=false;index=n;playing=run;feedback='';pausedAt=null;deviceFallback=false
   $('#filmText').hidden=true
   $('#filmRead').setAttribute('aria-expanded','false')
   $('#filmSeek').value='0'
+  if($('#filmSeek').dataset)delete $('#filmSeek').dataset.position
   $('#filmSeek').style?.setProperty?.('--played','0%')
   const test=n===f.scenes.length,c=f.scenes[n],line=test?f.check[1]:c.text
   captions=[];position=0
@@ -547,7 +559,7 @@ const Cinema=(()=>{
    draw()
    if(usesDevice()&&run)deviceClock()
   }
-  $('#filmSteps').innerHTML=[...f.scenes,null].map((_,i)=>'<button type="button" aria-label="'+(_?'Scene '+(i+1)+' · '+esc(_.title):'Quick check')+'" aria-pressed="'+(i===n)+'" onclick="Cinema.scene('+i+')"><i class="'+(i<=n?'lit':'')+'">'+(i===n&&usesTrack()?'<b id="filmElapsed"></b>':'')+'</i></button>').join('')
+  $('#filmSteps').innerHTML=[...f.scenes,null].map((_,i)=>'<button type="button" aria-label="'+(_?'Scene '+(i+1)+' · '+esc(_.title):'Quick check')+'" aria-pressed="'+(i===n)+'" onclick="Cinema.scene('+i+')"><i class="'+(i<=n?'lit':'')+'">'+(_?i+1:'?')+'</i></button>').join('')
   $('#filmStatus').textContent=quiet?'Captions only. Check your English speech settings, then retry.':''
   $('#filmQuiz').innerHTML=test?question():''
   if(test)$('#filmQuiz details')?.setAttribute('aria-label','The situation for this question')
@@ -558,6 +570,7 @@ const Cinema=(()=>{
  function sceneEnd(){
    const test=index===f.scenes.length
    if(!test)fraction(1)
+   deviceFallback=false
    if(!test&&prefs.step){
     if(captions.length){
      $('#filmLines').classList.toggle('shortLines',false)
@@ -589,12 +602,16 @@ const Cinema=(()=>{
    }
    tools();return
   }
-  if((quiet||prefs.muted)&&index<f.scenes.length){
+  if((quiet||prefs.muted||pausedAt!==null)&&index<f.scenes.length){
    if(playing){pausedAt=position;stop();tools();return}
    if(pausedAt!==null){
     playing=true
-    captionRun(sceneEnd,pausedAt)
-    pausedAt=null;tools();return
+    const from=pausedAt
+    pausedAt=null
+    if(usesTrack())record(index,f.scenes[index].text,sceneEnd,from)
+    else if(quiet||prefs.muted)captionRun(sceneEnd,from)
+    else return replay()
+    tools();return
    }
   }
   if(!playing)return feedback&&prefs.muted?scene(0):replay()
@@ -602,9 +619,23 @@ const Cinema=(()=>{
  }
  function mute(){
   dropAhead()
+  const retry=quiet
   prefs.muted=quiet?false:!prefs.muted;quiet=false;save()
+  if(retry)deviceFallback=false
   tools()
   if(held){draw();return}
+  if(f.scenes[index]&&!prompt&&!retry){
+   // Keep the current clip as the clock even when the speaker goes quiet.
+   if(track){studio.muted=prefs.muted;return}
+   if(!prefs.muted&&usesTrack()&&(playing||pausedAt!==null)){
+    if(playing){
+     const from=position
+     stop();playing=true
+     record(index,f.scenes[index].text,sceneEnd,from)
+    }
+    tools();return
+   }
+  }
   if(feedback&&prefs.muted){stop();tools();return}
   if(playing||!prefs.muted)replay()
   else if(track){stop();tools()}
@@ -652,6 +683,6 @@ const Cinema=(()=>{
  document.addEventListener?.('visibilitychange',()=>{if(document.hidden&&playing)toggle()})
  window.addEventListener?.('pagehide',()=>{dropAhead();stop()})
  window.addEventListener?.('hashchange',()=>{if(root()?.open)close()})
- return {entry,poster,seek,transcript,list,collection,search,settings,applySettings,open,close,scene,paper,pages,mode,predict,guess,reveal,skip,toggle,speed,mute,voice,answer,films,art,spoken}
+ return {entry,poster,preview,seek,transcript,list,collection,search,settings,applySettings,open,close,scene,paper,pages,mode,predict,guess,reveal,skip,toggle,speed,mute,voice,answer,films,art,spoken}
 })()
 

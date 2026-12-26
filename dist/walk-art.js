@@ -43,8 +43,10 @@ function walkPicture(f,i,still,glyph,story){
    if(n>last)return
    const y=86+n*(tcp?48:35),right=n%2===0,a=right?50:310,u=360-a,active=n===last,c=active?sea:dim
    const t=active&&i===0&&!tcp?beat:active?.28:.05
-   b+=appear(arrow(a,y,u,c)+tag(180,y,tcp?(story?108:211):(story?102:185),story?name:name+'  ·  '+detail,active?sea:slate),t)
-   if(active||i===0)b+=trip(a,y,u,y,gold,t+.26,1.55)+appear(disk(u,y,5,gold),t+1.7)
+   b+=appear(arrow(a,y,u,c),t)
+   const arriving=active||i===0
+   if(arriving)b+=trip(a,y,u,y,gold,t+.16,1.22)+appear(disk(u,y,5,gold),t+1.35)
+   b+=appear(tag(180,y,tcp?(story?108:211):(story?102:185),story?name:name+'  ·  '+detail,active?sea:slate),arriving?t+1.2:t)
   })
   return frame(b,(tcp?['Client starts the connection','Server acknowledges the SYN','TCP open · TLS still to come']:['One address offered','Waiting for confirmation','Lease confirmed'])[i])
  }
@@ -58,16 +60,16 @@ function walkPicture(f,i,still,glyph,story){
   if(i===0)b+=trip(...C,...A,gold,2.6)+trip(...A,...B,red,3.8)
   if(i===1)b+=appear(badge(256,97,false)+tag(294,168,111,'Discarding',red),beat)
   if(i===2)b+=appear(badge(180,64,false)+tag(180,27,105,'Link down',red),.2)+trip(...C,...B,gold,beat+.25)
-  return frame(b+node(0,...A)+node(1,...B)+node(2,...C),['All ports forwarding · loop risk','One spare link breaks the loop','New path after convergence'][i],i===0?gold:sea)
+  return frame(b+node(0,...A)+node(1,...B)+node(2,...C),['All ports forwarding · loop risk','One blocked port prevents a loop','New path after convergence'][i],i===0?gold:sea)
  }
  if(k==='w3'){
   const row=(j,publicPort)=>{const x=j?285:75
    return icon('C',x,40)+text(x,79,'Laptop '+(j?'B':'A'))+text(x,100,(story?'Local port ':j?'10.0.0.5:':'10.0.0.4:')+'5100',dim,14,140)+
-   arrow(x,138,j?213:147,j?gold:sky)+tag(x,181,119,publicPort,j?gold:sky)
+   (i!==2?arrow(x,138,j?213:147,j?gold:sky):j?arrow(213,138,x,gold):'')+tag(x,181,119,publicPort,j?gold:sky)
   }
-  let b=row(0,i?'40001':'?')+row(1,i?'40002':'?')+icon('R',180,137)+text(180,70,story?'Shared IP':'192.0.2.9',sea,14,90)
+  let b=row(0,i?'40001':'?')+row(1,i?'40002':'?')+icon('R',180,137)+text(180,70,i===2?'Reply':story?'Shared IP':'192.0.2.9',sea,14,90)
   if(i<2)b+=trip(75,137,144,137,sky,.35)+trip(285,137,214,137,gold,beat)
-  if(i===2)b+=move(packet(gold),181,12,181,103,.2,1.3,true)+trip(216,124,285,109,gold,beat)+appear(badge(323,42,true),beat+1.15)
+  if(i===2)b+=tag(180,29,82,'40002',gold)+trip(180,83,180,111,gold,.25,.85)+trip(216,138,285,138,gold,beat)+appear(badge(323,42,true),beat+1.15)
   return frame(b,['Same local port · different devices','Two outside ports','Reply to 40002 → laptop B'][i])
  }
  if(k==='w6'){
@@ -152,12 +154,64 @@ function walkPicture(f,i,still,glyph,story){
   const x=xs[+s[0]],u=xs[+s[1]],dir=Math.sign(u-x),bad=s.endsWith('!'),t=j?Math.max(1.85,beat):.18,y=j&&s[1]===steps[0][0]?111:92
   const start=x+dir*31,end=u-dir*34
   body+=appear(arrow(start,y,end,bad?red:sea),t)+trip(start,y,end,y,bad?red:gold,t+.12,1.14)
-  if(bad)body+=appear(badge(end,y,false),t+1.17)
+  if(bad)body+=appear(badge(end-dir*9,y,false),t+1.17)
  })
  if(k==='w8'){
   const width=[246,288,269][i]
-  body+=rect(39,169,282,9,slate,4)+appear(rect(39,169,width,9,stop?red:sea,4),.25)+line(308,164,308,183,paper)
+  body+=rect(39,169,288,9,slate,4)+appear(rect(39,169,width,9,stop?red:sea,4),.25)+line(308,164,308,183,paper)
  }
  body+=total(3,j=>node(j,xs[j],97,steps.some(s=>s.includes(String(j)))))+appear(text(180,k==='w8'?199:184,detail,gold,16),beat)
  return frame(body,caption,stop?red:sea)
+}
+
+// Compact illustrations for the live controls. Each change plays once.
+// The text alternative is the adjacent live output, including the reason.
+function walkPreview(key,i,glyph,still){
+ const ink='#082738',blue='#94d6ff',pale='#d9eef5',green='#8defce',red='#ffa99e',amber='#ffda92'
+ const label=(x,y,t,c=pale,size=15)=>'<text x="'+x+'" y="'+y+'" fill="'+c+'" text-anchor="middle" font-size="'+Math.min(size,146/(.64*t.length))+'" font-weight="730">'+htmlSafe(t)+'</text>'
+ const line=(x,y,end,h,colour=pale,dash='')=>'<path d="M'+x+' '+y+'L'+end+' '+h+'" stroke="'+colour+'" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="'+(dash||'none')+'"/>'
+ const icon=(x,y,letter,scale=.78)=>'<g transform="translate('+x+' '+y+') scale('+scale+')" stroke="'+ink+'" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'+glyph[letter]+'</g>'
+ const travel=(x,y,u,v,c,when=0)=>still?'':'<g opacity="0"><set attributeName="opacity" to="1" begin="'+when+'s" dur=".52s"/><animateTransform attributeName="transform" type="translate" from="'+x+' '+y+'" to="'+u+' '+v+'" begin="'+when+'s" dur=".52s" fill="freeze"/><circle r="6" fill="'+c+'" stroke="'+ink+'" stroke-width="1.5"/></g>'
+ const bar=(x,y,w,c,h=10)=>'<rect fill="'+c+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="4">'+(still?'':'<animate attributeName="width" from="1" to="'+w+'" dur=".42s" fill="freeze"/>')+'</rect>'
+ const pair=(l,r,t,c,reverse=false,compare=false)=>{
+  const y=41,a=reverse?107:43,b=reverse?43:107
+  const connection=compare?'':line(a,y,b,y,c,c===amber?'4 6':'')+line(b+(reverse?6:-6),y-5,b,y,c)+line(b+(reverse?6:-6),y+5,b,y,c)
+  const mark=compare?label(75,49,c===green?'✓':'×',c,24):c===amber?label(75,33,'?',amber,17):travel(a,y,b,y,c)
+  return connection+icon(23,y,l)+icon(127,y,r)+mark+label(75,90,t,c)
+ }
+ let art=''
+ switch(key){
+ case 'w0':art=pair('C','D',['SYN-ACK','RST','No reply'][i],[green,red,amber][i],true);break
+ case 'w1':art=pair('C',i?'R':'D',i?'Gateway MAC':'Printer MAC',blue);break
+ case 'w2':art=pair('R','C',i?'Lifetime 0':'1,800 s',i?red:green);break
+ case 'w3':art=pair('R',i===2?'F':'C',i===2?'No match':'4000'+(i+1)+' → '+(i?'B':'A'),i===2?amber:green);break
+ case 'w4':
+  art=line(23,23,127,23,i?red:green,i?'4 5':'')+line(23,23,75,66,green)+line(75,66,127,23,i?green:red,i?'':'4 5')+
+   (i?travel(23,23,75,66,green)+travel(75,66,127,23,green,.52):travel(23,23,127,23,green))+
+   icon(23,23,'S',.65)+icon(127,23,'S',.65)+icon(75,66,'S',.65)+label(75,98,i?'A → C → B':'A → B',green)
+  break
+ case 'w5':art=pair('C','D',['Offer','Request','ACK'][i],i===2?green:blue,i!==1);break
+ case 'w6':{
+  const left=[90,30,0][i],c=left?amber:green
+  art='<circle cx="75" cy="40" r="32" fill="none" stroke="#32627b" stroke-width="7"/><circle cx="75" cy="40" r="32" fill="none" stroke="'+c+'" stroke-width="7" transform="rotate(-90 75 40)" pathLength="120" stroke-dasharray="'+left+' 120">'+(still?'':'<animate attributeName="stroke-dasharray" from="120 120" to="'+left+' 120" dur=".6s" fill="freeze"/>')+'</circle>'+label(75,46,left+' s',c,18)+label(75,97,left?'Cached error':'New lookup')
+  break}
+ case 'w7':art=pair('K','D',i?'Blocked':'Allowed',i?red:green,true);break
+ case 'w8':
+  art=label(75,23,'1,400 B limit')+line(12,52,138,52,'#35677f')+bar(9,45,[111,121,130][i],i===2?red:green,14)+line(130,32,130,69,pale)+label(75,90,['1,280 B','1,400 B','1,500 B'][i],i===2?red:green)
+  break
+ case 'w9':art=pair('C','K',i?'Name match':'Wrong name',i?green:red,false,true);break
+ case 'w10':art=pair('F','K',i?'Unaligned':'Aligned',i?red:green,false,true);break
+ case 'w11':art=pair('C','F',i?'Maya ≠ Lee':'Maya owns it',i?red:green,false,true);break
+ case 'w12':art=pair(i?'P':'W','D',i?'Staff allowed':'Guest blocked',i?green:red);break
+ case 'w13':art=pair('F','D',i?'v9 runs':'v8 runs',i?green:red,false,true);break
+ case 'w14':art=pair('K','H',i?'Wrong site':'Shop site',i?red:green,false,true);break
+ case 'w15':art=pair('P','K',i?'Revoked':'Still active',i?red:green);break
+ case 'w16':
+  art=label(75,18,'Request 05 s')+bar(15,27,75,blue)+bar(15,47,i?120:45,i?green:red)+line(90,25,90,63,pale,'2 4')+label(75,87,i?'Reply 08 s':'Reply 03 s',i?green:red)
+  break
+ case 'w17':
+  art=icon(75,36,'F',1.3)+bar(56,42,38,i?ink:red,6)+bar(56,51,38,i?ink:red,6)+label(75,91,i?'2 fields':'4 fields',i?green:red)
+  break
+ }
+ return '<svg aria-hidden="true" class="walkThumb" data-choice="'+key+'-'+i+'" viewBox="0 0 150 104" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">'+art+'</svg>'
 }

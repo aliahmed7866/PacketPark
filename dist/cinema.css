@@ -31,13 +31,16 @@ article .filmEntry{display:flex;align-items:center;gap:12px;width:100%;margin:12
 .filmRail,.filmTransport,.filmPrefs{display:flex;align-items:center;gap:10px;margin:0 16px}
 .filmRail small{font-size:13px;font-weight:650;font-variant-numeric:tabular-nums;color:#486174;white-space:nowrap}
 #filmTime{min-width:2em;text-align:right}
-#filmSteps{flex:1;display:flex}
-#filmRoom #filmSteps button{flex:1;padding:0 2px;background:transparent}
-#filmSteps i,#filmElapsed{display:block;height:6px;border-radius:5px;background:#d8e5eb;overflow:hidden}
-#filmSteps .lit{background:#168c82}
-#filmSteps [aria-pressed=true] i:has(b){background:#a6dcd6}
-#filmElapsed{transform-origin:left;transform:scaleX(0);background:var(--sea)}
-#filmSteps [aria-pressed=true] i{outline:1px solid var(--sea);outline-offset:1px}
+#filmSteps{flex:1;display:flex;justify-content:center;max-width:284px;margin:auto}
+#filmRoom #filmSteps button{flex:1;max-width:44px;padding:0 1px;background:transparent}
+#filmSteps i{display:grid;place-items:center;width:min(100%,25px);height:25px;margin:auto;border-radius:9px;background:#edf4f7;font:650 13px/1 system-ui;color:#38586e}
+#filmSteps .lit{background:#dcf4ee;color:#065c55}
+#filmSteps [aria-pressed=true] i{background:var(--sea);color:white}
+@media(max-width:355px){
+ #filmRoom .filmRail{gap:4px}
+ #filmRoom .filmRail small{font-size:12px}
+ #filmSteps i{font-size:12px}
+}
 .filmTransport{justify-content:center}
 #filmRoom .filmTransport button{min-height:48px}
 #filmRoom :is(.filmPrev,.filmNext){width:56px;font:500 29px/1 system-ui;padding:4px 0 8px}

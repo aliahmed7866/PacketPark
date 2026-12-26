@@ -102,6 +102,8 @@ const Walks=(()=>{
   const root=button.closest('.trySetting')
   for(const b of root.querySelectorAll('button'))b.setAttribute('aria-pressed',b===button)
   root.querySelector('output').innerHTML=result(key,i)
+  const cover=root.closest('.walkBody')?.querySelector('.walkThumb')
+  if(cover)cover.outerHTML=Cinema.preview(key,i)
  }
  function panel(anchor,baseKey,preferred){
   const extra=at(anchor)
@@ -121,6 +123,7 @@ const Walks=(()=>{
   const parent=el.closest('.walkPanel')
   for(const b of parent.querySelectorAll('.walkTabs button'))b.setAttribute('aria-pressed',b===el)
   parent.querySelector('.walkBody').innerHTML=content(k)
+  Study.selectWalk(k)
  }
  function progress(course){
   const list=entries.filter(e=>course.list.includes(e.anchor))

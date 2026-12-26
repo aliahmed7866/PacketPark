@@ -2,6 +2,23 @@
 
 An interactive study lab for Network+ N10-009, Security+ SY0-801, Terraform Associate 004 and Akamai Delivery Manager. Switch between Plain English, Guided and Technical explanations as you study.
 
+## Worked examples in the course paths
+
+Try the [TCP handshake](https://packetpark.pages.dev/#course/network/n3/w0), [negative DNS caching](https://packetpark.pages.dev/#course/network/n15/w6) or [passkeys](https://packetpark.pages.dev/#course/security/p17/w14). Watch a short example, change one detail and check the new picture and explanation. Open **How it works** to read the principle in your chosen explanation style. Use the topic buttons to return to the original overview or open a related film.
+
+| Course | Where to find the new examples |
+| --- | --- |
+| [Network+](https://packetpark.pages.dev/#course/network) | Open a connection with TCP, find a gateway with ARP, separate IPv6 addressing from routing, follow NAT port mappings and explore Spanning Tree. Then follow a DHCP lease, time a cached DNS error, test a stateful firewall and find a path MTU. |
+| [Security+](https://packetpark.pages.dev/#course/security) | Check a certificate hostname, read an email authentication result, test access to a receipt and compare network segments. Then verify a patch, identify a passkey’s scope, revoke a session, correct a copy of a log timeline and minimise the data in a support ticket. |
+
+Find topics from **Courses** or open **Worked examples** on a course outline. Each example has a three-scene film, a prediction, a short experiment and a final check. The 41 outcomes use fictional data. Correct film answers appear under the course, independently of the 124 course steps, XP and exam scores. The 18 glossary entries follow the existing ones so pinned cards retain their IDs.
+
+The networking examples draw on the specifications for [TCP](https://www.rfc-editor.org/rfc/rfc9293.html), [ARP](https://www.rfc-editor.org/rfc/rfc826.html), [IPv6 neighbour discovery](https://www.rfc-editor.org/rfc/rfc4861.html), [SLAAC](https://www.rfc-editor.org/rfc/rfc4862.html), [port translation](https://www.rfc-editor.org/rfc/rfc3022.html), [DHCP](https://www.rfc-editor.org/rfc/rfc2131.html), [negative caching](https://www.rfc-editor.org/rfc/rfc2308.html) and [IPv6 path MTU discovery](https://www.rfc-editor.org/rfc/rfc8201.html). See also [Cisco’s Spanning Tree guide](https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst2960cx_3650cx/software/release/15-2_4_e/configurationguide/b_1524e_consolidated_3560cx_2960cx_cg/b_1524e_consolidated_3560cx_2960cx_cg_chapter_01110.pdf#page=11) and [NIST on stateful inspection](https://csrc.nist.gov/glossary/term/stateful_inspection).
+
+Security references include [TLS service identity](https://www.rfc-editor.org/rfc/rfc9525.html), [DMARC](https://www.rfc-editor.org/rfc/rfc9989.html), NIST guidance on [authentication](https://pages.nist.gov/800-63-4/sp800-63b.html), [patch management](https://csrc.nist.gov/pubs/sp/800/40/r4/final) and [incident response](https://csrc.nist.gov/pubs/sp/800/61/r3/final), plus OWASP guidance on [authorisation](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html), [session management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html) and [logging](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html).
+
+Run `node tests/walks.cjs` for the examples and navigation. The **Check lesson screens** workflow runs all JavaScript tests and exercises a synthetic profile in Chromium at five viewport sizes. It uses local files, mock responses and a silent audio fixture. No sign-in is required.
+
 ## Security+
 
 [Start Security+](https://packetpark.pages.dev/#secplus) for 27 introductory lessons across all five SY0-801 domains. Each has three depths, key terms, a teach-back prompt, a check and links to related material. The track has its own map and leaves the original 92 level IDs intact. Progress belongs to each profile across linked devices.
@@ -98,13 +115,13 @@ A connection is required. Choose 30 minutes, 1 day (default) or 7 days when sign
 
 ## Animated lessons
 
-Open **Today → Animated lessons** or use **Watch the animation** inside a lesson. The [catalogue](https://packetpark.pages.dev/#films) covers all 92 guided levels plus two Akamai workshops. Try **The customer journey**, **DNS and domains**, **Certificates and trust** and **Edge caching** in that order.
+Open **Today → Animated lessons** or tap **Watch** inside a lesson. The [catalogue](https://packetpark.pages.dev/#films) has 112 films covering 92 guided levels, two Akamai workshops and the 18 worked examples. Try **The customer journey**, **DNS and domains**, **Certificates and trust** and **Edge caching** in that order.
 
 Start with **Why is the menu still £4?** to see a cache hit after a price change. Story view uses short timed captions with the studio voice or muted playback. **Study diagram** shows the full explanation and technical diagram. **Watch story** returns to the illustrated view. Device speech and reduced motion keep the full explanation visible.
 
 Open **Settings** in the player to pause playback and adjust the narrator or speed. To practise reasoning, select **Ask me to predict what happens** and tap **Done**. In each lesson, playback pauses once with the last picture visible. Choose an answer, read the reasoning and watch the next scene, or skip the prediction. This optional text exercise awards no points and does not mark the lesson complete. The player remembers the preference for the profile. A missed final check offers a replay of a relevant scene.
 
-Story view includes 202 dedicated scenes in 63 lessons. In the other 31, the story player uses the topic diagram directly. **Study diagram** remains available for all 94 lessons. The two 403 examples deliberately reach different conclusions. Follow the matching decision records for the same request within each example.
+Story view includes 202 illustrated scenes across 63 lessons and 54 scenes drawn for the 18 worked examples. The remaining 31 films use the topic diagram directly. **Study diagram** is available for all 112 films. The two 403 examples deliberately reach different conclusions. Follow the matching decision records for the same request within each example.
 
 The demonstrations use simplified, fictional records. The activation and configuration lessons follow the [Akamai Delivery Manager setup](https://techdocs.akamai.com/delivery-mgr/docs/set-up-delivery-manager) and [activation guide](https://techdocs.akamai.com/delivery-mgr/docs/initial-activation-environment). The timer and refresh examples draw on [HTTP caching](https://www.rfc-editor.org/rfc/rfc9111.html) and [Terraform planning modes](https://developer.hashicorp.com/terraform/cli/commands/plan).
 
@@ -112,9 +129,9 @@ The caption builder estimates phrase boundaries from the audio and the text, so 
 
 In **Settings**, select **Pause after each scene** to hold the final diagram after each spoken scene. Use **Next scene** to advance or tap a segment to replay it. The profile remembers the setting. Clear that checkbox to return to continuous playback. With reduced motion enabled, each diagram shows its final state immediately.
 
-The 295 diagrams in `dist/diagrams.js` use a shared timeline for the narration and visual cues. Values like the £4 menu price, IP addresses, timings and sample resource IDs illustrate fictional examples. They are independent of live infrastructure.
+The 349 scenes use a shared timeline for narration and visual cues. Tap a numbered scene or open **Script** and choose a line to replay. Drag the slider to revisit part of a scene in studio or muted playback. Values like the £4 menu price, IP addresses, timings and sample resource IDs illustrate fictional examples. They are independent of live infrastructure.
 
-**Studio voice** plays short MP3s generated with Kokoro and the af_heart voice. The audio clock controls movement, the countdown and sentence highlighting. Select a scene to replay it. Pause and resume keep your place in the recording. The player respects reduced motion and pauses when the tab is hidden. If a recording is unavailable the app tries browser speech and then captions. Device speech can restart a line on resume. The studio narrator reads the question, leaves the two choices visible and explains the answer after you choose. Check marks stay separate from level completion, XP and mock results.
+**Studio voice** plays short MP3s generated with Kokoro using a blend of 78% af_heart and 22% af_sarah. The renderer adjusts pronunciation, pace, sentence pauses and levels. The audio clock controls movement, the countdown and sentence highlighting. Select a scene to replay it. Pause and resume keep your place in the recording. The player respects reduced motion and pauses when the tab is hidden. If a recording is unavailable the app tries browser speech and then captions. Device speech can restart a line on resume. The studio narrator reads the question, leaves the two choices visible and explains the answer after you choose. Check marks stay separate from level completion, XP and mock results.
 
 The player requests the next studio clip during playback using the signed-in session. It holds one upcoming clip in memory and discards it on close, mute or navigation away. If a clip is not ready, the normal audio request takes over. Brief waits leave the controls unchanged. After one second, a buffering message appears inside the pause button.
 
@@ -122,7 +139,7 @@ The player requests the next studio clip during playback using the signed-in ses
 
 Run **Build Packet Park narration** in GitHub Actions. It reads only lesson scripts and examples. Extract the four archives under a common folder called `tracks`. With Python, NumPy and FFmpeg installed, run `python narration/check.py tracks audio` from the repository root. It checks script hashes and audio lengths, decodes all clips and updates `dist/cues.js` using pauses near sentence boundaries. Package the generated `audio/voice-*.mp3` alongside the contents of `dist` at the root of the Pages deployment. Include the access Worker on all routes. Keep the model and intermediate archives out of the website.
 
-The audio build uses [Kokoro ONNX](https://github.com/thewh1teagle/kokoro-onnx) and [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M). Run `node tests/cinema.cjs` for the 483 recording routes, media controls, device speech and caption fallback.
+The audio build uses [Kokoro ONNX](https://github.com/thewh1teagle/kokoro-onnx) and [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M). Run `node tests/cinema.cjs` for the 573 recording routes, media controls, device speech and caption fallback.
 
 ## Daily learning
 
@@ -174,7 +191,7 @@ Sound is opt-in. Progress and outfits sync with your profile. Run `node tests/is
 
 ## Recall practice
 
-[Play the daily mix](https://packetpark.pages.dev/#cards) or try [Which switch?](https://packetpark.pages.dev/#switch). The eight decks contain 268 cards covering 75 Network+ checks, 37 Terraform prompts, 14 edge scenarios, 10 Delivery Manager prompts, 12 testing and release decisions, 12 security scenarios, 27 Security+ prompts and 81 glossary terms. Save any term from the glossary. Practice answers are self-graded. The app saves ratings and deck progress to your profile, without storing the typed guess.
+[Play the daily mix](https://packetpark.pages.dev/#cards) or try [Which switch?](https://packetpark.pages.dev/#switch). The eight decks contain 286 cards covering 75 Network+ checks, 37 Terraform prompts, 14 edge scenarios, 10 Delivery Manager prompts, 12 testing and release decisions, 12 security scenarios, 27 Security+ prompts and 99 glossary terms. Save any term from the glossary. Practice answers are self-graded. The app saves ratings and deck progress to your profile, without storing the typed guess.
 
 Misses return once per round and again the next day. Correct recalls on scheduled days progress through 1, 3, 7, 14 and 30 days. These are product defaults, not a proven optimal schedule. The day changes at local midnight. Early practice cannot extend the interval. The game contrasts similar concepts in six untimed turns. Review the difference after each decision.
 
