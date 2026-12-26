@@ -64,9 +64,11 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y ffmpeg
           pip install numpy
-          python narration/check.py tracks audio
+          python narration/check.py --verify-release
+          git diff --exit-code -- dist/cues.js
+          python narration/check.py --candidate candidate.js tracks audio
           git rev-parse HEAD > checksums.txt
-          sha256sum dist/{walks,films,examples,cues}.js narration/*.py audio/*.mp3 >> checksums.txt
+          sha256sum dist/{walks,films,examples,cues}.js narration/*.{py,json} candidate.js audio/*.mp3 >> checksums.txt
           sha256sum checksums.txt
           git diff --exit-code -- dist/cues.js
       - uses: actions/upload-artifact@v6
@@ -75,6 +77,7 @@ jobs:
           name: cue-review
           path: |
             dist/cues.js
+            candidate.js
             checksums.txt
           retention-days: 3
           if-no-files-found: error

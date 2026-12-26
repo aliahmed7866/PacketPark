@@ -1,7 +1,13 @@
 """Build a new direct-upload directory. Never serve the static output without its Worker."""
-import sys, re, shutil, hashlib
+import sys, re, shutil, hashlib, json
 from pathlib import Path
 
+if len(sys.argv)>2:
+    sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'narration'))
+    from manifest import bundle_digest
+    release=json.loads(Path('narration/release.json').read_text())
+    if bundle_digest(Path(sys.argv[2]),Path('dist/cues.js'))!=release['bundle']:
+        raise ValueError('Release audio and cue digest mismatch. Review the recordings before packaging.')
 out=Path(sys.argv[1])
 out.mkdir(parents=True,exist_ok=False)
 source=Path('dist')
