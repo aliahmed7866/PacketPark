@@ -50,7 +50,7 @@ assert html.count('rel="stylesheet"')==1 and not re.search(r'\son\w+=',html)
 if len(sys.argv)>2:
     audio=Path(sys.argv[2])
     voices=list(audio.glob('voice-*.mp3'))
-    assert len(voices)==573
+    assert len(voices)==685
     for item in voices:shutil.copyfile(item,out/item.name)
 else:
     print('UI tests only. Supply verified narration for a release.')

@@ -106,7 +106,7 @@ const Walks=(()=>{
   const chosen=selection(key)
   const [prompt,plain,guided,technical,...variants]=experiments[key]
   const controls=variants.map(([label],i)=>'<button type="button" aria-pressed="'+(i===chosen)+'" data-click="Walks.change(this,\''+key+'\','+i+')">'+htmlSafe(label)+'</button>').join('')
-  return '<div class="trySetting"><small>Explore · worked example</small><br><b>'+htmlSafe(prompt)+'</b><div role="group" aria-label="Compare outcomes">'+controls+'</div><output aria-live="polite" aria-atomic="true">'+result(key,chosen)+'</output>'+
+  return '<div class="trySetting"><div role="group" aria-label="Compare outcomes">'+controls+'</div><output aria-live="polite" aria-atomic="true">'+result(key,chosen)+'</output>'+
     '<div>'+btn('Predict an outcome', "Walks.predict(this,'"+key+"')",'soft')+'</div>'+
     (key==='w8'?feedbackLab():'')+
     '<details><summary>How it works</summary><p>'+dText(plain,guided,technical)+'</p></details></div>'
@@ -145,6 +145,7 @@ const Walks=(()=>{
   const body=el.closest('.walkBody')
   ;(state.study.variants??={})[key]=i;save()
   body.innerHTML=content(key,key)
+  body.querySelector('.miniExperiment').open=true
   body.querySelector('[aria-pressed=true]').focus()
  }
  function feedbackLab(){
@@ -171,7 +172,8 @@ const Walks=(()=>{
  function content(key,anchor){
   const example=get(key)?.key||(experiments[anchor]?anchor:null)
   const bridge=anchor==='p23'?'Who maintains this module and what evidence would justify accepting an update?':anchor==='p15'?'How could you verify the running version after maintenance?':''
-  return Cinema.poster(key,example,example?selection(example):0)+(example?experiment(example):bridge?'<p class="routeWhy">'+bridge+'</p>':'')
+  const activity=example?'<details class="miniExperiment"><summary>Try it · '+htmlSafe(experiments[example][0])+'</summary>'+experiment(example)+'</details>':''
+  return Cinema.poster(key,example,example?selection(example):0)+(example?activity:bridge?'<p class="routeWhy">'+bridge+'</p>':'')
  }
  function choose(el,k){
   const parent=el.closest('.walkPanel')

@@ -127,23 +127,23 @@ A connection is required. Choose 30 minutes (default), 1 day or 7 days when sign
 
 Open **Today → Animated lessons** or tap **Watch** inside a lesson. The [catalogue](https://packetpark.pages.dev/#films) has 112 films covering 92 guided levels, two Akamai workshops and the 18 worked examples. Try **The customer journey**, **DNS and domains**, **Certificates and trust** and **Edge caching** in that order.
 
-Start with **Why is the menu still £4?** to see a cache hit after a price change. Story view uses short timed captions with the studio voice or muted playback. **Study diagram** shows the full explanation and technical diagram. **Watch story** returns to the illustrated view. Device speech and reduced motion keep the full explanation visible.
+Start with **Why is the menu still £4?** to see a cache hit after a price change. Each film now ends with a three-part narrated example, then asks you to use the same idea in a different situation. In **TCP handshake**, the diagram shows why opening with sequence number 100 leads to acknowledgement 101. You then work out what the server would send if the first number were 250. An incorrect answer explains the reasoning and lets you revisit the worked example or try again.
 
-Open **Settings** in the player to pause playback and adjust the narrator or speed. To practise reasoning, select **Ask me to predict what happens** and tap **Done**. In each lesson, playback pauses once with the last picture visible. Choose an answer, read the reasoning and watch the next scene, or skip the prediction. This optional text exercise awards no points and does not mark the lesson complete. The player remembers the preference for the profile. A missed final check offers a replay of a relevant scene.
+In **Scenes**, read the transcript, replay any scene or jump to the question. **Back** restores your previous playback state. Select the speaker to mute the narrator. Open **Playback settings** to change the voice or speed, or choose **Study diagram with full text**. Device speech and reduced motion also show the full explanation. With reduced motion enabled, each diagram shows its final state immediately.
 
-Story view includes 202 illustrated scenes across 63 lessons and 54 scenes drawn for the 18 worked examples. The remaining 31 films use the topic diagram directly. **Study diagram** is available for all 112 films. The two 403 examples deliberately reach different conclusions. Follow the matching decision records for the same request within each example.
+Select **Ask me to predict what happens** and tap **Done** for an extra pause during the story. Choose an answer, read the reasoning and watch the next scene, or skip the prediction. This optional exercise awards no points and does not mark the lesson complete. Select **Pause after each scene** to hold the final picture until you continue. The profile remembers both preferences.
+
+The two 403 examples deliberately reach different conclusions. Follow the matching decision records for the same request within each example.
 
 The demonstrations use simplified, fictional records. The activation and configuration lessons follow the [Akamai Delivery Manager setup](https://techdocs.akamai.com/delivery-mgr/docs/set-up-delivery-manager) and [activation guide](https://techdocs.akamai.com/delivery-mgr/docs/initial-activation-environment). The timer and refresh examples draw on [HTTP caching](https://www.rfc-editor.org/rfc/rfc9111.html) and [Terraform planning modes](https://developer.hashicorp.com/terraform/cli/commands/plan).
 
 The caption builder estimates phrase boundaries from the audio and the text, so timing within a sentence is approximate.
 
-In **Settings**, select **Pause after each scene** to hold the final diagram after each spoken scene. Use **Next scene** to advance or tap a segment to replay it. The profile remembers the setting. Clear that checkbox to return to continuous playback. With reduced motion enabled, each diagram shows its final state immediately.
-
-The 349 scenes use a shared timeline for narration and visual cues. Tap a numbered scene or open **Script** and choose a line to replay. Drag the slider to revisit part of a scene in studio or muted playback. Values like the £4 menu price, IP addresses, timings and sample resource IDs illustrate fictional examples. They are independent of live infrastructure.
+All 461 scenes use a shared timeline for narration and visual cues. Drag the slider to revisit part of a scene during studio or muted playback. The 112 new examples reveal evidence in time with the narration. Look for the point where a new observation changes the decision.
 
 **Studio voice** plays short MP3s generated with Kokoro using a blend of 78% af_heart and 22% af_sarah. The renderer adjusts pronunciation, pace, sentence pauses and levels. The audio clock controls movement, the countdown and sentence highlighting. Select a scene to replay it. Pause and resume keep your place in the recording. The player respects reduced motion and pauses when the tab is hidden. If a recording is unavailable the app tries browser speech and then captions. Device speech can restart a line on resume. The studio narrator reads the question, leaves the two choices visible and explains the answer after you choose. Check marks stay separate from level completion, XP and mock results.
 
-The player requests the next studio clip during playback using the signed-in session. It holds one upcoming clip in memory and discards it on close, mute or navigation away. If a clip is not ready, the normal audio request takes over. Brief waits leave the controls unchanged. After one second, a buffering message appears inside the pause button.
+In continuous playback the player prepares the next scene or question using the signed-in session. It waits for an answer before requesting the explanation. It holds one upcoming clip in memory and discards it on close, mute or navigation away. If a clip is not ready, the normal audio request takes over. Brief waits leave the controls unchanged. After one second, a buffering message appears inside the pause button.
 
 ### Rebuild narration
 
@@ -151,7 +151,7 @@ Run **Build Packet Park narration** in GitHub Actions. It reads only lesson scri
 
 To reproduce the published cues independently, use `python narration/check.py --verify-release` and check the diff. The release record contains only timing measurements, a hash of the spoken script and a digest of all clips and captions. In CI the published cues must reproduce byte for byte. Fresh neural renders can differ by a frame between CPUs. Use `python narration/check.py --candidate candidate.js tracks audio` to compare a rebuild separately. This checks the exact script, word groupings, duration, sentence boundaries and caption timing. Inspect any timing changes before accepting a new release. To intentionally approve a new recording set, run `python narration/check.py --record-release tracks audio` and review both changed files together. The packager rejects unapproved substitutions.
 
-The audio build uses [Kokoro ONNX](https://github.com/thewh1teagle/kokoro-onnx) and [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M). Run `node tests/cinema.cjs` for the 573 recording routes, media controls, device speech and caption fallback.
+The audio build uses [Kokoro ONNX](https://github.com/thewh1teagle/kokoro-onnx) and [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M). Run `node tests/cinema.cjs` for the 685 recording routes, media controls, device speech and caption fallback.
 
 ## Daily learning
 
@@ -169,7 +169,7 @@ On the first visit to **Today**, a new learner picks a daily goal. Choose **Lear
 
 ## Understanding a level
 
-Open **Case**, read the situation and choose **Answer the question**. Compare the two cases after you answer. Which fact changes the decision? In Network+ and Terraform, **Terms** explains the language you’ll see in the quiz. Choose **Plain English**, **Guided** or **Technical** for the detail you need. Pass the graded checks to complete a level.
+Select **Aa** for reading style and the glossary. Expand **Try it** when available to explore the diagram. Open **Practise with a case**, read the situation and choose **Answer the question**. Compare the two cases after you answer. Which fact changes the decision? In Network+ and Terraform, **Terms** explains the language you’ll see in the quiz. Choose **Plain English**, **Guided** or **Technical** for the detail you need. Pass the graded checks to complete a level.
 
 [Can you apply it?](https://packetpark.pages.dev/#apply-it) is under More exam practice. Its 25 Network+ and 16 Terraform scenarios are separate from the lesson checks and flashcards. Each correct answer scores one point. A guess marked unsure goes back into review even when correct. A shorter retry leaves the first and latest full-test results intact. Questions and answer order shuffle, but retakes reuse the same scenarios.
 
@@ -220,7 +220,7 @@ Design references include the [IES learning practice guide](https://ies.ed.gov/n
 
 ## Hosting
 
-This is a Cloudflare Pages Direct Upload project. Never publish the static directory on its own. The access check runs in `access/worker.mjs` as the Pages advanced-mode module (`_worker.js`) for every route. The production binding `ACCESS` points to D1 with `access/schema.sql`. Both environments must fail closed. Only production on the configured hostname is supported. Build with `python tools/package.py public audio` in a clean checkout after verifying narration. The output directory must be new. The script orders and fingerprints the private bundles, keeps public gate files separate, and includes the advanced-mode Worker and all 573 private clips. Deploy that directory together, then verify the unauthenticated gate and denied lesson and audio requests. Omitting the audio argument creates a test-only directory. A GitHub push alone does not deploy anything.
+This is a Cloudflare Pages Direct Upload project. Never publish the static directory on its own. The access check runs in `access/worker.mjs` as the Pages advanced-mode module (`_worker.js`) for every route. The production binding `ACCESS` points to D1 with `access/schema.sql`. Both environments must fail closed. Only production on the configured hostname is supported. Build with `python tools/package.py public audio` in a clean checkout after verifying narration. The output directory must be new. The script orders and fingerprints the private bundles, keeps public gate files separate, and includes the advanced-mode Worker and all 685 private clips. Deploy that directory together, then verify the unauthenticated gate and denied lesson and audio requests. Omitting the audio argument creates a test-only directory. A GitHub push alone does not deploy anything.
 
 ### Release checks and Free limits
 

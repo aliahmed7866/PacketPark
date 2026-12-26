@@ -30,9 +30,13 @@ const Cinema=(()=>{
   library[w.key]=w.chapter==='security'?{...w,chapter:Trail.chapters.length}:w
   storyQuestions[w.key]=w.prediction
  }
+ // Keep the walk catalogue immutable. A film adds a case after its original scenes.
+ for(const item of Object.values(library)){
+  library[item.key]={...item,scenes:[...item.scenes,{...workedCases[item.key],move:'1'}]}
+ }
  const chapters=[...Trail.chapters,{i:Trail.chapters.length,title:'Security+'}]
  const films=Object.values(library).sort((a,b)=>a.chapter-b.chapter||(levels[a.key]?.id??500)-(levels[b.key]?.id??500))
- const art=(f,i,still=false,story=false)=>f.anchor?walkPicture(f,i,still,glyph,story):(story&&illustratedScene(f,i,still))||lessonPicture(f,i,still,glyph,story)
+ const art=(f,i,still=false,story=false)=>f.scenes[i].steps?workedPicture(f,i,still):f.anchor?walkPicture(f,i,still,glyph,story):(story&&illustratedScene(f,i,still))||lessonPicture(f,i,still,glyph,story)
  let prompt=null,attempted=false
  let captions=[],page=-1,position=0
  const inStory=()=>!prefs.diagram&&f&&index<f.scenes.length
@@ -47,9 +51,10 @@ const Cinema=(()=>{
  }
  function draw(){
   const story=inStory(),c=f.scenes[index]
-  const heading=story?'<div class="storyHead"><h2>'+esc(c.title.replace(/12\.(\d\d)/g,'12:$1'))+'</h2></div>':''
+  const heading=story||c.steps?'<div class="storyHead"><h2>'+esc(c.title.replace(/12\.(\d\d)/g,'12:$1'))+'</h2></div>':''
   $('#filmStage').innerHTML=heading+art(f,index,still(),story)
-  $('#filmPaper').textContent=story?'Study diagram':'Watch story'
+  $('#filmPaper').checked=!!prefs.diagram
+  $('#filmCount').textContent=(c.steps?'Worked example ·':'Scene')+' '+(index+1)+' / '+f.scenes.length
   captions=story&&!held&&!still()&&(usesTrack()||prefs.muted||quiet)?pages(f,index):[]
   $('#filmLines').classList.toggle('shortLines',!!captions.length)
   page=-1
@@ -67,6 +72,7 @@ const Cinema=(()=>{
  const voiceQuality=v=>Number(/natural|neural|premium|enhanced/i.test(v.name))*8+Number(!!v.localService)*2+Number(v.lang==='en-GB')
  const voices=()=>canSpeak?sound.getVoices().filter(v=>/^en([-_]|$)/i.test(v.lang)).sort((a,b)=>voiceQuality(b)-voiceQuality(a)):[]
  const root=()=>$('#filmRoom')
+ let resumeAfterText=false
  let f,index,held=false,playing=false,generation=0,clock,watchdog,utterance,fromList=false,quiet=false,filter='',answers,feedback=''
  const termPattern=new RegExp('\\b('+Object.keys(studioTerms).sort((a,b)=>b.length-a.length).join('|')+')\\b','g')
  function spoken(s){
@@ -89,8 +95,8 @@ const Cinema=(()=>{
   ahead=null
  }
  async function prepareNext(id){
-  if(id==='why'||!usesTrack()||!window.fetch||!window.AbortController||!window.URL?.createObjectURL)return
-  const next=id==='q'?'why':id+1===f.scenes.length?'q':id+1
+  if(id==='why'||id==='q'||prefs.step||!usesTrack()||!window.fetch||!window.AbortController||!window.URL?.createObjectURL)return
+  const next=id+1===f.scenes.length?'q':id+1
   const path=clipPath(next)
   if(ahead?.path===path)return
   dropAhead()
@@ -287,15 +293,33 @@ const Cinema=(()=>{
   }
  }
  function transcript(){
+  if(!f||prompt||index>=f.scenes.length)return
   const panel=$('#filmText'),shown=panel.hidden
   panel.hidden=!shown
+  $('.filmView').hidden=shown
   $('#filmRead').setAttribute('aria-expanded',String(shown))
+  root().scrollTop=0
   if(shown){
+   resumeAfterText=playing
    if(playing)toggle()
-   panel.innerHTML=f.scenes.map((c,i)=>action('<b>'+(i+1)+' · '+esc(c.title)+'</b><span>'+esc(c.text)+'</span>','scene('+i+')',i===index?'currentLine':'')).join('')
-   panel.scrollIntoView?.({block:'nearest'})
-   $('#filmText .currentLine')?.focus?.({preventScroll:true})
+   panel.innerHTML='<div class="scriptHead"><h2>Scenes & transcript</h2>'+action('Back','transcript()')+'</div>'+
+    f.scenes.map((c,i)=>action('<b>'+(i+1)+' · '+(c.steps?'Worked example · ':'')+esc(c.title)+'</b><span>'+esc(c.text)+'</span>','jump('+i+')',i===index?'currentLine':'scriptLine')).join('')+
+    action('Go to the question →','jump('+f.scenes.length+')','scriptTest')
+   const current=$('#filmText .currentLine')
+   current?.setAttribute('aria-current','step')
+   current?.focus?.({preventScroll:true})
+   current?.scrollIntoView?.({block:'nearest'})
+  }else{
+   $('#filmRead')?.focus?.({preventScroll:true})
+   if(resumeAfterText&&!document.hidden&&!playing)toggle()
+   resumeAfterText=false
   }
+ }
+ function jump(n){
+  if(!f||!Number.isInteger(n)||n<0||n>f.scenes.length)return
+  resumeAfterText=false
+  scene(n)
+  if(n<f.scenes.length)$('#filmPlay')?.focus?.({preventScroll:true})
  }
  function narrate(line,done){
   if(usesTrack())return record(feedback?'why':index===f.scenes.length?'q':index,line,done)
@@ -374,18 +398,19 @@ const Cinema=(()=>{
  function preview(key,choice,initial=false){
   return walkPreview(key,choice,glyph,initial||still())
  }
+ const duration=n=>n<60?n+'s':Math.floor(n/60)+'m '+String(n%60).padStart(2,'0')+'s'
  function poster(key,example,choice=0){
   const item=library[key]
   if(!item)return ''
   const seconds=Math.ceil(item.scenes.reduce((n,_,i)=>n+storyBeats[key+'-'+i][0],0))
   const thumb=example||item.anchor?preview(example||key,choice,true):art(item,0,true,true).replace('class="filmArt"','class="walkThumb"').replace('role="img"','aria-hidden="true"')
-  const info=(prefs.seen[key]?'✓ Replay':'Watch')+' · '+seconds+'s'
+  const info=(prefs.seen[key]?'✓ Replay':'Watch')+' · '+duration(seconds)
   return action('<span class="posterCopy"><small>'+(item.topic?esc(item.topic):'Animated lesson')+'</small><strong>'+esc(example==='p0'?'Who stopped the order?':/^n[0-9]+$/.test(key)?netFocus[+key.slice(1)][1]:item.title)+'</strong><span class="posterPlay"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M6 3l11 7-11 7z" fill="currentColor"/></svg><span data-watch="'+key+'">'+info+'</span></span></span>'+thumb,"open('"+key+"')",'lessonPoster')
  }
  function entry(k,hub=false){
   if(!hub&&!library[k])return ''
   const key=hub?'collection()':"open('"+k+"')"
-  return action(filmIcon+'<span><b>'+(hub?'Animated lessons':'Watch the animation')+'</b><small>'+(hub?films.length+' short lessons · audio & captions':library[k].scenes.length+' scenes · '+(prefs.seen[k]?'Replay':'Listen with captions'))+'</small></span><strong>›</strong>',key,'filmEntry')
+  return action(filmIcon+'<span><b>'+(hub?'Animated lessons':'Watch the animation')+'</b><small>'+(hub?films.length+' short lessons · audio & captions':(prefs.seen[k]?'Replay · ':'')+esc(workedCases[k].title))+'</small></span><strong>›</strong>',key,'filmEntry')
  }
  let selection=null
  function collection(id){
@@ -407,7 +432,7 @@ const Cinema=(()=>{
   show(bar(selection?esc(selection.title):'Animated lessons')+'<div class="filmShelf"><input aria-label="Find an animation" type="search" placeholder="Search DNS, caching, subnetting…" data-input="Cinema.search(this.value)"><div id="filmResults"></div></div>')
   $('.filmShelf input').value=filter;search(filter)
  }
- const filmRow=v=>action('<i>'+(prefs.seen[v.key]?'✓':'▶')+'</i><span>'+(v.topic?'<small>'+esc(v.topic)+'</small>':'')+esc(v.title)+'</span><small>'+v.scenes.length+' scenes</small>',"open('"+v.key+"',true)",'filmRow')
+ const filmRow=v=>action('<i>'+(prefs.seen[v.key]?'✓':'▶')+'</i><span>'+(v.topic?'<small>'+esc(v.topic)+'</small>':'')+esc(v.title)+'</span><small>'+duration(Math.ceil(v.scenes.reduce((s,_,i)=>s+storyBeats[v.key+'-'+i][0],0)))+'</small>',"open('"+v.key+"',true)",'filmRow')
  function search(s){
   filter=s;const term=s.trim().toLowerCase()
   if(selection){
@@ -416,7 +441,7 @@ const Cinema=(()=>{
     (rows.map(v=>filmRow(v)).join('')||'<p>No matching animations in this set.</p>')+action('Browse all animations','collection()','filmDone')
    return
   }
-  let html=term?'':action('<span><small>Edge caching · 5 scenes</small><b>Why is the menu still £4?</b></span>'+filmIcon,"open('e3',true,true)",'storyPick')+
+  let html=term?'':action('<span><small>Edge caching · Worked example</small><b>Why is the menu still £4?</b></span>'+filmIcon,"open('e3',true,true)",'storyPick')+
    '<p>Chapters <span>'+Object.keys(prefs.seen).length+' of '+films.length+' checks solved</span></p>'
   for(const ch of chapters){
    const rows=films.filter(v=>v.chapter===ch.i&&[ch.title,v.title,v.topic||"",storyQuestions[v.key].question,...v.scenes.flatMap(c=>[c.title,c.text])].join(' ').toLowerCase().includes(term))
@@ -425,6 +450,16 @@ const Cinema=(()=>{
   }
   $('#filmResults').innerHTML=html||'<p>No matching animations. Try a shorter word.</p>'
  }
+ function symbol(kind){
+  const paths={
+   next:'M5 4l11 8-11 8ZM19 4v16',
+   sound:'M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6m3-9q6 6 0 12',
+   mute:'M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6',
+   settings:'M3 6h3m5 0h10M3 12h10m5 0h3M3 18h3m5 0h10M6 6a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M13 12a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M6 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0',
+   list:'M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11'
+  }
+  return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[kind]+'"/></svg>'
+ }
  function open(k,shelf=false,story=false){
   prompt=null;attempted=false
   if(story)prefs.diagram=false
@@ -432,19 +467,22 @@ const Cinema=(()=>{
   show(bar(f.title,shelf)+
    '<div class="filmView"><div class="filmCanvas"><div id="filmStage"></div><div id="filmLines"></div></div>'+
    '<div id="filmGuess"></div><div id="filmQuiz"></div>'+
-   '<input type="range" id="filmSeek" aria-label="Seek within this scene" min="0" max="1000" value="0" data-input="Cinema.seek(this.value)">'+
-   '<div class="filmRail"><small id="filmCount"></small><div id="filmSteps"></div><small id="filmTime"></small></div>'+
-   '<div class="filmTransport">'+action('‹','skip(-1)','filmPrev')+'<div class="filmMain"><button type="button" id="filmPlay" data-click="Cinema.toggle()"></button><small role="status" id="filmBuffer"></small></div>'+action('›','skip(1)','filmNext')+'</div>'+
-   '<div class="filmPrefs"><button id="filmPaper" type="button" data-click="Cinema.paper()"></button><button id="filmAudio" type="button" data-click="Cinema.mute()"></button>'+
-   '<button id="filmRead" type="button" aria-expanded="false" aria-controls="filmText" data-click="Cinema.transcript()">Script</button>'+
-   '<button id="filmMore" type="button" aria-controls="filmSettings" aria-expanded="false" data-click="Cinema.settings()">Settings</button></div><small role="status" id="filmStatus"></small><div id="filmText" hidden></div></div>'+
+   '<div class="filmRail"><small id="filmCount"></small><input type="range" id="filmSeek" aria-label="Seek within this scene" min="0" max="1000" value="0" data-input="Cinema.seek(this.value)"><small id="filmTime"></small></div>'+
+   '<div class="filmTransport"><div class="filmMain"><button type="button" id="filmPlay" data-click="Cinema.toggle()"></button><small role="status" id="filmBuffer"></small></div>'+
+   '<button type="button" class="filmNext" aria-label="Next scene" title="Next scene" data-click="Cinema.skip(1)">'+symbol('next')+'</button>'+
+   '<button id="filmRead" type="button" title="Scenes and transcript" aria-label="Scenes and transcript" aria-expanded="false" aria-controls="filmText" data-click="Cinema.transcript()">'+symbol('list')+'Scenes</button>'+
+   '<button id="filmAudio" type="button" data-click="Cinema.mute()"></button>'+
+   '<button id="filmMore" type="button" title="Playback settings" aria-label="Playback settings" aria-controls="filmSettings" aria-expanded="false" data-click="Cinema.settings()">'+symbol('settings')+'</button></div>'+
+   '<small role="status" id="filmStatus"></small></div><section id="filmText" hidden></section>'+
    '<div id="filmSettings" hidden><h2>Playback settings</h2>'+
    '<label>Narration speed<select id="filmSpeed">'+[.75,.9,1,1.1,1.25,1.5].map(n=>'<option value="'+n+'">'+n+'×</option>').join('')+'</select></label>'+
    '<label>Narrator<select id="filmVoice"></select></label>'+
+   '<label><input type="checkbox" id="filmPaper">Study diagram with full text</label>'+
    '<label id="filmMode"><input type="checkbox" id="filmStep">Pause after each scene</label>'+
    '<label id="filmPredict"><input type="checkbox" id="filmAsk">Ask me to predict what happens</label>'+
    action('Done','applySettings()','filmDone')+'</div>')
-  $('.filmPrev').setAttribute('aria-label','Previous scene');$('.filmNext').setAttribute('aria-label','Next scene')
+  resumeAfterText=false
+  $('#filmText').hidden=true
   resumeAfterSettings=false
   $('#filmSettings').hidden=true
   fillVoices();scene(0)
@@ -456,6 +494,7 @@ const Cinema=(()=>{
   resumeAfterSettings=playing
   if(playing)toggle()
   $('#filmSpeed').value=String(prefs.rate)
+  $('#filmPaper').checked=!!prefs.diagram
   $('#filmStep').checked=!!prefs.step
   $('#filmAsk').checked=!!prefs.predict
   $('.filmView').hidden=true
@@ -474,6 +513,7 @@ const Cinema=(()=>{
   $('#filmMore').setAttribute('aria-expanded','false')
   $('#filmMore').focus({preventScroll:true})
   speed($('#filmSpeed').value)
+  if($('#filmPaper').checked!==!!prefs.diagram)paper()
   if(changed){
    pausedAt=null;dropAhead()
    prefs.voice=narrator;quiet=false;save()
@@ -520,20 +560,29 @@ const Cinema=(()=>{
  }
  function tools(){
   const ready=held&&prefs.predict&&!attempted&&index+1===storyQuestions[f.key].scene
-  const mode=$('#filmMode')
-  mode.hidden=index===f.scenes.length
-  $('#filmSeek').hidden=mode.hidden||held||usesDevice()
-  $('#filmRead').hidden=mode.hidden
+  const test=index===f.scenes.length
+  $('#filmMode').hidden=test
+  $('#filmSeek').hidden=test||held||usesDevice()
+  $('#filmRead').hidden=test
+  $('#filmMore').hidden=test
+  $('.filmRail').hidden=test
   $('#filmSeek').disabled=!track&&!prefs.muted&&!quiet&&pausedAt===null
-  $('#filmPaper').hidden=mode.hidden
-  $('#filmAudio').textContent=quiet?'Retry voice':prefs.muted?'Voice off':'Voice on'
-  $('#filmAudio').setAttribute('aria-pressed',String(!quiet&&!prefs.muted))
-  $('.filmTransport').hidden=!!feedback&&prefs.muted
-  $('#filmPlay').textContent=held?(index===f.scenes.length-1?'Try the question →':'Next scene →'):playing?'Ⅱ  Pause':track||pausedAt!==null?'▶  Resume':feedback&&prefs.muted?'▶  Replay':'▶  Replay line'
-  $('#filmPlay').setAttribute('aria-label',held?(index===f.scenes.length-1?'Try the question':'Continue to next scene'):playing?'Pause':track||pausedAt!==null?'Resume':'Replay current line')
-  if(ready){$('#filmPlay').textContent='Make a prediction';$('#filmPlay').setAttribute('aria-label','Make a prediction')}
-  $('.filmNext').hidden=held
-  $('.filmPrev').disabled=index===0;$('.filmNext').disabled=index===f.scenes.length
+  const soundLabel=quiet?'Retry voice':prefs.muted?'Turn voice on':'Mute voice'
+  const audio=$('#filmAudio')
+  audio.innerHTML=symbol(quiet||prefs.muted?'mute':'sound')
+  audio.setAttribute('aria-label',soundLabel)
+  audio.setAttribute('title',soundLabel)
+  const button=$('#filmPlay'),next=$('.filmNext')
+  const canResume=track||pausedAt!==null
+  const final=index===f.scenes.length-1
+  const label=ready?'Predict':held?(final?'Question':'Continue'):playing?'Pause':canResume?'Resume':test?'Listen':'Replay'
+  button.textContent=label
+  button.setAttribute('aria-label',ready?'Predict what happens':held?(final?'Try the question':'Continue to next scene'):label)
+  button.setAttribute('data-state',playing?'pause':'play')
+  $('.filmTransport').hidden=test&&!!(prefs.muted||quiet)
+  next.hidden=held||test
+  const name=final?'Go to question':'Next scene'
+  next.setAttribute('aria-label',name);next.setAttribute('title',name)
  }
  function scene(n,run=true){
   if(!f||n<0||n>f.scenes.length)return
@@ -541,6 +590,7 @@ const Cinema=(()=>{
   if(n===0)attempted=false
   $('#filmPredict').hidden=n===f.scenes.length
   stop();held=false;index=n;playing=run;feedback='';pausedAt=null;deviceFallback=false
+  $('.filmView').hidden=false
   $('#filmText').hidden=true
   $('#filmRead').setAttribute('aria-expanded','false')
   $('#filmSeek').value='0'
@@ -558,10 +608,14 @@ const Cinema=(()=>{
    draw()
    if(usesDevice()&&run)deviceClock()
   }
-  $('#filmSteps').innerHTML=[...f.scenes,null].map((_,i)=>'<button type="button" aria-label="'+(_?'Scene '+(i+1)+' · '+esc(_.title):'Quick check')+'" aria-pressed="'+(i===n)+'" data-click="Cinema.scene('+i+')"><i class="'+(i<=n?'lit':'')+'">'+(_?i+1:'?')+'</i></button>').join('')
   $('#filmStatus').textContent=quiet?'Captions only. Check your English speech settings, then retry.':''
   $('#filmQuiz').innerHTML=test?question():''
-  if(test)$('#filmQuiz details')?.setAttribute('aria-label','The situation for this question')
+  if(test){
+   $('#filmStage').innerHTML='<div class="casePrompt"><small>Your turn</small><p>'+esc(f.check[0])+'</p></div>'
+   $('#filmQuiz').setAttribute('aria-label','Your answer')
+   $('#filmLines p')?.setAttribute('tabindex','-1')
+   $('#filmLines p')?.focus?.({preventScroll:true})
+  }
   tools()
   if(!run){$('.filmArt')?.pauseAnimations?.();return}
   narrate(test&&!usesTrack()?line+' First option. '+answers[0]+'. Second option. '+answers[1]+'.':line,sceneEnd)
@@ -648,31 +702,31 @@ const Cinema=(()=>{
  }
  function skip(by){if(!f||index+by<0||index+by>f.scenes.length)return;if(by===1)return advanceScene();scene(index+by)}
  function question(){
-  const [story,,a,b]=f.check
+  const [,,a,b]=f.check
   answers=shuffle([a,b])
-  return '<details open><summary>Read the example</summary><p>'+esc(story)+'</p></details><div id="filmChoices">'+answers.map((v,i)=>action(esc(v),'answer('+i+')')).join('')+'</div>'
+  return '<div id="filmChoices" role="group" aria-label="Choose an answer">'+answers.map((v,i)=>action(esc(v),'answer('+i+')')).join('')+'</div>'
  }
  function answer(i){
+  if(!$('#filmChoices')||!f||index!==f.scenes.length||feedback||![0,1].includes(i))return
   const [,,a,,why]=f.check,ok=answers[i]===a
-  if(!$('#filmChoices')||!f||index!==f.scenes.length||feedback)return
   stop();tools()
   if(ok){
    prefs.seen[f.key]=1;save()
    for(const el of document.querySelectorAll('[data-watch="'+f.key+'"]'))el.textContent=el.textContent.replace(/^Watch/,'✓ Replay')
   }
   const title=ok?'✓ Correct':'Check the evidence'
-  $('#filmQuiz').innerHTML='<div class="filmResult '+(ok?'filmRight':'')+'" role="status"><b>'+title+'</b><p>'+phrases(why,'why')+'</p></div>'
+  $('#filmQuiz').innerHTML='<div class="filmResult '+(ok?'filmRight':'')+'" tabindex="-1" role="status"><small>'+title+'</small><b>'+esc(a)+'</b><p>'+phrases(why,'why')+'</p></div>'
   const order=playlist(),nextFilm=order[order.indexOf(f)+1]
   const next=ok&&fromList&&nextFilm&&!filter
   const proceed=next?action('Next · '+esc(nextFilm.title)+' →',"open('"+nextFilm.key+"',true)",'filmDone'):
    ok?action(fromList?selection?'Back to playlist':'All animations':'Back to lesson',fromList?'list()':'close()','filmDone'):action('Try again','scene('+index+')','filmDone')
-  $('#filmQuiz').insertAdjacentHTML('beforeend',proceed+(ok?action('Replay animation','scene(0)'):''))
+  $('#filmQuiz').insertAdjacentHTML('beforeend',proceed)
   if(!ok){
-   const review={n0:1,n1:1,n6:3,n14:0,n20:2,e0:5,e5:2,t2:2,t4:1,s3:2,s11:2,b1:2,d0:0,d6:2,d7:2}
-   const target=review[f.key]??storyQuestions[f.key].scene
+   const target=f.scenes.length-1
    $('#filmQuiz').insertAdjacentHTML('beforeend',action('Replay the clue · '+esc(f.scenes[target].title),'scene('+target+')','revisit'))
   }
-  $('#filmQuiz').scrollIntoView({block:'nearest'})
+  root().scrollTop=0
+  $('#filmQuiz .filmResult')?.focus?.({preventScroll:true})
   $('#filmLines p').textContent=f.check[1]
   feedback=why
   tools()
@@ -682,6 +736,6 @@ const Cinema=(()=>{
  document.addEventListener?.('visibilitychange',()=>{if(document.hidden&&playing)toggle()})
  window.addEventListener?.('pagehide',()=>{dropAhead();stop()})
  window.addEventListener?.('hashchange',()=>{if(root()?.open)close()})
- return {entry,poster,preview,seek,transcript,list,collection,search,settings,applySettings,open,close,scene,paper,pages,mode,predict,guess,reveal,skip,toggle,speed,mute,voice,answer,films,art,spoken}
+ return {entry,poster,preview,seek,transcript,jump,list,collection,search,settings,applySettings,open,close,scene,paper,pages,mode,predict,guess,reveal,skip,toggle,speed,mute,voice,answer,films,art,spoken}
 })()
 

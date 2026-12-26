@@ -12,7 +12,7 @@ article .filmEntry{display:flex;align-items:center;gap:12px;width:100%;margin:12
 #filmRoom .filmTop{display:flex;align-items:center;gap:6px;padding:6px 10px;position:sticky;top:0;background:#fff;z-index:2}
 .filmTop b{font-size:16px;line-height:1.24;flex:1;overflow-wrap:anywhere;padding-left:5px}
 #filmRoom .filmTop button{padding:6px;min-width:44px;flex:none;background:transparent;color:var(--sea)}
-#filmRoom .filmTop button:hover,#filmRoom .filmPrefs button:hover{background:var(--pale)}
+#filmRoom .filmTop button:hover{background:var(--pale)}
 #filmRoom .filmTop .filmX{font-size:17px;color:var(--ink)}
 /* The illustration, headline and timed subtitle form a single reading area. */
 .filmCanvas{background:#0a2339;color:white}
@@ -27,43 +27,50 @@ article .filmEntry{display:flex;align-items:center;gap:12px;width:100%;margin:12
 .shortLines #storyCaption{display:grid;align-items:center;margin:auto;text-align:center;font-size:clamp(18px,5.1vw,22px);line-height:1.32;min-height:3.96em;letter-spacing:-.015em;font-weight:600;text-wrap:balance}
 .filmPhrase{border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .filmPhrase.saying{background:#b6f6e8;color:#123e43;box-shadow:0 0 0 2px #b6f6e8}
-/* Transport and secondary controls stay in the same order at every width. */
-.filmRail,.filmTransport,.filmPrefs{display:flex;align-items:center;gap:10px;margin:0 16px}
+/* One row of playback controls. The transcript doubles as a scene selector. */
+#filmRoom .filmRail,#filmRoom .filmTransport{display:flex;align-items:center;gap:6px;margin:0;padding:0 12px}
+#filmRoom .filmRail{gap:12px;min-height:42px;padding-inline:17px}
 .filmRail small{font-size:13px;font-weight:650;font-variant-numeric:tabular-nums;color:#486174;white-space:nowrap}
-#filmTime{min-width:2em;text-align:right}
-#filmSteps{flex:1;display:flex;justify-content:center;max-width:284px;margin:auto}
-#filmRoom #filmSteps button{flex:1;max-width:44px;padding:0 1px;background:transparent}
-#filmSteps i{display:grid;place-items:center;width:min(100%,25px);height:25px;margin:auto;border-radius:9px;background:#edf4f7;font:650 13px/1 system-ui;color:#38586e}
-#filmSteps .lit{background:#dcf4ee;color:#065c55}
-#filmSteps [aria-pressed=true] i{background:var(--sea);color:white}
-@media(max-width:355px){
- #filmRoom .filmRail{gap:4px}
- #filmRoom .filmRail small{font-size:12px}
- #filmSteps i{font-size:12px}
-}
-.filmTransport{justify-content:center}
-#filmRoom .filmTransport button{min-height:48px}
-#filmRoom :is(.filmPrev,.filmNext){width:56px;font:500 29px/1 system-ui;padding:4px 0 8px}
+#filmTime{margin-left:auto}
+#filmRoom .filmTransport{padding-bottom:12px}
+#filmRoom .filmTransport button{flex:none;display:inline-flex;justify-content:center;align-items:center;min-width:44px;min-height:46px;padding:4px;background:transparent;color:#22475c;gap:6px}
+#filmRoom .filmTransport button:hover,#filmRoom .filmTransport button:focus-visible{background:#edf5f6}
+#filmRoom #filmRead{margin:0 auto;font-size:14px}
 #filmRoom :is(#filmPlay,.filmDone,.seeGuess){background:var(--sea);color:#fff}
-.filmMain{position:relative;flex:1;min-width:0}
-#filmRoom #filmPlay{width:100%;font-size:16px}
-#filmBuffer{position:absolute;pointer-events:none;bottom:3px;left:0;right:0;text-align:center;color:white;font-size:12px;line-height:1.15}
+.filmMain{position:relative;min-width:0;flex:1;max-width:154px}
+#filmRoom #filmPlay{width:100%;font-size:15px;gap:8px}
+#filmRoom #filmPlay:before{content:'';width:0;height:0;border:7px solid transparent;border-right:0;border-left:11px solid currentColor}
+#filmRoom #filmPlay[data-state=pause]:before{height:14px;width:4px;border:solid currentColor;border-width:0 4px}
+#filmBuffer{position:absolute;pointer-events:none;bottom:3px;left:0;right:0;text-align:center;color:white;font-size:11px;line-height:1.1}
 #filmRoom .filmMain:has(#filmBuffer:not(:empty)) #filmPlay{padding-block:4px 19px}
-#filmRoom:has(.filmResult) #filmBuffer{color:var(--ink)}
-#filmRoom .filmPrefs{justify-content:space-evenly;margin:8px 10px;gap:1px}
-#filmRoom .filmPrefs button{background:transparent;color:#38586e;font-size:14px;padding:6px;flex:auto}
-#filmRoom #filmAudio[aria-pressed=true]{color:var(--sea)}
 #filmStatus:not(:empty){display:block;margin:0 16px 12px;color:#405d72;font-size:13px}
 #filmSettings{padding:10px 18px 18px}
-#filmSettings h2{font-size:20px;margin-bottom:12px}
+#filmSettings h2,#filmText h2{font-size:20px;margin-bottom:12px}
 #filmSettings label{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;border-top:1px solid #e2ebee;font-size:15px;font-weight:600;cursor:pointer}
 #filmSettings select{width:52%}
 #filmSettings input{order:1;width:21px;height:21px;flex:none;accent-color:var(--sea)}
 #filmSettings button{width:100%;margin-top:12px}
+#filmRoom #filmText{padding:0 14px 16px}
+#filmRoom:has(#filmText:not([hidden])) .filmTop{position:static}
+.scriptHead{display:flex;align-items:center;gap:8px;justify-content:space-between;position:sticky;top:0;padding:5px 0 10px;background:white;z-index:1}
+#filmRoom .scriptHead h2{margin:0;font-size:18px}
+#filmRoom #filmText>button{display:block;background:white;color:var(--ink);text-align:left;font-weight:450;padding:14px;line-height:1.5;width:100%;border-radius:0;border-top:1px solid #dae7ed;scroll-margin-top:78px}
+#filmRoom #filmText button.currentLine{background:#e3f7f2;border-radius:12px;border-color:transparent}
+#filmRoom #filmText button b{color:#075f57;display:block;margin-bottom:4px}
+#filmRoom #filmText button.scriptTest{color:var(--sea);font-weight:700}
+#filmRoom #filmText>button:hover{background:#edf5f6}
+#filmRoom .casePrompt{padding:18px 18px 1px}
+#filmRoom .casePrompt small,#filmRoom .filmResult small{display:block;font-size:13px;font-weight:750;color:#9cefd9;margin-bottom:5px}
+#filmRoom .filmResult small{color:#704906}
+#filmRoom .filmRight small{color:#065f56}
+#filmRoom .casePrompt p{margin:0;color:#d6e6f0;font-size:16px;line-height:1.47}
+#filmRoom .filmResult b{display:block;font-size:17px;line-height:1.38}
+#filmRoom .filmView:has(#filmQuiz:not(:empty)) .filmTransport{justify-content:center}
+#filmRoom .filmView:has(#filmQuiz:not(:empty)) #filmPlay{color:#355467;background:#edf4f7}
+#filmRoom .filmView:has(#filmQuiz:not(:empty)) #filmBuffer{color:var(--ink)}
 /* Predictions and checks temporarily take the focus away from playback. */
 .filmView:has(#filmGuess:not(:empty))>:not(#filmGuess,.filmCanvas),
-.filmView:has(#filmGuess:not(:empty)) :is(#filmLines,.storyHead),
-.filmView:has(#filmQuiz:not(:empty)) :is(.filmRail,.filmNext){display:none}
+.filmView:has(#filmGuess:not(:empty)) :is(#filmLines,.storyHead){display:none}
 #filmRoom:has(#filmGuess:not(:empty)) .filmArt{max-height:29dvh}
 #filmGuess:not(:empty),#filmQuiz:not(:empty){padding:16px}
 #filmGuess small{font-weight:750;color:var(--sea);letter-spacing:.04em;font-size:12px}
@@ -71,7 +78,6 @@ article .filmEntry{display:flex;align-items:center;gap:12px;width:100%;margin:12
 #filmGuess button,#filmQuiz button{display:block;width:100%;margin:8px 0 0}
 #guessOptions button,#filmChoices button{text-align:left;padding:14px;border:1px solid #d9e5ed}
 #filmRoom .skipGuess{background:transparent;color:var(--sea)}
-#filmQuiz details{padding:0;margin:0 0 14px;border:0;background:transparent}
 #filmQuiz p,#filmGuess p{margin:6px 0;color:#344f62}
 #filmQuiz .filmResult{background:#fff3db;padding:14px;border-radius:12px}
 #filmQuiz .filmRight{background:#dcf7f1}
@@ -97,25 +103,35 @@ article .filmEntry{display:flex;align-items:center;gap:12px;width:100%;margin:12
  #filmRoom .filmTop{padding-block:3px}
  .filmTop b{font-size:15px}
  .storyHead h2{padding-top:11px}
- #filmRoom .filmArt{max-height:34dvh}
  #filmLines{padding:8px 13px 12px}
  .shortLines #storyCaption{font-size:18px}
- #filmRoom .filmPrefs{margin:4px 5px}
- #filmRoom .filmPrefs button{font-size:13px}
- .filmRail,.filmTransport{margin:0 10px;gap:7px}
- #filmRoom :is(.filmPrev,.filmNext){width:45px}
 }
-@media(orientation:landscape) and (max-height:510px) and (min-width:600px){
- #filmRoom:has(.filmArt){width:850px}
- #filmRoom .filmView:has(.filmArt){display:grid;grid-template-columns:48% 1fr;align-content:center}
- #filmRoom .filmView:has(.filmArt) .filmCanvas{grid-row:1/7;display:flex;flex-direction:column;justify-content:center}
- #filmRoom .filmArt{max-height:54dvh}
- #filmRoom .filmView:has(.filmArt):has(#filmGuess:empty) #filmLines{grid-column:2;color:var(--ink);padding:14px}
- #filmRoom .filmView:has(.filmArt):has(#filmGuess:empty) .filmCanvas{display:contents}
- #filmRoom #filmStage{grid-row:1/7;align-self:stretch;background:#0a2339;display:grid;align-content:center}
- #filmRoom #filmStage:empty{display:none}
+@media(max-width:400px){
+ #filmRoom .filmTransport{gap:1px;padding:0 7px 8px}
+ #filmRoom .filmRail{padding-inline:13px;gap:9px}
+ #filmRoom .filmRail small{font-size:12px}
+ #filmRoom #filmPlay{font-size:14px}
+}
+@media(max-width:356px){
+ #filmRoom #filmRead svg{display:none}
+ #filmRoom #filmRead{font-size:13px}
+ #filmRoom #filmPlay{gap:5px;font-size:13px}
+}
+@media(max-width:310px){
+ #filmRoom .filmTransport{flex-wrap:wrap}
+ #filmRoom .filmMain{min-width:88px}
+}
+@media(orientation:landscape) and (max-height:540px) and (min-width:600px){
+ #filmRoom:has(.filmView){width:860px}
+ #filmRoom .filmView:has(.filmArt){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:1fr auto auto auto;align-items:center}
+ #filmRoom .filmView:has(.filmArt) .filmCanvas{display:contents}
+ #filmRoom #filmStage:has(svg){grid-column:1;grid-row:1/5;background:#0a2339;height:100%;display:grid;align-content:center}
+ #filmRoom .filmView:has(.filmArt) #filmLines{padding:12px 15px}
  #filmRoom .filmView:has(.filmArt) #filmLines p{color:var(--ink)}
+ #filmRoom .shortLines #storyCaption{font-size:17px;min-height:3.9em}
+ #filmRoom .filmTransport{padding-inline:8px;gap:1px}
+ #filmRoom .filmView:has(.filmArt)>:is(#filmGuess:empty,#filmQuiz:empty,#filmStatus:empty){display:none}
+ #filmRoom .filmView:has(.filmArt) #filmGuess:not(:empty){grid-row:1/5;grid-column:2}
+ #filmRoom .storyHead h2{font-size:17px}
 }
-#filmRoom:has(.filmResult) #filmPlay{background:var(--pale);color:var(--ink)}
-#filmRoom:has(.filmResult) .filmPrev{display:none}
 #filmRoom #filmSettings input{min-height:21px;margin:0}

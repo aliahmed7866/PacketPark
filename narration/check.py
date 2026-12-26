@@ -30,7 +30,7 @@ def measure(src,out):
         shard=json.loads(manifests[f'index-{i}.json'].read_text(),object_pairs_hook=unique)
         if set(shard)!=set(list(expected)[i::4]):raise ValueError(f'Wrong clips in shard {i}')
         index.update(shard)
-    if not (len(expected)==573 and files.keys()==expected.keys()==index.keys()):
+    if not (len(expected)==685 and files.keys()==expected.keys()==index.keys()):
         raise ValueError('Incomplete render')
     duration=0
     for k,line in expected.items():

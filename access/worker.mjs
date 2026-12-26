@@ -206,7 +206,7 @@ async function handle(req,env,ctx){
    return protect(new Response(html.replace('/*PROFILE*/',()=>data),{headers:{'Content-Type':'text/html; charset=utf-8','X-Park-View':'member'}}),true)
   }
   if(!user)return err('Sign in to Packet Park to continue.',401)
-  if(/^\/voice-[a-z]\d{1,2}-(?:[0-5]|q|why)\.mp3$/.test(p)){
+  if(/^\/voice-[a-z]\d{1,2}-(?:[0-6]|q|why)\.mp3$/.test(p)){
    const range=req.headers.get('Range')
    return env.ASSETS.fetch(new Request(SITE+p,{headers:range?{Range:range}:{}}))
   }

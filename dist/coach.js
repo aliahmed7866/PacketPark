@@ -31,7 +31,8 @@ const Coach=(()=>{
  function block(k,includeFilm=true){
   if(!examples[k])return ''
   const has=notes(k).length
-  return (includeFilm?Cinema.entry(k):'')+'<section class=coach data-example="'+k+'" aria-label="Practice case"><div class=ccHead>'+pixel(0,34)+'<b>Practice case</b>'+(book[k]?'<small>✓ Tried</small>':'')+'</div><div class=ccTabs role=group aria-label="Case and related terms">'+['Case','Question',...(has?['Terms']:[])].map((label,i)=>'<button aria-pressed="'+(!i)+'" data-click="Coach.move(this,'+i+')">'+label+'</button>').join('')+'</div><div class=ccPage tabindex=-1>'+view(k,0)+'</div></section>'+Clues.inline(k)
+  const content='<section class=coach data-example="'+k+'" aria-label="Practice case"><div class=ccHead>'+pixel(0,34)+'<b>Practice case</b>'+(book[k]?'<small>✓ Tried</small>':'')+'</div><div class=ccTabs role=group aria-label="Case and related terms">'+['Case','Question',...(has?['Terms']:[])].map((label,i)=>'<button aria-pressed="'+(!i)+'" data-click="Coach.move(this,'+i+')">'+label+'</button>').join('')+'</div><div class=ccPage tabindex=-1>'+view(k,0)+'</div></section>'+Clues.inline(k)
+  return includeFilm?Cinema.entry(k)+'<details class="coachFold"><summary>Practise with a case'+(book[k]?' · Tried':'')+'</summary>'+content+'</details>':content
  }
  function view(k,stage,index=0){
   const [story,question,a,b,why]=examples[k]

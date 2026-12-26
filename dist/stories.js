@@ -1,6 +1,7 @@
 // Coordinates use a 360 × 248 stage. The player drives the six-unit clock.
 // Each piece of scenery has a final state for people who prefer less motion.
 function illustratedScene(f,i,still){
+ if(f.scenes[i].steps)return null
  const k=f.key, cue=f.scenes[i],gold='#f5bf6c',cream='#f4fbff',sky='#99cdd9',teal='#65c8b3',rose='#f07e69',ink='#0d273c',wine='#963b50',wood='#99563c',slate='#22536e'
  const times=storyBeats[k+'-'+i].slice(1).map(([,v])=>v*6)
  const many=(n,fn)=>Array.from({length:n},(_,j)=>fn(j)).join('')

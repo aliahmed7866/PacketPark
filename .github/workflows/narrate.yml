@@ -3,9 +3,9 @@ on:
   workflow_dispatch:
   push:
     branches: [main, lesson-narration]
-    paths: ['narration/**', 'dist/films.js', 'dist/examples.js', 'dist/walks.js', 'dist/cues.js', '.github/workflows/narrate.yml']
+    paths: ['narration/**', 'dist/films.js', 'dist/worked.js', 'dist/examples.js', 'dist/walks.js', 'dist/cues.js', '.github/workflows/narrate.yml']
   pull_request:
-    paths: ['narration/**', 'dist/films.js', 'dist/examples.js', 'dist/walks.js', 'dist/cues.js', '.github/workflows/narrate.yml']
+    paths: ['narration/**', 'dist/films.js', 'dist/worked.js', 'dist/examples.js', 'dist/walks.js', 'dist/cues.js', '.github/workflows/narrate.yml']
 permissions:
   contents: read
 jobs:
@@ -69,7 +69,7 @@ jobs:
           git diff --exit-code -- dist/cues.js
           python narration/check.py --candidate candidate.js tracks audio
           git rev-parse HEAD > checksums.txt
-          sha256sum dist/{walks,films,examples,cues}.js narration/*.{py,json} candidate.js audio/*.mp3 >> checksums.txt
+          sha256sum dist/{walks,films,worked,examples,cues}.js narration/*.{py,json} candidate.js audio/*.mp3 >> checksums.txt
           sha256sum checksums.txt
           git diff --exit-code -- dist/cues.js
       - uses: actions/upload-artifact@v6

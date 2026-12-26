@@ -47,7 +47,7 @@ const ParkActions=(()=>{
  register('Study.',Study,'open start indexPage clear')
  register('Trail.',Trail,'go show map launch')
  register('Walks.',Walks,'change choose predict commit explore probe')
- register('Cinema.',Cinema,'open list collection close seek scene skip toggle paper mute transcript settings applySettings search guess reveal answer')
+ register('Cinema.',Cinema,'open list collection close seek scene skip toggle paper mute transcript jump settings applySettings search guess reveal answer')
  register('Decisions.',Decisions,'choose next')
  register('Feedback.',Feedback,'transfer')
  register('Review.',Review,'open hub start skip next pick check flag')

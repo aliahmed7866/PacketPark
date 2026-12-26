@@ -11,7 +11,7 @@ function prepare(s,...args){
 }
 const env={ACCESS:{prepare,batch:stmts=>stmts.map(s=>s.run())},ASSETS:{fetch:req=>{
  const p=new URL(req.url).pathname
- if(p==='/voice-e3-why.mp3')return req.headers.get('Range')==='bytes=0-4'
+ if(p==='/voice-e3-why.mp3'||p==='/voice-e0-6.mp3')return req.headers.get('Range')==='bytes=0-4'
   ?new Response('audio',{status:206,headers:{'Content-Range':'bytes 0-4/12'}}):new Response('audio sample')
  return new Response(readFileSync('dist/'+(p==='/'?'index.html':p==='/park'?'park.html':p.slice(1))))
 }}}
@@ -53,7 +53,7 @@ assert.match(await a.send('/'),/apple-touch-icon.png/)
 assert.match(await a.send('/apple-touch-icon.png'),/PNG/)
 await a.send('/install.js',null,401)
 await a.send('/install.css',null,401)
-for(const p of ['/app.js','/voice-n0-0.mp3','/voice-e3-why.mp3','/park','/park.html','/data.js','/index.html/'])await a.send(p,null,401)
+for(const p of ['/app.js','/voice-n0-0.mp3','/voice-e0-6.mp3','/voice-e3-why.mp3','/park','/park.html','/data.js','/index.html/'])await a.send(p,null,401)
 await a.post('invite',{},401)
 await a.post('pair',{},403,{Origin:'https://example.org'})
 await a.post('join',profile,400)
@@ -95,7 +95,11 @@ assert.equal((await owner.post('status')).state,'locked')
 await homeScreen.send('/install.js',null,401)
 await owner.post('unlock',{pin:profile.pin})
 assert.equal((await homeScreen.post('status')).state,'locked')
+assert.equal(await owner.send('/voice-e0-6.mp3',null,206,{Range:'bytes=0-4'}),'audio')
+await owner.send('/voice-e0-7.mp3',null,404)
 assert.equal(await owner.send('/voice-e3-why.mp3'),'audio sample')
+assert.equal(await owner.send('/voice-e0-6.mp3',null,206,{Range:'bytes=0-4'}),'audio')
+await owner.send('/voice-e0-7.mp3',null,404)
 assert.equal(await owner.send('/voice-e3-why.mp3',null,206,{Range:'bytes=0-4'}),'audio')
 await owner.send('/gate.css')
 await owner.send('/lessons.css')

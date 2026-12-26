@@ -31,10 +31,10 @@ const Layout=(()=>{
   $('nav').innerHTML=sections.map(([label,,glyph],i)=>'<button '+(i===place?'class=active aria-current=page ':'')+'data-click="Layout.go('+i+')">'+icon(glyph)+'<span>'+label+'</span></button>').join('')
   main.className=root?'hub hub'+section:'activity'
   const tools=root||['Review queue','Review complete','Simulator arcade'].includes(h)||body.startsWith('<section class=coursePage')||body.startsWith('<section class="sp spPanel')||['Stamp Trail','Read the clues','Case results','Application test','Can you apply it?','Test review','Exam room','Round complete'].includes(h)||body.includes('id=timer>')?'':readingTools()
-  return '<header><h1>'+h+'</h1><button class="chip push" title="See progress" data-click="Layout.go(4)">'+Cards.badgeIcon()+' '+parkXP()+' XP</button></header>'+tools
+  return '<header><h1>'+h+'</h1><button class="chip push" title="See progress" data-click="Layout.go(4)">'+Cards.badgeIcon()+' '+parkXP()+' XP</button>'+tools+'</header>'
  }
  function readingTools(){
-  return '<div class="reading tools"><select aria-label="Explanation style" data-change="chooseDepth(+this.value)">'+levelNames.map((t,i)=>'<option value="'+i+'" '+(state.depth===i?'selected':'')+'>'+t+'</option>').join('')+'</select>'+btn(icon(0)+'Glossary','showWords()','openWords')+'</div>'
+  return '<details class="studyTools"><summary aria-label="Reading style and glossary" title="Reading style and glossary">Aa</summary><div class="reading tools"><select aria-label="Explanation style" data-change="chooseDepth(+this.value)">'+levelNames.map((t,i)=>'<option value="'+i+'" '+(state.depth===i?'selected':'')+'>'+t+'</option>').join('')+'</select>'+btn(icon(0)+'Glossary','showWords()','openWords')+'</div></details>'
  }
  function fold(title,content,open=false){
   return '<details class=groupBox'+(open?' open':'')+'><summary>'+title+icon(4)+'</summary><div>'+content+'</div></details>'
