@@ -64,18 +64,18 @@ const Plus=(()=>{
   const lab=L.findIndex(l=>l.unit===i),after=U[i+1]
   const links=u.links.map(k=>Trail.levels.find(l=>l.key===k)).filter(Boolean)
   const film=links.find(l=>l.key[0]==='s'||l.key[0]==='e')||links[0]
-  const extra=Layout.fold('Related lessons and labs',Study.related('p'+i)+ (film?'<small>Related animation · '+esc(film.title)+'</small>'+Cinema.entry(film.key):'')+links.map(l=>btn(esc(l.title)+' →','Trail.launch('+l.id+')','spLink')).join(''))
+  const extra=Layout.fold('Related lessons and labs',Study.related('p'+i)+links.map(l=>btn(esc(l.title)+' →','Trail.launch('+l.id+')','spLink')).join(''))
   const show=checked!==null
-  const takeaway='<details class=spHint><summary>Check your reasoning</summary><b>'+esc(u.ask)+'</b><details><summary>Show the answer</summary><p>'+esc(u.answer)+'</p></details></details>'
+  const takeaway=Layout.fold('Explain it back','<b>'+esc(u.ask)+'</b><details><summary>Show the answer</summary><p>'+esc(u.answer)+'</p></details>')
 
   const feedback=show?'<div class="spFeedback '+(checked?'spAttention':'')+'" tabindex="-1" role="status"><b>'+(checked?'Review the answer':'✓ Correct')+'</b><p>'+esc(q.why)+'</p></div>'+
    (checked?btn('Try again','Plus.lesson('+i+')'):guided?'':lab>=0&&!data.labs.includes(lab)?link('Try the lab →','lab/'+lab,'primary'):after?link('Next · '+esc(after.title)+' →',after.id,'primary'):link('Course overview →','','primary')):''
-  render(esc(u.title),'<div class=spCrumb>'+(guided?'':link('‹ Security+',''))+'<small>SY0-801 · '+u.id+(solved(u)?' ✓':'')+'</small></div>'+
-   '<div class=spNote>'+symbol(u.d)+'<div><strong>'+plusDomains[u.d][2]+'</strong><p>'+dText(...u.depths)+'</p>'+
-    '<details class=spTerms><summary>Key terms</summary><dl>'+plusTerms[u.id].map(([t,m])=>'<dt>'+esc(t)+'</dt><dd>'+esc(m)+'</dd>').join('')+'</dl></details></div></div>'+
-   takeaway+
+  render(esc(u.title),(guided?'':link('‹ Security+',''))+
+   '<div class="lessonIntro"><h2>'+esc(plusDomains[u.d][2])+' · '+u.id+'</h2><p>'+dText(...u.depths)+'</p></div>'+
+   Walks.panel('p'+i,film?.key,Study.current()?.walk)+
    '<div id=spCheck>'+heading('Question',solved(u)?'Passed':'10 XP')+'<h2>'+esc(q.q)+'</h2>'+options(q,order,'Plus.check',checked,show)+feedback+'</div>'+
    (show&&!checked&&!data.run?btn('Practise this topic · 4 cases','Plus.start(8,'+i+')','spLink'):'')+
+   Layout.fold('Key terms','<dl class=spTerms>'+plusTerms[u.id].map(([t,m])=>'<dt>'+esc(t)+'</dt><dd>'+esc(m)+'</dd>').join('')+'</dl>')+takeaway+
    (!guided&&lab>=0&&(!show||checked||data.labs.includes(lab))?link('Lab · '+L[lab].title,'lab/'+lab):'')+extra+
    (!guided&&show&&!checked&&lab>=0&&after?link('Next lesson →',after.id):''),0,true)
   if(show){$('.spFeedback')?.focus?.({preventScroll:true});$('#spCheck')?.scrollIntoView?.({block:'nearest'})}

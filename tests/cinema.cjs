@@ -14,10 +14,10 @@ function test(withSpeech){
   document:{hidden:false,addEventListener:(k,fn)=>filmTestEvents[k]=fn,documentElement:{dataset:{}},createElement:node,querySelectorAll:()=>[],querySelector:k=>els[k]??=node()}})
  vm.runInContext(src+`
  { const films=Cinema.films,ids=new Set(films.map(f=>f.key)),xpBefore=parkXP()
- assert.equal(ids.size,94)
- assert.equal(filmScripts.length,ids.size)
+ assert.equal(ids.size,112)
+ assert.equal(filmScripts.length+Walks.entries.length,ids.size)
  assert.ok(Trail.levels.every(l=>ids.has(l.key)))
- assert.ok(Cinema.entry(null,true).includes('94 short lessons'))
+ assert.ok(Cinema.entry(null,true).includes('112 short lessons'))
  assert.ok(Cinema.spoken('DNS IPv6 AAAA').includes('D N S I P version 6 quad A'))
  Cinema.list()
  Cinema.search('subnetting')
@@ -31,7 +31,7 @@ function test(withSpeech){
   assert.equal(filmTestQueue.size,0)
   Cinema.toggle();filmTestClock();calls.at(-1).onend();filmTestAdvance()
   assert.ok($('#filmLines').innerHTML.includes('certificate'))
-  Cinema.speed(1.25);assert.equal(calls.at(-1).rate,1.25)
+  Cinema.speed(1.25);assert.equal(calls.at(-1).rate,1.25*.98)
   Cinema.mute();assert.equal(state.cinema.muted,true)
   Cinema.voice('Test');assert.equal(calls.at(-1).voice.voiceURI,'Test')
   document.hidden=true;filmTestEvents.visibilitychange();assert.equal(filmTestQueue.size,0);document.hidden=false
@@ -40,8 +40,9 @@ function test(withSpeech){
  assert.ok($('#filmStatus').textContent.includes('Captions'))
  Cinema.close();assert.equal(filmTestQueue.size,0)
  for(const f of films){
-  assert.ok(filmChecks[f.key].length>=5)
-  assert.ok(Coach.block(f.key).includes('Watch the animation'))
+  assert.ok(f.check.length>=5)
+  assert.ok(Cinema.poster(f.key).includes('Watch'))
+  if(!f.anchor)assert.ok(Coach.block(f.key).includes('Watch the animation'))
   assert.equal(f.actors.length,3);assert.ok(f.scenes.length>=3)
   Cinema.open(f.key,true)
   for(const [i,cue] of f.scenes.entries()){
@@ -66,12 +67,12 @@ function test(withSpeech){
    filmTestAdvance()
   }
   assert.match($('#filmQuiz').innerHTML,/filmChoices/)
-  const right=$('#filmQuiz').innerHTML.indexOf(htmlSafe(filmChecks[f.key][2])+'</button>')<$('#filmQuiz').innerHTML.indexOf(htmlSafe(filmChecks[f.key][3])+'</button>')?0:1
+  const right=$('#filmQuiz').innerHTML.indexOf(htmlSafe(f.check[2])+'</button>')<$('#filmQuiz').innerHTML.indexOf(htmlSafe(f.check[3])+'</button>')?0:1
   Cinema.answer(1-right)
   assert.ok(!state.cinema.seen[f.key])
   assert.match($('#filmQuiz').innerHTML,/Replay the clue/)
   Cinema.scene(f.scenes.length)
-  const correct=$('#filmQuiz').innerHTML.indexOf(htmlSafe(filmChecks[f.key][2])+'</button>')<$('#filmQuiz').innerHTML.indexOf(htmlSafe(filmChecks[f.key][3])+'</button>')?0:1
+  const correct=$('#filmQuiz').innerHTML.indexOf(htmlSafe(f.check[2])+'</button>')<$('#filmQuiz').innerHTML.indexOf(htmlSafe(f.check[3])+'</button>')?0:1
   Cinema.answer(correct);assert.ok(state.cinema.seen[f.key],f.key)
   Cinema.close();assert.equal(filmTestQueue.size,0)
  }
@@ -119,16 +120,17 @@ test(false)
   assert.equal(media.file,'/voice-'+f.key+'-why.mp3')
   media.onended();go();close();idle()
  }
- assert.equal(filmClipCount,483)
+ assert.equal(filmClipCount,573)
  assert.ok(Object.keys(studioCuts).length>300)
  for(const [id,cuts] of Object.entries(studioCuts)){
   const [key,idx]=id.split('-')
-  const text=idx==='q'?filmChecks[key][1]:idx==='why'?filmChecks[key][4]:films.find(f=>f.key===key).scenes[idx].text
+  const item=films.find(f=>f.key===key)
+  const text=idx==='q'?item.check[1]:idx==='why'?item.check[4]:item.scenes[idx].text
   assert.equal(cuts.length+1,text.split(/(?<=[.!?])\\s+/).length,id)
   assert.ok(cuts.every((x,i)=>x>(cuts[i-1]||0)&&x<1))
  }
 
- assert.equal(Object.keys(storyBeats).length,295)
+ assert.equal(Object.keys(storyBeats).length,349)
  open('e3',true)
  const firstPage=$('#storyCaption').textContent
  assert.ok(firstPage.includes('noon'))
@@ -218,7 +220,7 @@ test(false)
   const q=storyQuestions[f.key]
   assert.ok(q.scene>0&&q.scene<f.scenes.length,f.key)
   assert.ok(q.question&&q.right&&q.wrong&&q.reason.length>30&&q.right!==q.wrong,f.key)
-  assert.notEqual(q.question,filmChecks[f.key][1]);assert.notEqual(examples[f.key][1],filmChecks[f.key][1])
+  assert.notEqual(q.question,f.check[1]);if(!f.anchor)assert.notEqual(examples[f.key][1],f.check[1])
   let count=0
   for(const [idx,cue] of f.scenes.entries()){
    if(illustratedScene(f,idx,true))count++
@@ -273,8 +275,8 @@ test(false)
  assert.ok(art('n8',2).includes('Only /0 matches'))
  assert.match(art('e3',3),/120s/)
  assert.match(art('e3',4),/Stale/)
- console.log('Verified 188 prediction branches, skip, replay, delayed events, score isolation and',drawings,'dedicated scenes in',illustrated,'lessons')
- console.log('Verified 483 neural clip routes, pause, position, speed, error fallback and cancellation')
+ console.log('Verified 224 prediction branches, skip, replay, delayed events, score isolation and',drawings,'dedicated scenes in',illustrated,'lessons')
+ console.log('Verified 573 neural clip routes, pause, position, speed, error fallback and cancellation')
  }`,ctx,{timeout:10000})
 
  // Exercise the authenticated one-clip buffer independently of the direct media path.

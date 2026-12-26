@@ -94,9 +94,10 @@ const Study=(()=>{
  function filmKeys(c){
   const keys=new Set()
   for(const key of c.list){
+   for(const e of Walks.at(key))keys.add(e.key)
    if(key[0]==='p'){
     const linked=plusUnits[+key.slice(1)].links.find(k=>byKey.has(k))
-    if(linked)keys.add(linked)
+    if(linked&&!Walks.at(key).length)keys.add(linked)
    }else if(key[0]!=='x')keys.add(key)
   }
   if(c.id==='edge'){keys.add('e4');keys.add('e5')}
@@ -128,7 +129,7 @@ const Study=(()=>{
    const type=l.key[0]==='t'?'Lesson':l.key[0]==='b'?'Workshop':''
    const caption=c.steps?[owner(l.key).title,tag.replace(/^Security[+] /,'')].join(' · '):type&&l.title==='HCP Terraform'?type+' · '+tag:tag
    return '<button class="courseStep '+(l===up?'nextStep':'')+'" id="step-'+l.key+'" onclick="'+runCmd(c,l)+'"><b>'+(l.done()?'✓':i)+'</b><span><small>'+htmlSafe(caption)+'</small><strong>'+htmlSafe(l.title)+'</strong>'+
-    (c.steps?'<span>'+htmlSafe(text(c,l))+'</span>':'')+'</span>'+icon(4)+'</button>'
+    (c.steps?'<span>'+htmlSafe(text(c,l))+'</span>':Walks.at(l.key).length?'<span class="stepTopics">'+Walks.at(l.key).map(e=>htmlSafe(e.topic)).join(' · ')+'</span>':'')+'</span>'+icon(4)+'</button>'
   }).join('')
   const blocks=c.steps?[['Progress',list]]:({
     network:()=>domains.map((t,d)=>[t,list.filter(l=>l.chapter.i===d)]),
@@ -143,7 +144,7 @@ const Study=(()=>{
    const n=items.filter(l=>l.done()).length,first=items.includes(up)||(!up&&i===0)
    return '<details class=courseBlock name=studyBlock '+(first?'open':'')+'><summary><span>'+htmlSafe(name)+'</span><small>'+n+' / '+items.length+'</small>'+icon(4)+'</summary>'+entries(items)+'</details>'
   }).join('')
-  const films=btn((c.id==='security'?'Related animations':'Animated lessons')+' · '+filmKeys(c).length,"Cinema.collection('"+c.id+"')",'spLink')
+  const films=btn('Animated lessons'+' · '+filmKeys(c).length,"Cinema.collection('"+c.id+"')",'spLink')
   const bonus=Sims.related(c)
   const extras=c.steps?btn('Scenario flashcards',"Cards.start('route-"+c.id+"')",'spLink')+films+Layout.fold('Courses in this scenario',[...new Set(c.list.map(owner))].map(v=>card(v,true)).join('')):
    Layout.fold('Practice & review',btn(c.extra,c.action,'spLink')+films+btn(['Network+','Akamai edge','Terraform','Security desk','','Security+','Delivery Manager','Testing & release'][c.deck]+' flashcards',"Cards.start('d"+c.deck+"')",'spLink')+
@@ -151,7 +152,7 @@ const Study=(()=>{
     (c.id==='delivery'?btn('Terraform ticket workspace','releaseDM()','spLink'):''))
   const linked=c.steps?[]:paths.filter(p=>p.list.some(k=>c.list.includes(k)))
   return '<section class=coursePage>'+back(c.steps?'Work scenarios':'Courses','Study.indexPage('+(c.steps?1:0)+')')+hero+
-   '<h2 class=groupTitle>'+(c.steps?'Scenario steps':'Course outline')+'</h2>'+units+extras+bonus+
+   '<h2 class=groupTitle>'+(c.steps?'Scenario steps':'Course outline')+'</h2>'+units+Walks.progress(c)+extras+bonus+
    (linked.length?Layout.fold('Related work scenarios',linked.map(p=>card(p,true)).join('')):'')+'</section>'
  }
  function open(id,anchor){
@@ -164,7 +165,7 @@ const Study=(()=>{
    el?.scrollIntoView?.({block:'center'});el?.focus?.({preventScroll:true})
   }
  }
- function start(id,key){
+ function start(id,key,walk){
   const c=get(id)
   if(!c)return indexPage()
   const l=key===undefined?next(c):c.list.includes(key)&&byKey.get(key)
@@ -175,18 +176,19 @@ const Study=(()=>{
    return page(0,'Rescue paused',back(c.title,openCmd(c))+panel('One rescue at a time','<p>Finish “'+htmlSafe(paused.title)+'” before opening a new mystery. Your evidence is saved.</p>'+btn('Resume rescue',runCmd(owner(paused.key),paused))))
   }
   Trail.leave()
-  current={c,l};memory.focus=id;memory.last[id]=l.key
-  jump(url(c,l.key));save()
+  if(!walk||Walks.get(walk)?.anchor!==l.key)walk=null
+  current={c,l,walk};memory.focus=id;memory.last[id]=l.key
+  jump(url(c,l.key)+(walk?'/'+walk:''));save()
   if(l.id!=null)Trail.launch(l.id,true)
   else l.run()
  }
  function route(){
   if(location.hash==='#routes'){Trail.show(1);return true}
-  const match=location.hash.match(/^#(course|route)\/([a-z]+)(?:\/([a-z]\d+))?$/)
+  const match=location.hash.match(/^#(course|route)\/([a-z]+)(?:\/([a-z]\d+)(?:\/(w\d+))?)?$/)
   if(!match)return false
   const c=get(match[2])
   if(!c||prefix(c)!=='#'+match[1]+'/')indexPage()
-  else if(match[3])start(c.id,match[3])
+  else if(match[3])start(c.id,match[3],match[4])
   else open(c.id)
   return true
  }

@@ -1,0 +1,30 @@
+name: Check lesson screens
+on:
+  workflow_dispatch:
+  push:
+    branches: [lesson-previews]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: for test in tests/*.cjs tests/*.mjs; do node "$test" || exit 1; done
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.56.0
+      - run: python tests/screens.py
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: lesson-screens
+          path: screen-checks/
+          retention-days: 2

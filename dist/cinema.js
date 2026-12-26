@@ -24,10 +24,15 @@ const Cinema=(()=>{
    const i=p.indexOf(' '),j=p.indexOf(':')
    return {move:p.slice(0,i),title:p.slice(i+1,j),text:p.slice(j+1)}
   })
-  library[key]={key,chapter:level?.chapter.i??5,title:level?.title||(key==='e4'?'Staging and production':'Where did the 403 come from?'),actors:actors.split('~').map(s=>[s[0],s.slice(2)]),scenes}
+  library[key]={key,check:filmChecks[key],chapter:level?.chapter.i??5,title:level?.title||(key==='e4'?'Staging and production':'Where did the 403 come from?'),actors:actors.split('~').map(s=>[s[0],s.slice(2)]),scenes}
  }
+ for(const w of Walks.entries){
+  library[w.key]=w.chapter==='security'?{...w,chapter:Trail.chapters.length}:w
+  storyQuestions[w.key]=w.prediction
+ }
+ const chapters=[...Trail.chapters,{i:Trail.chapters.length,title:'Security+'}]
  const films=Object.values(library).sort((a,b)=>a.chapter-b.chapter||(levels[a.key]?.id??500)-(levels[b.key]?.id??500))
- const art=(f,i,still=false,story=false)=>(story&&illustratedScene(f,i,still))||lessonPicture(f,i,still,glyph,story)
+ const art=(f,i,still=false,story=false)=>f.anchor?walkPicture(f,i,still,glyph,story):(story&&illustratedScene(f,i,still))||lessonPicture(f,i,still,glyph,story)
  let prompt=null,attempted=false
  let captions=[],page=-1,position=0
  const inStory=()=>!prefs.diagram&&f&&index<f.scenes.length
@@ -59,17 +64,23 @@ const Cinema=(()=>{
  }
  const sound=window.speechSynthesis,canSpeak=!!sound&&!!window.SpeechSynthesisUtterance
  const still=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
- const voices=()=>canSpeak?sound.getVoices().filter(v=>/^en([-_]|$)/i.test(v.lang)).sort((a,b)=>(b.lang==='en-GB')-(a.lang==='en-GB')||Number(b.localService)-Number(a.localService)):[]
+ const voiceQuality=v=>Number(/natural|neural|premium|enhanced/i.test(v.name))*8+Number(!!v.localService)*2+Number(v.lang==='en-GB')
+ const voices=()=>canSpeak?sound.getVoices().filter(v=>/^en([-_]|$)/i.test(v.lang)).sort((a,b)=>voiceQuality(b)-voiceQuality(a)):[]
  const root=()=>$('#filmRoom')
  let f,index,held=false,playing=false,generation=0,clock,watchdog,utterance,fromList=false,quiet=false,filter='',answers,feedback=''
  function spoken(s){
-  return s.replace(/AAAA/g,'quad A').replace(/\bdm\b/g,'D M').replace(/\*\.example\.com/g,'star dot example dot com').replace(/([\w.]+)\.example\.com/g,(_,n)=>n.replaceAll('.',' dot ')+' dot example dot com')
+  return s.replace(/\bICMPv6\b/g,'I C M P version six').replace(/\bSYN-ACK\b/g,'sin ack').replace(/\bSYN\b/g,'sin')
+   .replace(/\bARP\b/g,'arp').replace(/\bMAC\b/g,'mack').replace(/\bSLAAC\b/g,'slack').replace(/\bDMARC\b/g,'dee mark')
+   .replace(/\b443\b/g,'four forty three').replace(/\b12:01\b/g,'twelve oh one').replace(/\b12:03\b/g,'twelve oh three')
+   .replace(/AAAA/g,'quad A').replace(/\bdm\b/g,'D M').replace(/\*\.example\.com/g,'star dot example dot com').replace(/([\w.]+)\.example\.com/g,(_,n)=>n.replaceAll('.',' dot ')+' dot example dot com')
    .replace(/\b(OSI|TCP|IP|DNS|DHCP|HTTPS|VPN|MAC|HCL|API|AI|RTO|RPO|TTL|HCP|UDP|CLI|ID|URL|TLS|SNI|SSH|MFA|WAF|VM|CDN)\b/g,m=>m.split('').join(' '))
    .replace(/IPv([46])/g,'I P version $1').replace(/CNAME/g,'C name').replace(/VLANs?/g,m=>m==='VLAN'?'vee lan':'vee lans')
    .replace(/\/(2[0-9])\b/g,' slash $1').replace(/(\d+) ms\b/g,'$1 milliseconds').replace(/Akamai/g,'Ah kah my')
  }
  // One audio element stays unlocked across scene changes on mobile browsers.
  const studio=typeof window.Audio==='function'?new window.Audio():null
+ let deviceStart=0,deviceDuration=0,pausedAt=null
+ const usesDevice=()=>canSpeak&&!prefs.muted&&!quiet&&!usesTrack()
  const usesTrack=()=>!!studio&&!prefs.voice&&!prefs.muted&&!quiet
  let track=null, frame, ahead=null, waitNotice=null
  const clipPath=id=>'/voice-'+f.key+'-'+id+'.mp3'
@@ -126,6 +137,15 @@ const Cinema=(()=>{
    const n=captions.findIndex(c=>p<c.end||c.end===1)
    if(n!==page){page=n;$('#storyCaption').textContent=captions[n].text}
   }
+  const seek=$('#filmSeek')
+  if(seek&&!seek.hidden){
+   const next=String(Math.round(p*1000))
+   if(seek.value!==next){
+    seek.value=next
+    seek.style?.setProperty?.('--played',(p*100)+'%')
+    seek.setAttribute('aria-valuetext',Math.round(p*100)+'% of scene')
+   }
+  }
   const fill=$('#filmElapsed')
   if(fill?.style)fill.style.transform='scaleX('+p+')'
   if(!still())$('.filmArt')?.setCurrentTime?.(p*6)
@@ -145,7 +165,7 @@ const Cinema=(()=>{
  function spin(){
   if(!track||!playing)return
   if(studio.duration>0&&Number.isFinite(studio.duration)){
-   if(Math.abs((track.last??-1)-studio.currentTime)>=.035){
+   if(Math.abs((track.last??-1)-studio.currentTime)>=.016){
     fraction(studio.currentTime/studio.duration)
     track.last=studio.currentTime
    }
@@ -182,11 +202,15 @@ const Cinema=(()=>{
    $('#filmStatus').textContent='Using the device voice for this line.'
    captions=[]
    $('#filmLines').classList.toggle('shortLines',false)
-   $('.filmArt')?.setCurrentTime?.(0)
-   $('.filmArt')?.unpauseAnimations?.()
+   if(index<f.scenes.length){
+    fraction(0)
+    deviceClock()
+   }
+   tools()
    listen(line,done)
   }
   track={ticket,fallback}
+  $('#filmSeek').disabled=false
   $('#filmTime').textContent=''
   studio.onplaying=()=>{
    if(!current()||!playing)return
@@ -212,6 +236,60 @@ const Cinema=(()=>{
   studio.src=sourceFor(id)
   studio.preservesPitch=true
   startAudio()
+ }
+ function deviceClock(){
+  const svg=$('.filmArt')
+  if(!svg||still())return
+  deviceDuration=storyBeats[f.key+'-'+index][0]*1000/prefs.rate
+  deviceStart=Date.now()
+  svg.pauseAnimations?.()
+  const tick=()=>{
+   if(!playing||svg!==$('.filmArt')||!utterance)return
+   fraction((Date.now()-deviceStart)/deviceDuration)
+   if(position<1)frame=window.requestAnimationFrame?.(tick)
+  }
+  frame=window.requestAnimationFrame?.(tick)
+ }
+ // Caption playback and seeking use the same timebase as the recording.
+ function captionRun(done,from=0){
+  const timing=f.scenes[index]&&storyBeats[f.key+'-'+index]
+  if(!timing)return
+  const ticket=++generation,wait=timing[0]*1000/prefs.rate,start=Date.now()-from*wait
+  const tick=()=>{
+   if(ticket!==generation||!playing)return
+   fraction((Date.now()-start)/wait)
+   const counter=$('#filmTime')
+   if(counter)counter.textContent=Math.ceil(wait*(1-position)/1000)+'s'
+   if(position<1)frame=window.requestAnimationFrame?.(tick)
+  }
+  tick()
+  clock=setTimeout(()=>{if(ticket===generation)done()},(1-from)*wait+400)
+ }
+ function seek(value){
+  if(!f||prompt||held||index>=f.scenes.length||!Number.isFinite(+value))return
+  const p=Math.max(0,Math.min(1,+value/1000))
+  if(track){
+   if(!Number.isFinite(studio.duration)||!studio.duration)return
+   studio.currentTime=studio.duration*p
+   fraction(p)
+   $('#filmTime').textContent=Math.ceil(studio.duration*(1-p)/prefs.rate)+'s'
+  }else if(quiet||prefs.muted){
+   const run=playing
+   stop();playing=run;fraction(p)
+   if(run)captionRun(sceneEnd,p)
+   else{pausedAt=p;tools()}
+  }
+ }
+ function transcript(){
+  const panel=$('#filmText'),shown=panel.hidden
+  panel.hidden=!shown
+  $('#filmRead').setAttribute('aria-expanded',String(shown))
+  if(shown){
+   if(playing)toggle()
+   panel.innerHTML=f.scenes.map((c,i)=>action('<b>'+(i+1)+' · '+esc(c.title)+'</b><span>'+esc(c.text)+'</span>','scene('+i+')',i===index?'currentLine':'')).join('')
+   panel.scrollIntoView?.({block:'nearest'})
+   $('#filmText .currentLine')?.focus?.({preventScroll:true})
+  }
  }
  function narrate(line,done){
   if(usesTrack())return record(feedback?'why':index===f.scenes.length?'q':index,line,done)
@@ -251,26 +329,30 @@ const Cinema=(()=>{
    quiet=true
    if($('#filmStatus'))$('#filmStatus').textContent='Captions only. Check your English speech settings, then retry.'
    tools()
-   advance(duration)
+   if(f.scenes[index]){
+    ended=true;clearTimeout(watchdog);utterance=null
+    if(frame)window.cancelAnimationFrame?.(frame)
+    draw()
+    captionRun(done)
+   }else advance(duration)
   }
-  if(prefs.muted||quiet){
-   const timing=f.scenes[index]&&storyBeats[f.key+'-'+index]
-   if(!timing)return advance(duration)
-   const wait=timing[0]*1000/prefs.rate,start=Date.now()
-   const tick=()=>{
-    if(ticket!==generation||!playing)return
-    fraction((Date.now()-start)/wait)
-    if(position<1)frame=window.requestAnimationFrame?.(tick)
-   }
-   tick()
-   return advance(wait+400)
-  }
+  if(prefs.muted||quiet)return f.scenes[index]?captionRun(done):advance(duration)
   if(!canSpeak)return silent()
   try{
    const u=utterance=new window.SpeechSynthesisUtterance(spoken(line))
    const all=voices(),v=all.find(v=>v.voiceURI===prefs.voice)||all.find(v=>/natural|neural|premium|enhanced/i.test(v.name))||all.find(v=>v.localService)||all[0]
    if(v)u.voice=v
-   u.lang=v?.lang||'en-GB';u.rate=prefs.rate
+   u.lang=v?.lang||'en-GB'
+   u.rate=prefs.rate*(/\b[A-Z]{2,}|\d/.test(line)?.94:.98)
+   if(usesDevice()&&!still()&&index<f.scenes.length){
+    const words=u.text||spoken(line)
+    // When supported, let actual word boundaries correct the estimated clock.
+    u.onboundary=e=>{
+     if(ticket!==generation||ended||!playing||e.name!=='word'||!e.charIndex)return
+     const p=Math.min(.985,e.charIndex/words.length)
+     if(Math.abs(position-p)>.05)deviceStart=Date.now()-p*deviceDuration
+    }
+   }
    const start=Date.now()
    u.onend=()=>Date.now()-start<350&&line.length>22?silent():advance()
    u.onerror=silent
@@ -283,6 +365,14 @@ const Cinema=(()=>{
  }
  const action=(t,cmd,c='')=>'<button type="button" class="'+c+'" onclick="Cinema.'+cmd+'">'+t+'</button>'
  const filmIcon='<svg viewBox="0 0 32 32" width="36" height="36" aria-hidden="true"><rect x="2" y="4" width="28" height="24" rx="6" fill="#007772"/><path d="M13 10l10 6-10 6z" fill="#fff0a9"/><path stroke="#a9fff0" stroke-width="2" stroke-dasharray="3 3" d="M6 8h20M6 24h20"/></svg>'
+ function poster(key){
+  const item=library[key]
+  if(!item)return ''
+  const seconds=Math.ceil(item.scenes.reduce((n,_,i)=>n+storyBeats[key+'-'+i][0],0))
+  const thumb=art(item,0,true,true).replace('class="filmArt"','class="walkThumb"').replace('role="img"','aria-hidden="true"')
+  const info=(prefs.seen[key]?'✓ Replay':'Watch')+' · '+seconds+'s'
+  return action('<span class="posterCopy"><small>'+(item.topic?esc(item.topic):'Animated lesson')+'</small><strong>'+esc(item.title)+'</strong><span class="posterPlay"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M6 3l11 7-11 7z" fill="currentColor"/></svg><span data-watch="'+key+'">'+info+'</span></span></span>'+thumb,"open('"+key+"')",'lessonPoster')
+ }
  function entry(k,hub=false){
   if(!hub&&!library[k])return ''
   const key=hub?'collection()':"open('"+k+"')"
@@ -307,19 +397,19 @@ const Cinema=(()=>{
   show(bar(selection?esc(selection.title):'Animated lessons')+'<div class="filmShelf"><input aria-label="Find an animation" type="search" placeholder="Search DNS, caching, subnetting…" oninput="Cinema.search(this.value)"><div id="filmResults"></div></div>')
   $('.filmShelf input').value=filter;search(filter)
  }
- const filmRow=v=>action('<i>'+(prefs.seen[v.key]?'✓':'▶')+'</i><span>'+esc(v.title)+'</span><small>'+v.scenes.length+' scenes</small>',"open('"+v.key+"',true)",'filmRow')
+ const filmRow=v=>action('<i>'+(prefs.seen[v.key]?'✓':'▶')+'</i><span>'+(v.topic?'<small>'+esc(v.topic)+'</small>':'')+esc(v.title)+'</span><small>'+v.scenes.length+' scenes</small>',"open('"+v.key+"',true)",'filmRow')
  function search(s){
   filter=s;const term=s.trim().toLowerCase()
   if(selection){
-   const list=playlist(),rows=list.filter(v=>[v.title,storyQuestions[v.key].question,...v.scenes.flatMap(c=>[c.title,c.text])].join(' ').toLowerCase().includes(term))
+   const list=playlist(),rows=list.filter(v=>[v.title,v.topic||"",storyQuestions[v.key].question,...v.scenes.flatMap(c=>[c.title,c.text])].join(' ').toLowerCase().includes(term))
    $('#filmResults').innerHTML='<p>'+list.filter(v=>prefs.seen[v.key]).length+' of '+list.length+' checks solved</p>'+
     (rows.map(v=>filmRow(v)).join('')||'<p>No matching animations in this set.</p>')+action('Browse all animations','collection()','filmDone')
    return
   }
   let html=term?'':action('<span><small>Edge caching · 5 scenes</small><b>Why is the menu still £4?</b></span>'+filmIcon,"open('e3',true,true)",'storyPick')+
    '<p>Chapters <span>'+Object.keys(prefs.seen).length+' of '+films.length+' checks solved</span></p>'
-  for(const ch of Trail.chapters){
-   const rows=films.filter(v=>v.chapter===ch.i&&[ch.title,v.title,storyQuestions[v.key].question,...v.scenes.flatMap(c=>[c.title,c.text])].join(' ').toLowerCase().includes(term))
+  for(const ch of chapters){
+   const rows=films.filter(v=>v.chapter===ch.i&&[ch.title,v.title,v.topic||"",storyQuestions[v.key].question,...v.scenes.flatMap(c=>[c.title,c.text])].join(' ').toLowerCase().includes(term))
    if(!rows.length)continue
    html+='<details '+(term?'open':'name=filmChapters')+'><summary>'+esc(ch.title)+' · '+rows.length+'</summary>'+rows.map(filmRow).join('')+'</details>'
   }
@@ -332,12 +422,14 @@ const Cinema=(()=>{
   show(bar(f.title,shelf)+
    '<div class="filmView"><div class="filmCanvas"><div id="filmStage"></div><div id="filmLines"></div></div>'+
    '<div id="filmGuess"></div><div id="filmQuiz"></div>'+
+   '<input type="range" id="filmSeek" aria-label="Seek within this scene" min="0" max="1000" value="0" oninput="Cinema.seek(this.value)">'+
    '<div class="filmRail"><small id="filmCount"></small><div id="filmSteps"></div><small id="filmTime"></small></div>'+
    '<div class="filmTransport">'+action('‹','skip(-1)','filmPrev')+'<div class="filmMain"><button type="button" id="filmPlay" onclick="Cinema.toggle()"></button><small role="status" id="filmBuffer"></small></div>'+action('›','skip(1)','filmNext')+'</div>'+
    '<div class="filmPrefs"><button id="filmPaper" type="button" onclick="Cinema.paper()"></button><button id="filmAudio" type="button" onclick="Cinema.mute()"></button>'+
-   '<button id="filmMore" type="button" aria-controls="filmSettings" aria-expanded="false" onclick="Cinema.settings()">Settings</button></div><small role="status" id="filmStatus"></small></div>'+
+   '<button id="filmRead" type="button" aria-expanded="false" aria-controls="filmText" onclick="Cinema.transcript()">Script</button>'+
+   '<button id="filmMore" type="button" aria-controls="filmSettings" aria-expanded="false" onclick="Cinema.settings()">Settings</button></div><small role="status" id="filmStatus"></small><div id="filmText" hidden></div></div>'+
    '<div id="filmSettings" hidden><h2>Playback settings</h2>'+
-   '<label>Narration speed<select id="filmSpeed">'+[.75,1,1.25,1.5].map(n=>'<option value="'+n+'">'+n+'×</option>').join('')+'</select></label>'+
+   '<label>Narration speed<select id="filmSpeed">'+[.75,.9,1,1.1,1.25,1.5].map(n=>'<option value="'+n+'">'+n+'×</option>').join('')+'</select></label>'+
    '<label>Narrator<select id="filmVoice"></select></label>'+
    '<label id="filmMode"><input type="checkbox" id="filmStep">Pause after each scene</label>'+
    '<label id="filmPredict"><input type="checkbox" id="filmAsk">Ask me to predict what happens</label>'+
@@ -373,7 +465,7 @@ const Cinema=(()=>{
   $('#filmMore').focus({preventScroll:true})
   speed($('#filmSpeed').value)
   if(changed){
-   dropAhead()
+   pausedAt=null;dropAhead()
    prefs.voice=narrator;quiet=false;save()
    if(track)stop()
    if(!resumeAfterSettings&&!held&&index<f.scenes.length)scene(index,false)
@@ -420,12 +512,15 @@ const Cinema=(()=>{
   const ready=held&&prefs.predict&&!attempted&&index+1===storyQuestions[f.key].scene
   const mode=$('#filmMode')
   mode.hidden=index===f.scenes.length
+  $('#filmSeek').hidden=mode.hidden||held||usesDevice()
+  $('#filmRead').hidden=mode.hidden
+  $('#filmSeek').disabled=!track&&!prefs.muted&&!quiet
   $('#filmPaper').hidden=mode.hidden
   $('#filmAudio').textContent=quiet?'Retry voice':prefs.muted?'Voice off':'Voice on'
   $('#filmAudio').setAttribute('aria-pressed',String(!quiet&&!prefs.muted))
   $('.filmTransport').hidden=!!feedback&&prefs.muted
-  $('#filmPlay').textContent=held?(index===f.scenes.length-1?'Try the question →':'Next scene →'):playing?'Ⅱ  Pause':track?'▶  Resume':feedback&&prefs.muted?'▶  Replay':'▶  Replay line'
-  $('#filmPlay').setAttribute('aria-label',held?(index===f.scenes.length-1?'Try the question':'Continue to next scene'):playing?'Pause':track?'Resume':'Replay current line')
+  $('#filmPlay').textContent=held?(index===f.scenes.length-1?'Try the question →':'Next scene →'):playing?'Ⅱ  Pause':track||pausedAt!==null?'▶  Resume':feedback&&prefs.muted?'▶  Replay':'▶  Replay line'
+  $('#filmPlay').setAttribute('aria-label',held?(index===f.scenes.length-1?'Try the question':'Continue to next scene'):playing?'Pause':track||pausedAt!==null?'Resume':'Replay current line')
   if(ready){$('#filmPlay').textContent='Make a prediction';$('#filmPlay').setAttribute('aria-label','Make a prediction')}
   $('.filmNext').hidden=held
   $('.filmPrev').disabled=index===0;$('.filmNext').disabled=index===f.scenes.length
@@ -435,8 +530,12 @@ const Cinema=(()=>{
   prompt=null;$('#filmGuess').innerHTML=''
   if(n===0)attempted=false
   $('#filmPredict').hidden=n===f.scenes.length
-  stop();held=false;index=n;playing=run;feedback=''
-  const test=n===f.scenes.length,c=f.scenes[n],line=test?filmChecks[f.key][1]:c.text
+  stop();held=false;index=n;playing=run;feedback='';pausedAt=null
+  $('#filmText').hidden=true
+  $('#filmRead').setAttribute('aria-expanded','false')
+  $('#filmSeek').value='0'
+  $('#filmSeek').style?.setProperty?.('--played','0%')
+  const test=n===f.scenes.length,c=f.scenes[n],line=test?f.check[1]:c.text
   captions=[];position=0
   $('#filmStage').innerHTML=''
   $('#filmLines').classList.toggle('shortLines',false)
@@ -446,25 +545,18 @@ const Cinema=(()=>{
   $('#filmLines').innerHTML='<p>'+phrases(line)+'</p><div id="storyCaption" aria-hidden="true"></div>'
   if(!test){
    draw()
-   if(!still()&&!usesTrack()&&!prefs.muted&&!quiet&&run){
-    const start=Date.now(),duration=storyBeats[f.key+'-'+index][0]*1000/prefs.rate
-    const svg=$('.filmArt')
-    svg?.pauseAnimations?.()
-    const tick=()=>{
-     if(!playing||svg!==$('.filmArt'))return
-     fraction((Date.now()-start)/duration)
-     if(position<1)frame=window.requestAnimationFrame?.(tick)
-    }
-    tick()
-   }
+   if(usesDevice()&&run)deviceClock()
   }
-  $('#filmSteps').innerHTML=[...f.scenes,null].map((_,i)=>'<button type="button" aria-label="'+(_?'Scene '+(i+1):'Quick check')+'" aria-pressed="'+(i===n)+'" onclick="Cinema.scene('+i+')"><i class="'+(i<=n?'lit':'')+'">'+(i===n&&usesTrack()?'<b id="filmElapsed"></b>':'')+'</i></button>').join('')
+  $('#filmSteps').innerHTML=[...f.scenes,null].map((_,i)=>'<button type="button" aria-label="'+(_?'Scene '+(i+1)+' · '+esc(_.title):'Quick check')+'" aria-pressed="'+(i===n)+'" onclick="Cinema.scene('+i+')"><i class="'+(i<=n?'lit':'')+'">'+(i===n&&usesTrack()?'<b id="filmElapsed"></b>':'')+'</i></button>').join('')
   $('#filmStatus').textContent=quiet?'Captions only. Check your English speech settings, then retry.':''
   $('#filmQuiz').innerHTML=test?question():''
   if(test)$('#filmQuiz details')?.setAttribute('aria-label','The situation for this question')
   tools()
   if(!run){$('.filmArt')?.pauseAnimations?.();return}
-  narrate(test&&!usesTrack()?line+' First option. '+answers[0]+'. Second option. '+answers[1]+'.':line,()=>{
+  narrate(test&&!usesTrack()?line+' First option. '+answers[0]+'. Second option. '+answers[1]+'.':line,sceneEnd)
+ }
+ function sceneEnd(){
+   const test=index===f.scenes.length
    if(!test)fraction(1)
    if(!test&&prefs.step){
     if(captions.length){
@@ -476,14 +568,13 @@ const Cinema=(()=>{
     tools()
    }else if(!test)advanceScene()
    else {playing=false;tools()}
-  })
  }
  function replay(){
   if(index!==f.scenes.length)return scene(index)
   stop();playing=true;tools()
   $('#filmStatus').textContent=''
   if(feedback&&prefs.muted){playing=false;tools();return}
-  narrate(feedback||filmChecks[f.key][1]+(usesTrack()?'':' First option. '+answers[0]+'. Second option. '+answers[1]+'.'),()=>{playing=false;tools()})
+  narrate(feedback||f.check[1]+(usesTrack()?'':' First option. '+answers[0]+'. Second option. '+answers[1]+'.'),()=>{playing=false;tools()})
  }
  function toggle(){
   if(prompt)return reveal()
@@ -498,6 +589,14 @@ const Cinema=(()=>{
    }
    tools();return
   }
+  if((quiet||prefs.muted)&&index<f.scenes.length){
+   if(playing){pausedAt=position;stop();tools();return}
+   if(pausedAt!==null){
+    playing=true
+    captionRun(sceneEnd,pausedAt)
+    pausedAt=null;tools();return
+   }
+  }
   if(!playing)return feedback&&prefs.muted?scene(0):replay()
   stop();tools()
  }
@@ -511,23 +610,26 @@ const Cinema=(()=>{
   else if(track){stop();tools()}
  }
  function voice(v){dropAhead();prefs.voice=v;prefs.muted=false;quiet=false;save();replay()}
- function speed(v){if(![.75,1,1.25,1.5].includes(+v))return;prefs.rate=+v;save();if(track)studio.playbackRate=prefs.rate;else if(playing)replay()}
+ function speed(v){if(![.75,.9,1,1.1,1.25,1.5].includes(+v))return;prefs.rate=+v;save();if(track)studio.playbackRate=prefs.rate;else if(playing)replay()}
  function mode(){
   prefs.step=!prefs.step;save()
   if(!prefs.step&&held)return advanceScene()
   tools()
  }
- function skip(by){if(by===1)return advanceScene();scene(index+by)}
+ function skip(by){if(!f||index+by<0||index+by>f.scenes.length)return;if(by===1)return advanceScene();scene(index+by)}
  function question(){
-  const [story,,a,b]=filmChecks[f.key]
+  const [story,,a,b]=f.check
   answers=shuffle([a,b])
   return '<details open><summary>Read the example</summary><p>'+esc(story)+'</p></details><div id="filmChoices">'+answers.map((v,i)=>action(esc(v),'answer('+i+')')).join('')+'</div>'
  }
  function answer(i){
-  const [,,a,,why]=filmChecks[f.key],ok=answers[i]===a
+  const [,,a,,why]=f.check,ok=answers[i]===a
   if(!$('#filmChoices')||!f||index!==f.scenes.length||feedback)return
   stop();tools()
-  if(ok){prefs.seen[f.key]=1;save()}
+  if(ok){
+   prefs.seen[f.key]=1;save()
+   for(const el of document.querySelectorAll('[data-watch="'+f.key+'"]'))el.textContent=el.textContent.replace(/^Watch/,'✓ Replay')
+  }
   const title=ok?'✓ Correct':'Check the evidence'
   $('#filmQuiz').innerHTML='<div class="filmResult '+(ok?'filmRight':'')+'" role="status"><b>'+title+'</b><p>'+phrases(why,'why')+'</p></div>'
   const order=playlist(),nextFilm=order[order.indexOf(f)+1]
@@ -541,7 +643,7 @@ const Cinema=(()=>{
    $('#filmQuiz').insertAdjacentHTML('beforeend',action('Replay the clue · '+esc(f.scenes[target].title),'scene('+target+')','revisit'))
   }
   $('#filmQuiz').scrollIntoView({block:'nearest'})
-  $('#filmLines p').textContent=filmChecks[f.key][1]
+  $('#filmLines p').textContent=f.check[1]
   feedback=why
   tools()
   if(!prefs.muted&&!quiet)replay()
@@ -550,6 +652,6 @@ const Cinema=(()=>{
  document.addEventListener?.('visibilitychange',()=>{if(document.hidden&&playing)toggle()})
  window.addEventListener?.('pagehide',()=>{dropAhead();stop()})
  window.addEventListener?.('hashchange',()=>{if(root()?.open)close()})
- return {entry,list,collection,search,settings,applySettings,open,close,scene,paper,pages,mode,predict,guess,reveal,skip,toggle,speed,mute,voice,answer,films,art,spoken}
+ return {entry,poster,seek,transcript,list,collection,search,settings,applySettings,open,close,scene,paper,pages,mode,predict,guess,reveal,skip,toggle,speed,mute,voice,answer,films,art,spoken}
 })()
 

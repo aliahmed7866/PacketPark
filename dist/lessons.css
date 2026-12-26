@@ -1,0 +1,114 @@
+/* Keep the first decision, the example and the explanation in reading order. */
+:root{--lesson-ink:#102f49;--lesson-muted:#455f74;--lesson-accent:#066e65;--lesson-line:#d5e2eb}
+article.activity:has(.lessonIntro),article.activity:has(.coursePage){max-width:790px}
+article:has(.lessonIntro) header{margin:12px 0 14px}
+article:has(.lessonIntro) header h1{font-size:clamp(24px,4vw,33px);line-height:1.15;color:var(--lesson-ink);text-wrap:balance}
+article:has(.lessonIntro) header .chip{font-size:13px;flex-shrink:0}
+article:has(.lessonIntro) :is(.courseCrumb,.pathContext){margin:0 0 8px;background:none;border:0;padding:0;min-height:36px}
+article:has(.lessonIntro) :is(.courseCrumb,.pathContext) button{padding-left:0;background:none;color:var(--lesson-accent);text-align:left}
+article:has(.lessonIntro) .reading.tools{justify-content:start;margin:0 0 18px;gap:10px}
+article:has(.lessonIntro) .reading.tools select{flex:0 1 172px;max-width:60%}
+article:has(.lessonIntro) .reading.tools :is(button,select){background:white;border:1px solid var(--lesson-line);color:#245069;font-size:14px;min-height:42px;border-radius:11px}
+article .lessonIntro h2{margin:0 0 6px;color:var(--lesson-accent);font-size:17px;line-height:1.35;font-weight:760;letter-spacing:-.018em}
+article .lessonIntro p{margin:0;color:#263f57;font-size:clamp(16px,1.3vw,17px);line-height:1.6;max-width:71ch;text-wrap:pretty}
+.walkPanel{margin:18px 0;min-width:0;overflow-wrap:anywhere}
+.walkTabs{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+article .walkTabs button,article .trySetting button{min-height:42px;background:white;border-radius:12px;padding:8px 12px;line-height:1.28;border:1px solid var(--lesson-line);font-size:14px;font-weight:650;text-align:center;color:#365367}
+article .walkTabs button[aria-pressed=true]{background:#13364e;border-color:#13364e;color:#fff}
+article .walkTabs button:hover,article .trySetting button:hover{border-color:#008579}
+.walkBody{background:#fff;border-radius:19px;box-shadow:0 2px 2px #183c5208,0 0 0 1px #dbe5eb;display:grid;grid-template-columns:minmax(0,1fr);overflow:hidden}
+article .lessonPoster{position:relative;display:flex;align-items:center;text-align:left;justify-content:space-between;gap:10px;width:100%;border-radius:0;padding:16px 18px;min-height:140px;color:white;background:radial-gradient(ellipse at 90% 40%,#1b5064,transparent 64%),#0b283f;overflow:hidden;min-width:0}
+article .lessonPoster:hover{background-color:#143e53;filter:none}
+article .lessonPoster:focus-visible{outline:4px solid #f9be54;outline-offset:-4px}
+article .lessonPoster .posterCopy{display:flex;align-items:start;flex-direction:column;gap:8px;min-width:0}
+article .lessonPoster small{color:#aee4e0;font-weight:650;font-size:13px;line-height:1.3;letter-spacing:.015em}
+article .lessonPoster strong{font-size:clamp(17px,2vw,22px);line-height:1.2;letter-spacing:-.025em;text-wrap:balance}
+article .lessonPoster .posterPlay{display:inline-flex;align-items:center;gap:4px;background:#9cefd9;padding:8px 12px 8px 8px;min-height:37px;font-size:14px;line-height:1.3;color:#0b3444;margin-top:4px;border-radius:30px;font-variant-numeric:tabular-nums}
+.posterPlay svg{width:18px;height:18px}
+article .lessonPoster .walkThumb{width:min(47%,242px);height:auto;aspect-ratio:360/248;flex:none;pointer-events:none}
+article .trySetting{padding:18px 20px 10px;line-height:1.4;font-size:16px;min-width:0;color:var(--lesson-ink)}
+article .trySetting>div{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+article .trySetting button{flex:auto;min-height:44px;color:var(--lesson-muted);font-variant-numeric:tabular-nums}
+article .trySetting button[aria-pressed=true]{color:#00554e;background:#e6f9f5;box-shadow:inset 0 0 0 1px #148877;border-color:#148877}
+article .trySetting output{padding:1px 0 1px 12px;border-left:3px solid #47bca6;display:block}
+article .trySetting output strong,article .trySetting output span{display:block}
+article .trySetting output strong{color:#06685e;font-weight:760;font-size:16px}
+article .trySetting output span{color:#354f65;margin-top:4px;line-height:1.52;font-size:15px}
+@media(prefers-reduced-motion:no-preference){
+ .trySetting output span,.trySetting output strong{animation:showEvidence .23s ease-out both}
+ .lessonPoster .posterPlay{transition:background-color .2s}
+ .lessonPoster:hover .posterPlay{background-color:#c7ffef}
+ @keyframes showEvidence{from{opacity:.12;transform:translateY(3px)}}
+}
+article .trySetting details{border:0;border-radius:0;padding:0;margin:5px 0 0;box-shadow:none}
+article .trySetting summary{min-height:44px;align-content:center;font-size:14px;color:var(--lesson-accent);padding-block:10px}
+article .trySetting details p{font-size:15px;line-height:1.55;margin:0 0 12px;color:#364f65}
+article:has(.lessonIntro) .lessonSteps .primary{background:#076f66;box-shadow:none;border-radius:14px;margin:0 0 18px}
+article:has(.lessonIntro) .groupBox{margin:8px 0;box-shadow:none;border-radius:14px}
+article:has(.lessonIntro) .groupBox>summary{font-size:15px;min-height:50px;padding:12px 16px}
+article:has(.lessonIntro) #spCheck{scroll-margin:20px 0 98px}
+article:has(.lessonIntro) #spCheck h2{font-size:clamp(18px,3.7vw,22px);line-height:1.36}
+article:has(.lessonIntro) .spLine{margin-bottom:6px}
+article .courseStep .stepTopics{color:#14675f;font-size:13px;margin:3px 0 0}
+article .courseStep.nextStep{background:#f0faf8}
+article .courseStep{scroll-margin-block:20px 95px}
+article :is(.coursePage,.studyHome) button:focus-visible{outline-offset:-2px}
+@media(min-width:1030px){
+ .walkBody:has(.trySetting){grid-template-columns:minmax(0,.91fr) minmax(0,1.09fr)}
+ .walkBody:has(.trySetting) .lessonPoster{flex-direction:column-reverse;align-items:stretch;justify-content:center;padding:17px 22px;gap:8px}
+ .walkBody:has(.trySetting) .walkThumb{margin:auto;width:94%;max-height:210px}
+ .walkBody:has(.trySetting) .posterCopy{gap:5px;margin-block:auto}
+ .walkBody:has(.trySetting) .trySetting{align-self:center}
+}
+@media(max-width:720px){
+ article:has(.lessonIntro) header{margin:5px 0 13px}
+ article:has(.lessonIntro) header .chip{display:none}
+ article:has(.lessonIntro) .reading.tools{margin-bottom:14px}
+ article:has(.lessonIntro) .reading.tools select{flex:1}
+ article:has(.lessonIntro) :is(.courseCrumb,.pathContext){margin-top:-12px}
+ article .lessonIntro p{line-height:1.51}
+ article .lessonPoster{padding:14px;gap:4px;min-height:132px}
+ article .lessonPoster .walkThumb{width:43%}
+ article .lessonPoster .posterCopy{gap:5px}
+ article .lessonPoster .posterPlay{font-size:13px;min-height:34px}
+ article .walkTabs button{flex:1 0 auto;max-width:100%;padding:8px 9px}
+ article .trySetting{padding:15px 14px 5px}
+ article .trySetting button{padding:8px}
+ article .trySetting output span{font-size:14px}
+ .walkPanel{margin:14px 0}
+}
+@media(max-width:359px){
+ article .lessonPoster{gap:0;padding:13px}
+ article .lessonPoster .walkThumb{width:39%}
+ article .walkTabs button{flex:1 1 38%;font-size:13px}
+}
+#filmRoom #filmSeek{--played:0%;appearance:none;display:block;cursor:pointer;width:calc(100% - 36px);height:26px;min-height:26px;padding:0;margin:4px 18px -4px;border:0;box-shadow:none;background:transparent;accent-color:#087469}
+#filmRoom #filmSeek::-webkit-slider-runnable-track{height:5px;background:linear-gradient(to right,#087469 var(--played),#d2e1e6 var(--played));border-radius:6px}
+#filmRoom #filmSeek::-webkit-slider-thumb{appearance:none;background:#057569;border:2px solid #fff;border-radius:50%;height:17px;width:17px;margin-top:-6px;box-shadow:0 0 0 1px #09756e}
+#filmRoom #filmSeek::-moz-range-track{height:5px;background:#d2e1e6;border-radius:6px}
+#filmRoom #filmSeek::-moz-range-progress{height:5px;background:#087469}
+#filmRoom #filmSeek::-moz-range-thumb{width:14px;height:14px;background:#087469;border:2px solid #fff;border-radius:50%}
+#filmRoom .filmPrefs{margin:5px 8px}
+#filmRoom .filmPrefs button{padding:6px 4px;font-size:clamp(12px,3.45vw,14px)}
+#filmRoom #filmSteps i{height:5px}
+#filmRoom .filmRail{margin:0 14px 2px}
+#filmRoom #filmText{padding:5px 14px 16px}
+#filmRoom #filmText button{display:block;background:#f1f6fa;text-align:left;font-weight:450;padding:12px;margin-top:8px;line-height:1.5;width:100%}
+#filmRoom #filmText button.currentLine{background:#e3f7f2}
+#filmRoom #filmText button b{color:#075f57;display:block;margin-bottom:4px}
+#filmRoom .filmArt{max-height:35dvh}
+#filmRoom #filmSteps button{touch-action:manipulation}
+#filmRoom .filmRow span{flex:1}
+#filmRoom .filmRow span small{display:block;white-space:normal;color:#076b62}
+@media(min-width:940px) and (min-height:760px){
+ #filmRoom{width:560px}
+ #filmRoom .filmArt{max-height:40dvh}
+}
+@media(max-height:660px) and (orientation:landscape){
+ #filmRoom:has(.filmTransport){width:min(860px,98vw)}
+ #filmRoom .filmView:has(#filmStage:not(:empty)):not(:has(#filmGuess:not(:empty))){display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center}
+ #filmRoom .filmCanvas{grid-column:1;grid-row:1/8}
+ #filmRoom .filmView #filmText{grid-column:1/-1}
+ #filmRoom .filmArt{max-height:44dvh}
+ #filmRoom .shortLines #storyCaption{font-size:16px;min-height:3em}
+}

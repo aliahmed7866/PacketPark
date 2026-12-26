@@ -43,7 +43,7 @@ const Layout=(()=>{
   return btn('<span class=miniArt>'+islandArt(i,false)+'</span><span class=grow><strong>'+label+'</strong><small>'+description+'</small></span>'+icon(4),action,'tileLink')
  }
  function quickSearch(){
-  return '<div class=finder><input type=search autocomplete=off placeholder="Find a topic, e.g. DNS or Terraform" aria-label="Find a topic" oninput="Layout.find(this.value)"><div id=matches aria-live=polite></div></div>'
+  return '<div class=finder><input type=search autocomplete=off placeholder="Search topics, labs and scenarios" aria-label="Find a topic" oninput="Layout.find(this.value)"><div id=matches aria-live=polite></div></div>'
  }
  function find(text,all=false){
   const s=text.toLowerCase().trim(),box=$('#matches')
@@ -66,7 +66,7 @@ const Layout=(()=>{
    const related=l.key[0]==='n'?JSON.stringify(lessons[+l.key.slice(1)]):JSON.stringify(examples[l.key])
    const rank=a.startsWith(s)?1:a.includes(s)?2:b.includes(s)?3:related?.toLowerCase().includes(s)?4:cluePairs[l.key]?.some(t=>t.toLowerCase().includes(s))?5:Object.values(StampBook.cards).some(c=>c.level===l&&[c.id,c.why,c.q,...c.options].some(t=>t.toLowerCase().includes(s)))?6:0
    return {l,rank}
-  }).concat(extra,labs,routes,tools).filter(v=>v.rank).sort((a,b)=>a.rank-b.rank)
+  }).concat(Walks.find(s),extra,labs,routes,tools).filter(v=>v.rank).sort((a,b)=>a.rank-b.rank)
   box.innerHTML=matches.length?'<small>'+matches.length+' match'+(matches.length===1?'':'es')+(matches.length>8&&!all?' · Showing the first 8':'')+'</small>'+matches.slice(0,all?matches.length:8).map(({l})=>l.course||l.action?btn('<span class=grow>'+htmlSafe(l.title)+'<small>'+l.kind+'</small></span>'+icon(4),l.action||"Study.open('"+l.course+"')",'found'):btn('<span class=grow>'+htmlSafe(l.title)+'<small>'+htmlSafe(Study.owner(l.key).title)+' · '+(l.plus||l.kind)+'</small></span>'+icon(4),"Study.start('"+Study.owner(l.key).id+"','"+l.key+"')",'found')).join('')+(matches.length>8&&!all?btn('Show all '+matches.length+' results',"Layout.find(document.querySelector('.finder input').value,true)",'ccNext'):''):'<p>No levels found. Try a shorter name.</p>'
  }
  function labHub(){

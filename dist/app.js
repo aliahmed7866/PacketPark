@@ -41,7 +41,9 @@ if(location.hash==='#rescue'&&!body.startsWith('<div class=rescue>'))history.rep
 if(location.hash==='#islands'&&!body.startsWith('<div class="voyage">'))history.replaceState(null,'',location.pathname+location.search)
 if((n!==6&&location.hash.startsWith('#security'))||(['#cards','#switch'].includes(location.hash)&&!body.startsWith('<div class=fc>')))history.replaceState(null,'',location.pathname+location.search)
 
-main.innerHTML=Layout.render(n,h,body,section)+'<div id=pathContext>'+Trail.context()+'</div>'+body+'<div id=pathEnd>'+Trail.footer()+'</div>'+(!local?'<p>Browser storage unavailable. Check sync in Progress before closing.</p>':'')
+const top=Layout.render(n,h,body,section),crumb='<div id=pathContext>'+Trail.context()+'</div>'
+const reading=body.includes('class="lessonIntro"')
+main.innerHTML=(reading?crumb+top:top+crumb)+body+'<div id=pathEnd>'+Trail.footer()+'</div>'+(!local?'<p>Browser storage unavailable. Check sync in Progress before closing.</p>':'')
 scrollTo(0,0);park();window.parkSync?.rendered()}
 function domainRow(d){let a=group(d),n=a.filter(l=>done(l.i)).length;return row(d+1,domains[d],a.length+' lessons · '+weights[d]+'% of exam','showDomain('+d+')','<span class=stat><small>'+n+' / '+a.length+'</small>'+track(n,a.length)+'</span>')}
 function home(){Trail.show()}
@@ -55,11 +57,15 @@ function lesson(i){
  Trail.follow('n'+i)
  const l=lessons[i],guided=Trail.isLesson(i),left=l.qs.filter(q=>!state.done.includes(q.key)).length
  const label=guided&&left?(left===1?'Answer last question':'Start '+left+' checks'):'Take the quiz'
+ const [title,plain,guidedText]=netNotes[i],key='n'+i
+ const intro='<div class="lessonIntro"><h2>'+htmlSafe(title)+'</h2><p>'+dText(plain,guidedText,l.qs[0].why)+'</p></div>'
  const explanation=lessonGuide(i)+'<details class=note><summary>Case · '+cases[i][0]+'</summary><p>'+cases[i][1]+'</p></details>'
  const more=btn(examState.active?'Resume Network+ practice':'Exam cases for '+l.id,'Trail.leave();beginExam(20,'+i+')','spLink')+Study.related('n'+i)+StampBook.brief('n'+i)+btn('Try 3 flashcards',"Cards.start('l"+i+"')",'fcLink')+related(l.id)+row(0,labs[l.lab],descs[l.lab],'lab('+l.lab+','+i+')')
  page(0,l.title,(guided?'':back(domains[l.d],'showDomain('+l.d+')'))+
-  Coach.block('n'+i)+'<div class=lessonDetail>'+Layout.fold('How it works',explanation,state.depth===2)+'</div><div class=lessonSteps>'+btn(label+' '+icon(5),'quizFor('+i+')')+'</div>'+
-  '<div class=lessonExtra>'+Layout.fold('Related practice',more)+'</div>')
+  intro+Walks.panel(key,key,Study.current()?.walk)+
+  '<div class=lessonSteps>'+btn(label+' '+icon(5),'quizFor('+i+')')+'</div>'+
+  '<div class=lessonDetail>'+Layout.fold('Study notes & diagrams',explanation,state.depth===2)+'</div>'+
+  '<div class=lessonExtra>'+Layout.fold('Practise with a case',Coach.block(key,false))+Layout.fold('Related practice',more)+'</div>')
 }
 function list(){page(1,'Labs',Layout.labHub(),2)}
 function stats(){page(3,'Progress',Layout.progress(),4)}
