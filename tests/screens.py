@@ -59,7 +59,16 @@ def run(browser,w,h):
     page.get_by_role('button',name='Reset',exact=True).click()
     assert 'refused' in page.locator('.trySetting output').inner_text()
     assert page.locator('[data-choice=w0-1]').count()==1
+    # A click can scroll the page on a short screen. Compare within the header.
+    def tools_position():
+        return page.locator('.studyTools>summary').evaluate('''el=>{
+            const a=el.getBoundingClientRect(),b=el.closest('header').getBoundingClientRect()
+            return {x:a.x-b.x,y:a.y-b.y}
+        }''')
+    initial=tools_position()
     page.locator('.studyTools>summary').click()
+    opened=tools_position()
+    assert all(abs(initial[k]-opened[k])<2 for k in ['x','y'])
     page.locator('.reading.tools select').select_option('2')
     assert page.locator('.lessonIntro .m2').is_visible()
     page.locator('.reading.tools select').select_option('0')
@@ -77,6 +86,7 @@ def run(browser,w,h):
     assert page.locator('.filmTransport button:visible').count()==5
     page.locator('#filmRead').click()
     assert page.locator('#filmText>button:not(.scriptTest)').count()==4
+    assert 'starting number' in page.locator('#filmText .filmTakeaway').text_content()
     assert not page.locator('#filmSeek').is_visible()
     page.locator('#filmText>button').nth(1).click()
     assert 'Scene 2' in page.locator('#filmCount').inner_text()
@@ -98,11 +108,20 @@ def run(browser,w,h):
     assert page.locator('.casePrompt').is_visible()
     assert not page.locator('.filmRail').is_visible()
     assert not page.locator('#filmMore').is_visible()
+    assert page.locator('#filmAudio').is_visible() and not page.locator('#filmPlay').is_visible()
     shot('apply')
+    page.locator('#filmAudio').click()
+    assert page.locator('#filmPlay').is_visible()
+    page.locator('#filmAudio').click()
+    assert not page.locator('#filmPlay').is_visible()
     page.locator('#filmChoices button').filter(has_text='250').click()
     assert '251' in page.locator('.filmResult').inner_text()
     page.locator('button.revisit').click()
     assert page.locator('.caseArt').is_visible()
+    page.locator('.filmNext').click()
+    page.get_by_role('button',name='251',exact=True).click()
+    assert 'starting number' in page.locator('.filmResult .filmTakeaway').text_content()
+    shot('takeaway')
     page.locator('.filmX').click()
     page.goto('https://lesson.test/#course/security/p17')
     page.locator('[data-watch=w14]').wait_for()
@@ -159,6 +178,17 @@ def run(browser,w,h):
         const svg=document.querySelector('#filmRoom svg.filmArt')
         if(!svg||!svg.querySelector('text'))bad.push(w.key+' '+n)
         if(document.querySelector('#filmRoom').scrollWidth>document.querySelector('#filmRoom').clientWidth+1)bad.push(w.key+' wide')
+       }
+       Cinema.close()
+      }
+      for(const f of Cinema.films){
+       Cinema.open(f.key,true)
+       Cinema.scene(f.scenes.length-1,false)
+       const room=document.querySelector('#filmRoom'),diagram=room.querySelector('.caseArt')
+       if(!diagram||room.scrollWidth>room.clientWidth+1)bad.push(f.key+' worked example')
+       for(const label of diagram.querySelectorAll('text')){
+        const b=label.getBBox(),view=diagram.viewBox.baseVal
+        if(b.x<0||b.x+b.width>view.width||b.y<0||b.y+b.height>view.height)bad.push(f.key+' '+label.textContent)
        }
        Cinema.close()
       }

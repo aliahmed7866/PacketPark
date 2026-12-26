@@ -68,6 +68,17 @@ article .filmEntry{display:flex;align-items:center;gap:12px;width:100%;margin:12
 #filmRoom .filmView:has(#filmQuiz:not(:empty)) .filmTransport{justify-content:center}
 #filmRoom .filmView:has(#filmQuiz:not(:empty)) #filmPlay{color:#355467;background:#edf4f7}
 #filmRoom .filmView:has(#filmQuiz:not(:empty)) #filmBuffer{color:var(--ink)}
+#filmRoom .filmTakeaway{font-size:15px;line-height:1.48;color:#16445a;text-align:left;overflow-wrap:anywhere}
+#filmRoom .filmTakeaway strong{display:block;color:#07665b;font-size:13px;margin-bottom:3px}
+#filmRoom #filmText .filmTakeaway{padding:14px;background:#f2f7f8;border-radius:12px;margin:12px 0}
+#filmRoom .filmRight .filmTakeaway{margin-top:12px;padding-top:10px;border-top:1px solid #abd8d2}
+#filmRoom .filmView.silentCheck{position:relative}
+#filmRoom .silentCheck .filmTransport{position:absolute;top:3px;right:6px;padding:0}
+#filmRoom .silentCheck .casePrompt small{padding-right:42px;margin-bottom:12px}
+#filmRoom .silentCheck:not(:has(.filmResult)) #filmAudio{color:#b5eae0}
+#filmRoom .silentCheck:not(:has(.filmResult)) #filmAudio:hover,#filmRoom .silentCheck:not(:has(.filmResult)) #filmAudio:focus-visible{background:#244c63}
+#filmRoom .silentCheck:has(.filmResult) .filmTransport{top:16px;right:18px}
+#filmRoom .silentCheck .filmResult small{padding-right:34px}
 /* Predictions and checks temporarily take the focus away from playback. */
 .filmView:has(#filmGuess:not(:empty))>:not(#filmGuess,.filmCanvas),
 .filmView:has(#filmGuess:not(:empty)) :is(#filmLines,.storyHead){display:none}

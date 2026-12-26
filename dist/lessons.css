@@ -111,7 +111,11 @@ body:has(article.activity) aside #installer,article.activity header .chip{displa
 article.activity header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap}
 article.activity header h1{min-width:0;flex:1 1 68%;overflow-wrap:anywhere}
 article.activity header .studyTools{margin:0;padding:0;min-width:0;border:0;background:transparent;box-shadow:none;overflow:visible}
-article.activity header .studyTools[open]{flex:1 0 100%}
+article.activity header:has(.studyTools){position:relative}
+article.activity header:has(.studyTools) h1{margin-inline-end:62px;min-height:44px;align-content:center}
+article.activity header .studyTools{flex-basis:100%}
+article.activity header .studyTools:not([open]){position:absolute;top:0;right:0}
+article.activity header .studyTools[open] summary{position:absolute;top:0;right:0}
 article.activity header .studyTools summary{list-style:none;display:flex;align-items:center;justify-content:center;gap:5px;background:#eef3f7;padding:7px 10px;color:#204661;font-weight:680;font-size:16px;min-width:48px;min-height:44px;border-radius:12px;cursor:pointer;margin-left:auto;width:max-content}
 article.activity header .studyTools summary::after{content:'';width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);margin:0}
 article.activity header .studyTools[open] summary::after{transform:translateY(2px) rotate(225deg)}

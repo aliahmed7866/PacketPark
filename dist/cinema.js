@@ -214,7 +214,7 @@ const Cinema=(()=>{
     deviceClock()
    }
    tools()
-   listen(line,done)
+   listen(spokenLine(line),done)
   }
   track={ticket,fallback}
   $('#filmSeek').disabled=false
@@ -292,6 +292,9 @@ const Cinema=(()=>{
    else{pausedAt=p;tools()}
   }
  }
+ function takeaway(){
+  return '<div class="filmTakeaway"><strong>Takeaway</strong> '+esc(filmTakeaways[f.key])+'</div>'
+ }
  function transcript(){
   if(!f||prompt||index>=f.scenes.length)return
   const panel=$('#filmText'),shown=panel.hidden
@@ -304,7 +307,7 @@ const Cinema=(()=>{
    if(playing)toggle()
    panel.innerHTML='<div class="scriptHead"><h2>Scenes & transcript</h2>'+action('Back','transcript()')+'</div>'+
     f.scenes.map((c,i)=>action('<b>'+(i+1)+' · '+(c.steps?'Worked example · ':'')+esc(c.title)+'</b><span>'+esc(c.text)+'</span>','jump('+i+')',i===index?'currentLine':'scriptLine')).join('')+
-    action('Go to the question →','jump('+f.scenes.length+')','scriptTest')
+    takeaway()+action('Go to the question →','jump('+f.scenes.length+')','scriptTest')
    const current=$('#filmText .currentLine')
    current?.setAttribute('aria-current','step')
    current?.focus?.({preventScroll:true})
@@ -323,7 +326,12 @@ const Cinema=(()=>{
  }
  function narrate(line,done){
   if(usesTrack())return record(feedback?'why':index===f.scenes.length?'q':index,line,done)
-  listen(line,done)
+  listen(spokenLine(line),done)
+ }
+ function spokenLine(line){
+  return index===f.scenes.length&&!feedback
+   ?f.check[0]+' '+line+' First option. '+answers[0]+'. Second option. '+answers[1]+'.'
+   :line
  }
  function phrases(line,id=index===f.scenes.length?'q':index){
   if(!usesTrack()||still())return esc(line)
@@ -579,7 +587,10 @@ const Cinema=(()=>{
   button.textContent=label
   button.setAttribute('aria-label',ready?'Predict what happens':held?(final?'Try the question':'Continue to next scene'):label)
   button.setAttribute('data-state',playing?'pause':'play')
-  $('.filmTransport').hidden=test&&!!(prefs.muted||quiet)
+  // Keep the speaker available for a learner who muted the question.
+  const silentCheck=test&&!!(prefs.muted||quiet)
+  $('.filmView').classList.toggle('silentCheck',silentCheck)
+  $('.filmMain').hidden=silentCheck
   next.hidden=held||test
   const name=final?'Go to question':'Next scene'
   next.setAttribute('aria-label',name);next.setAttribute('title',name)
@@ -611,14 +622,15 @@ const Cinema=(()=>{
   $('#filmStatus').textContent=quiet?'Captions only. Check your English speech settings, then retry.':''
   $('#filmQuiz').innerHTML=test?question():''
   if(test){
-   $('#filmStage').innerHTML='<div class="casePrompt"><small>Your turn</small><p>'+esc(f.check[0])+'</p></div>'
+   $('#filmStage').innerHTML='<div class="casePrompt"><small>Your turn</small><p id="filmScenario">'+esc(f.check[0])+'</p></div>'
    $('#filmQuiz').setAttribute('aria-label','Your answer')
    $('#filmLines p')?.setAttribute('tabindex','-1')
+   $('#filmLines p')?.setAttribute('aria-describedby','filmScenario')
    $('#filmLines p')?.focus?.({preventScroll:true})
   }
   tools()
   if(!run){$('.filmArt')?.pauseAnimations?.();return}
-  narrate(test&&!usesTrack()?line+' First option. '+answers[0]+'. Second option. '+answers[1]+'.':line,sceneEnd)
+  narrate(line,sceneEnd)
  }
  function sceneEnd(){
    const test=index===f.scenes.length
@@ -640,7 +652,7 @@ const Cinema=(()=>{
   stop();playing=true;tools()
   $('#filmStatus').textContent=''
   if(feedback&&prefs.muted){playing=false;tools();return}
-  narrate(feedback||f.check[1]+(usesTrack()?'':' First option. '+answers[0]+'. Second option. '+answers[1]+'.'),()=>{playing=false;tools()})
+  narrate(feedback||f.check[1],()=>{playing=false;tools()})
  }
  function toggle(){
   if(prompt)return reveal()
@@ -689,7 +701,7 @@ const Cinema=(()=>{
     tools();return
    }
   }
-  if(feedback&&prefs.muted){stop();tools();return}
+  if(prefs.muted&&index===f.scenes.length){stop();tools();return}
   if(playing||!prefs.muted)replay()
   else if(track){stop();tools()}
  }
@@ -715,7 +727,7 @@ const Cinema=(()=>{
    for(const el of document.querySelectorAll('[data-watch="'+f.key+'"]'))el.textContent=el.textContent.replace(/^Watch/,'✓ Replay')
   }
   const title=ok?'✓ Correct':'Check the evidence'
-  $('#filmQuiz').innerHTML='<div class="filmResult '+(ok?'filmRight':'')+'" tabindex="-1" role="status"><small>'+title+'</small><b>'+esc(a)+'</b><p>'+phrases(why,'why')+'</p></div>'
+  $('#filmQuiz').innerHTML='<div class="filmResult '+(ok?'filmRight':'')+'" tabindex="-1" role="status"><small>'+title+'</small><b>'+esc(a)+'</b><p>'+phrases(why,'why')+'</p>'+(ok?takeaway():'')+'</div>'
   const order=playlist(),nextFilm=order[order.indexOf(f)+1]
   const next=ok&&fromList&&nextFilm&&!filter
   const proceed=next?action('Next · '+esc(nextFilm.title)+' →',"open('"+nextFilm.key+"',true)",'filmDone'):

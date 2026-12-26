@@ -16,9 +16,12 @@ function test(withSpeech){
  { const films=Cinema.films,ids=new Set(films.map(f=>f.key)),xpBefore=parkXP()
  assert.equal(ids.size,112)
  assert.equal(Object.keys(workedCases).length,112)
+ assert.equal(Object.keys(filmTakeaways).length,112)
+ assert.equal(new Set(Object.values(filmTakeaways)).size,112)
  assert.equal(new Set(films.map(f=>f.check[1])).size,112)
  for(const f of films){
   const last=f.scenes.length-1,ex=f.scenes[last]
+  assert.ok(filmTakeaways[f.key]?.length>40&&filmTakeaways[f.key].length<=150,f.key)
   assert.equal(ex.steps.length,3)
   assert.equal(studioCuts[f.key+'-'+last].length,2)
   assert.equal(ex.steps.map(s=>s[2]).join(' '),ex.text)
@@ -82,6 +85,7 @@ function test(withSpeech){
    filmTestAdvance()
   }
   assert.match($('#filmQuiz').innerHTML,/filmChoices/)
+  if(withSpeech)assert.ok(calls.at(-1).text.startsWith(Cinema.spoken(f.check[0]+' '+f.check[1])),f.key)
   const right=$('#filmQuiz').innerHTML.indexOf(htmlSafe(f.check[2])+'</button>')<$('#filmQuiz').innerHTML.indexOf(htmlSafe(f.check[3])+'</button>')?0:1
   Cinema.answer(1-right)
   assert.ok(!state.cinema.seen[f.key])
@@ -89,6 +93,7 @@ function test(withSpeech){
   Cinema.scene(f.scenes.length)
   const correct=$('#filmQuiz').innerHTML.indexOf(htmlSafe(f.check[2])+'</button>')<$('#filmQuiz').innerHTML.indexOf(htmlSafe(f.check[3])+'</button>')?0:1
   Cinema.answer(correct);assert.ok(state.cinema.seen[f.key],f.key)
+  assert.ok($('#filmQuiz').innerHTML.includes(htmlSafe(filmTakeaways[f.key])),f.key)
   Cinema.close();assert.equal(filmTestQueue.size,0)
  }
  assert.equal(parkXP(),xpBefore)
