@@ -39,7 +39,10 @@ model=Kokoro("kokoro-v1.0.onnx","voices-v1.0.bin")
 # Keep the original narrator dominant, with a softer second studio style.
 voice=.78*model.get_voice_style('af_heart')+.22*model.get_voice_style('af_sarah')
 shard=int(os.environ.get('SHARD','0'))
-for key, script in list(lines())[shard::int(os.environ.get('PARTS','1'))]:
+rows=list(lines())
+added=dict(rows[-112:])
+for key, script in rows[shard::int(os.environ.get('PARTS','1'))]:
+    if key not in added and not key.endswith(('-q','-why')): continue
     print('Recording',key,flush=True)
     create(key,script)
 (out/f'index-{shard}.json').write_text(json.dumps(manifest))
