@@ -95,6 +95,9 @@ def pages(words):
     return cuts[::-1]
 
 
+PAUSE_RADIUS=.052
+FRAME_SECONDS=576/24000
+
 def generate(facts,output):
     if set(facts)!=set(expected):raise ValueError('Missing release timings')
     timings={}
@@ -128,7 +131,7 @@ def generate(facts,output):
                 stop=end
                 if count<len(words):
                     target=start+(end-start)*weights[count-1]/weights[-1]
-                    margin=min(.052,(end-start)*.14)
+                    margin=min(PAUSE_RADIUS,(end-start)*.14)
                     choices=[(abs(c-target)-min(w,30)*.0016,c) for c,w in gaps if abs(c-target)<margin]
                     stop=min(choices)[1] if choices else target
                 entries.append([pos+count,round(float(stop),4)])
@@ -157,6 +160,22 @@ def generate(facts,output):
     return beats,timings
 
 
+def shared_break(a,b,fresh,approved):
+    # Each render searches either side of a word boundary. Two pauses can
+    # straddle that boundary. If the selected pauses are more than a radius
+    # apart, accept only a pause independently found in the other recording.
+    # Neither recording is allowed to replace the approved cues during CI.
+    separation=abs(a-b)
+    rounding=.0001  # cue positions are stored to four decimals
+    if separation<=PAUSE_RADIUS+rounding:return True
+    if separation>2*PAUSE_RADIUS+rounding:return False
+    def measured(facts,seconds):
+        length=facts[0]//240
+        return any(begin>6 and end<length-6 and end-begin>=4 and
+                   abs((begin+end)/200-seconds)<=FRAME_SECONDS
+                   for begin,end in facts[2])
+    return measured(approved,a*fresh[0]/24000) or measured(fresh,b*approved[0]/24000)
+
 def compare(new,old,actual,reference):
     # New CPU renders may differ by one 24 kHz MP3 frame. A fresh
     # render never supersedes the reviewed timing or audio fingerprints.
@@ -175,8 +194,8 @@ def compare(new,old,actual,reference):
         if [p[0] for p in scene[1:]]!=[p[0] for p in prior[1:]]:
             raise ValueError('Caption words changed '+k)
         for (_,a),(_,b) in zip(scene[1:],prior[1:]):
-            # A different quiet gap must fit the original search radius.
-            if abs(a-b)>.0521:raise ValueError('Caption moved outside the pause window '+k)
+            if not shared_break(a,b,new[k],old[k]):
+                raise ValueError('Caption has no matching pause in the comparison window '+k)
             drift.append(abs(a*scene[0]-b*prior[0]))
     print('Fresh render checked separately. Maximum shift',round(max(drift),3),'s.')
 
