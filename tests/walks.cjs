@@ -78,11 +78,23 @@ run(`
   assert.equal(location.hash,url)
  }
  assert.equal(outcomes,41)
+ for(const id of ['n0','p0']){
+  Study.start(Study.owner(id).id,id)
+  assert.ok(main.innerHTML.includes('data-choice="'+id+'-0"'))
+  const variants=Walks.experiments[id].slice(4)
+  assert.equal(variants.length,3)
+  for(const [n,option] of variants.entries()){
+   assert.ok(main.innerHTML.includes(htmlSafe(option[0])))
+   assert.ok(Cinema.preview(id,n,true).includes('<text'))
+  }
+  outcomes+=variants.length
+ }
+ assert.equal(outcomes,47)
  Study.start('network','n15','w0')
  assert.equal(location.hash,'#course/network/n15')
  Study.selectWalk('w6')
  assert.equal(location.hash,'#course/network/n15/w6')
  assert.equal(parkXP(),score)
  assert.equal(Study.total(),0)
- console.log('Passed 18 worked examples, 41 distinct outcomes, search, glossary, playlist and URL checks without changing course credit')
+ console.log('Passed two course openers, 18 worked examples, 47 outcomes, search, glossary, playlist and URL checks without changing course credit')
 `)

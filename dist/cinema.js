@@ -376,13 +376,13 @@ const Cinema=(()=>{
  function preview(key,choice,initial=false){
   return walkPreview(key,choice,glyph,initial||still())
  }
- function poster(key){
+ function poster(key,example){
   const item=library[key]
   if(!item)return ''
   const seconds=Math.ceil(item.scenes.reduce((n,_,i)=>n+storyBeats[key+'-'+i][0],0))
-  const thumb=item.anchor?preview(key,0,true):art(item,0,true,true).replace('class="filmArt"','class="walkThumb"').replace('role="img"','aria-hidden="true"')
+  const thumb=example||item.anchor?preview(example||key,0,true):art(item,0,true,true).replace('class="filmArt"','class="walkThumb"').replace('role="img"','aria-hidden="true"')
   const info=(prefs.seen[key]?'✓ Replay':'Watch')+' · '+seconds+'s'
-  return action('<span class="posterCopy"><small>'+(item.topic?esc(item.topic):'Animated lesson')+'</small><strong>'+esc(/^n[0-9]+$/.test(key)?netFocus[+key.slice(1)][1]:item.title)+'</strong><span class="posterPlay"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M6 3l11 7-11 7z" fill="currentColor"/></svg><span data-watch="'+key+'">'+info+'</span></span></span>'+thumb,"open('"+key+"')",'lessonPoster')
+  return action('<span class="posterCopy"><small>'+(item.topic?esc(item.topic):'Animated lesson')+'</small><strong>'+esc(example==='p0'?'Who stopped the order?':/^n[0-9]+$/.test(key)?netFocus[+key.slice(1)][1]:item.title)+'</strong><span class="posterPlay"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M6 3l11 7-11 7z" fill="currentColor"/></svg><span data-watch="'+key+'">'+info+'</span></span></span>'+thumb,"open('"+key+"')",'lessonPoster')
  }
  function entry(k,hub=false){
   if(!hub&&!library[k])return ''

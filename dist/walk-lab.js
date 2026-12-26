@@ -17,6 +17,14 @@ const Walks=(()=>{
  const get=k=>entries.find(e=>e.key===k)
  const at=k=>entries.filter(e=>e.anchor===k)
  const experiments={
+  n0:['Which clue do you have?', 'One layer handles the signal. Others move the pieces into place and let the app turn them back into a picture.', 'Layer 1 carries bits. Layer 2 moves frames locally. Layer 3 routes the packet. Layer 4 can deliver a reliable stream. Layers 5 to 7 handle the conversation, representation and application.', 'The OSI model is a reference. Here TCP sequences bytes across IP packets. The application interprets the file format and colour profile after reassembly.',
+   ['Odd colours','Layer 6 · Presentation','The whole file arrived. Start with how the app reads the colours. Try opening the same file in a second viewer.'],
+   ['Late pieces','Layer 4 · Transport','A later piece gets there first. TCP uses sequence numbers to put the bytes back in order before the app reads them.'],
+   ['No signal','Layer 1 · Physical','The phone can’t receive the Wi-Fi signal. Start with the radio and coverage. No bits can cross that link yet.']],
+  p0:['An unusual order matches this rule', 'An alert tells someone what happened. A block stops the order. A single rule can do both.', 'A detective control identifies an event. A preventive control stops it. A corrective control helps restore normal service afterwards.', 'Separate the function from the implementation. Verify the matched rule, the action recorded for this request and the outcome at the checkout service. The example assumes no other rule intervenes.',
+   ['Alert only','Detect · checkout continues','The analyst sees a warning. The rule allows the order through. The customer can still pay.'],
+   ['Block only','Prevent · checkout stops','The rule refuses the order. The customer cannot pay. This setting sends no alert to the analyst.'],
+   ['Both','Detect and prevent','The order stops and an alert goes to the analyst. Match the request ID to see exactly which control acted.']],
   w0:['What comes back after the SYN?','TCP uses a three-way handshake to open a connection.','The client sends a SYN. The server replies with SYN-ACK and the client acknowledges it.','The two peers exchange initial sequence numbers. A reset in response to a SYN can come from a host or an intermediary. Silence alone cannot identify the cause.',
    ['SYN-ACK','Reply received','The server acknowledged the opening message. Send the final ACK to complete the handshake.'],
    ['Reset','Connection refused','Something actively rejected the attempt. Check that the service is listening on the intended port.'],
@@ -113,11 +121,11 @@ const Walks=(()=>{
   const chosen=keys.includes(preferred)?preferred:keys[0]
   const label=k=>get(k)?.topic||(anchor[0]==='p'?'Related film':'Overview')
   const tabs=keys.length>1?'<div class="walkTabs" role="group" aria-label="Animation topic">'+keys.map(k=>'<button aria-pressed="'+(k===chosen)+'" onclick="Walks.choose(this,\''+k+'\')">'+htmlSafe(label(k))+'</button>').join('')+'</div>':''
-  return '<section class="walkPanel" aria-label="Watch and try">'+tabs+'<div class="walkBody">'+content(chosen)+'</div></section>'
+  return '<section class="walkPanel" aria-label="Watch and try">'+tabs+'<div class="walkBody">'+content(chosen,anchor)+'</div></section>'
  }
- function content(key){
-  const e=get(key)
-  return Cinema.poster(key)+(e?experiment(key):'')
+ function content(key,anchor){
+  const example=get(key)?.key||(experiments[anchor]?anchor:null)
+  return Cinema.poster(key,example)+(example?experiment(example):'')
  }
  function choose(el,k){
   const parent=el.closest('.walkPanel')

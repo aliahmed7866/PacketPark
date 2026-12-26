@@ -181,6 +181,20 @@ function walkPreview(key,i,glyph,still){
  }
  let art=''
  switch(key){
+ case 'n0':{
+  const layer=[6,4,1][i],y=9+13*(7-layer)
+  for(let j=7;j>0;j--)art+=bar(12,4+13*(7-j),66,j===layer?green:'#42718b',10)
+  art+=line(80,y,96,y,green)+label(115,y+5,'L'+layer,green,17)
+  art+=icon(116,i===2?33:70,['P','L','W'][i],.84)
+  break}
+ case 'p0':{
+  art=icon(22,48,'F')+icon(128,48,'H')+icon(75,17,'K',.6)
+  const c=i?red:green,end=i?74:105
+  art+=line(45,48,end,48,c)+travel(45,48,end,48,c)
+  if(i)art+=line(75,37,75,59,red)+line(80,48,105,48,'#527986','4 6')
+  if(i!==1)art+=line(61,46,73,30,amber)+travel(61,46,73,30,amber,.25)
+  art+=label(75,90,['Alert sent','Blocked','Block + alert'][i],i?red:amber)
+  break}
  case 'w0':art=pair('C','D',['SYN-ACK','RST','No reply'][i],[green,red,amber][i],true);break
  case 'w1':art=pair('C',i?'R':'D',i?'Gateway MAC':'Printer MAC',blue);break
  case 'w2':art=pair('R','C',i?'Lifetime 0':'1,800 s',i?red:green);break
